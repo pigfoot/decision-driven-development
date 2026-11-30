@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^ADR-([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\\d{5})$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "accepted",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "applies-to": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "decision-makers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "superseded-by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "consulted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "informed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "status",
+    "scope",
+    "applies-to",
+    "decision-makers",
+    "revision",
+    "superseded-by"
+  ],
+  "additionalProperties": false
+}

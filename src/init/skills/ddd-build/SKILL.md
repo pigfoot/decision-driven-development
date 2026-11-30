@@ -1,0 +1,57 @@
+---
+name: ddd-build
+description: "Decision-Driven Development, step 4 of 5: build what a spec states, tests first. Writes a test that cites each planned behaviour's ID, sees it fail, writes the code, and makes the behaviour active. Unknowns go to a spike in docs/spikes/. Use after the spec's planned behaviours have merged."
+---
+
+<!-- Managed by dd-dev {{version}}. An upgrade of dd-dev replaces this file; put your team's own rules in AGENTS.md. -->
+
+# ddd-build
+
+This repository follows Decision-Driven Development (DDD, not Domain-Driven Design): decisions are recorded as ADRs,
+specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explore`, `ddd-decide`, `ddd-spec`,
+`ddd-build` (this one) and `ddd-review`.
+
+## Start
+
+1. Read `AGENTS.md`. Its rules apply throughout.
+2. Read `.dd-dev/HANDOFF.md` if it exists, and check its claims against the repository before relying on them.
+3. Read the spec being built, the ADRs it cites, and the project's own build and test commands.
+
+## Do
+
+1. **Check the gate.** The behaviours to build are `planned` in the spec on the base branch: their text merged in an
+   earlier pull request. If the spec changes are only in a branch or an open pull request, stop and tell the user that
+   pull request must merge first. If the behaviours are not written at all, stop and use `ddd-spec`.
+2. **Work on a branch.** The base branch is the one the pull request will merge into, `main` unless the user says
+   otherwise. Start this step on a new branch from it, unless the user says otherwise. Commit, push and open a pull
+   request only when the user asks; the pull request holds only this step's work.
+3. **List the choices** the code makes. A choice that needs an ADR and has none stops the work: draft it with
+   `ddd-decide` and ask the user. Investigate an unknown in a spike,
+   `docs/spikes/<YYYY-MM-DD>-<topic>.md`, before deciding on it.
+4. **Tests first.** For each behaviour, write a test that cites its ID, in the test's name where the language allows
+   (`test("BHV-<capability>-001: ...")`), otherwise in a comment above it. Put it where dd-dev finds tests: a `test`,
+   `tests` or `__tests__` folder, a test target such as `AppTests/`, a source set such as `src/test/` or
+   `src/androidTest/`, or a file named `*.test.*`, `*_test.*`, `*.spec.*`, `test_*.py`, `tests.py` or `tests.rs`.
+   A Rust unit test cites from its own module file, `src/<module>/tests.rs`.
+5. **See it fail**, for the reason the behaviour states, before writing the code. Then write the code until it
+   passes.
+6. **Make the behaviour `active`** in the same pull request as its test, without changing its Given, When or Then.
+7. Run the project's tests and `npx @decision-driven/dd-dev@{{version}} validate --base <base branch>`, and fix every
+   failure. Never skip or disable a test to get a pass; fix the code, or fix or delete the test and say why.
+
+## Do not
+
+* Change a behaviour's Given, When or Then here; that is a spec change (`ddd-spec`).
+* Change a decision through code.
+* Review your own work as the final check; that is `ddd-review`, in another session.
+
+## End
+
+1. Write `.dd-dev/HANDOFF.md`: what was built, the behaviours made `active` and their tests, spikes written, choices and
+   who made them, the test and validator results, and the next step (`ddd-review`, in a new session). No secrets. `init`
+   ignores it through `.dd-dev/.gitignore`; check with `git check-ignore -v .dd-dev/HANDOFF.md`, and if it is not
+   ignored, ask the user to restore `.dd-dev/.gitignore` or to add the line `.dd-dev/HANDOFF.md` to `.git/info/exclude`
+   (this clone only) or to a `.gitignore` (for everyone); in Codex's sandbox the user adds it, because an agent there
+   cannot write `.git/`.
+2. Tell the user what was built and verified, what was not, and that the review runs in a separate session. Open a
+   pull request only when the user asks; its description names the spec it builds, as `spec:<capability>`.
