@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["src/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -39,7 +39,8 @@ misspelt key or a wrong value then stops the run instead of leaving a default in
 
 * **The config that applies is invalid:** the run is a tool failure (exit 2, ADR-validator-00003) that names the file,
   line and problem; no rule runs on a configuration that is not the one written.
-* **The head's config is invalid under `--base`:** it is checked against the schema of the dd-dev that runs, and each
+* **The head's config is invalid under `--base`:** it is checked against the schema of the dd-dev that runs, or,
+  when the head pins another version, that version's published schema (ADR-shared-00052), and each
   problem is an error finding with its own rule ID (ADR-validator-00002), at the file and line, so it cannot merge.
 * **Keys.** A key is added in any release; a key is removed or changes meaning only in a major release.
 
@@ -48,14 +49,16 @@ misspelt key or a wrong value then stops the run instead of leaving a default in
 * Good, because a typo in a key or a wrong value stops the run instead of quietly applying a default.
 * Good, because an invalid config is caught on the pull request that introduces it.
 * Bad, because a pull request that upgrades dd-dev and adds a key the new version needs is judged by the base's older
-  dd-dev, which does not know the key; how such an upgrade is merged is decided with the first key.
+  dd-dev, which does not know the key, unless the head's config is checked against the new version's schema
+  (ADR-shared-00052).
 * Bad, because the strict schema makes every key a public interface, so removing one needs a major release.
 * Bad, because a misspelt file name, such as `.dd-dev/config.yml`, is not read at all and so is not reported.
 
 ### Confirmation
 
-None yet: no config key exists. When the first key is added, the validator spec states the invalid cases with
-behaviours (an invalid config that applies, an invalid head config under `--base`); the tests cite them.
+With the first key (`test-files`, ADR-shared-00051), the validator spec states the invalid cases with behaviours (an
+invalid config that applies, an invalid head config under `--base`, checked against the running version's schema or
+the head's pinned version's, ADR-shared-00052); the tests cite them.
 
 ## Pros and Cons of the Options
 
@@ -78,11 +81,16 @@ ADR-shared-00043, before the first release, and asked whether the upgrade proble
 adopter's; Claude answered that no adopter can meet it before a config key and the CI wiring exist, and @pigfoot
 agreed to decide it with the first key.
 
+Session of 2026-12-01: the upgrade question is decided with the first key (`test-files`, ADR-shared-00051) in
+ADR-shared-00052; this revision was accepted with it.
+
 ## Revisit when
 
-* The first config key is added: decide how an upgrade that needs a new key is merged.
 * Adopters are often blocked by a base config that a newer dd-dev rejects.
 
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-01, substantive: a pull request that changes the pinned version has its config checked against that
+  version's published schema (ADR-shared-00052), which settles the open upgrade question. Proposed by Claude;
+  accepted by @pigfoot on 2026-12-01.

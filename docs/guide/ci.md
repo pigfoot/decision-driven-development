@@ -177,8 +177,8 @@ Notes:
   check.
 - Not tested: a private repository (stage 2 fetches with the workflow's token through `gh auth setup-git`), a merge
   commit that GitHub updates more than a minute after a push (stage 2 retries for a minute), and whether running
-  `npx` outside the checkout keeps npm from reading the pull request's `.npmrc` (inferred from how npm finds its
-  project).
+  `npx` outside the checkout keeps npm from reading the pull request's `.npmrc` in a live workflow; locally, npm read
+  a `.npmrc` in the checkout and its subfolders, and not from a folder outside it (npm 11.20.0).
 - A merge queue (`merge_group`) is not covered.
 
 ## Setup B: `pull_request`
