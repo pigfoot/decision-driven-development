@@ -5,7 +5,7 @@ status: accepted
 scope: init
 applies-to: ["docs/specs/**", "src/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -53,8 +53,8 @@ there, the folder is already dd-dev's, and one copy can serve `AGENTS.md` now an
   upgrade never overwrites one the team has edited. Files that dd-dev manages, the skills (ADR-init-00003) and
   `.dd-dev/version` (ADR-shared-00047), are replaced by an upgrade instead.
 * **Same output per version.** What `init` writes depends only on the dd-dev version and its options, with no date,
-  random value or machine detail, so that a later upgrade command can tell an unedited file from an edited one by
-  comparing it with the fingerprints of every file each released version wrote.
+  random value or machine detail, so that `dd-dev upgrade` can tell an unedited file from an edited one by comparing
+  it with what the pinned version's `init` writes when run again (ADR-init-00005).
 
 ### Consequences
 
@@ -103,6 +103,11 @@ It was first drafted with scope `shared` and renamed into the `init` scope at @p
 the file was committed. The split between the team's files and the files dd-dev manages was stated after the Goldfish
 review, as a pre-release edit that @pigfoot approved.
 
+Revision 2 (clarifying, 2026-12-01): ADR-init-00005 chose to run the pinned version's `init` again at upgrade time
+rather than compare with fingerprints, so that an upgrade can show an edited file what changed; Claude proposed
+updating the reason here, and @pigfoot chose a clarifying revision. The rule, the same output per version, is
+unchanged; it now also makes that re-run exact.
+
 ## Revisit when
 
 * The upgrade command is decided (its own ADR): the team's unedited files replaced and edited ones never overwritten;
@@ -113,3 +118,5 @@ review, as a pre-release edit that @pigfoot approved.
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-01, clarifying: the reason for the same output per version names ADR-init-00005's re-run of the pinned
+  version instead of fingerprints. Decided by @pigfoot.
