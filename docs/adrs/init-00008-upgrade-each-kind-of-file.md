@@ -5,7 +5,7 @@ status: accepted
 scope: init
 applies-to: ["src/**", "test/**", "docs/specs/init/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -48,7 +48,8 @@ and never loses or revives the team's own files.
   * absent, and written by the pinned version: the team deleted it; it stays deleted;
   * absent, and new in this version: created.
 
-  A team file the new version no longer ships is left as it is.
+  A team file the new version no longer ships is left as it is. The pull request template follows its own rule
+  instead (ADR-init-00012).
 * **`docs/adrs/`.** Never written (ADR-init-00007).
 * **Output.** Each file's line says which of these happened.
 
@@ -96,3 +97,5 @@ recreating a deleted team file were proposed by Claude when drafting.
 ## Revisions
 
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r2, 2026-12-02, substantive: the pull request template follows ADR-init-00012 instead of the team-file rules.
+  Proposed by Claude; accepted by @pigfoot on 2026-12-02.

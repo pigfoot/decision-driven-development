@@ -5,7 +5,7 @@ status: accepted
 scope: init
 applies-to: ["src/**", "test/**", "docs/specs/init/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -48,7 +48,8 @@ what dd-dev changed, however many upgrades have passed.
 
 * **When.** For an edited team file whose new text differs from the old text (ADR-init-00005), and for an
   `AGENTS.md` written with `--process-adrs`, which counts as edited (ADR-init-00007). When dd-dev did not change the
-  file between the two versions, the file is kept and nothing is written beside it.
+  file between the two versions, the file is kept and nothing is written beside it. The pull request template is
+  the exception: an edited one is kept with nothing beside it (ADR-init-00012).
 * **The two files.** `<file>.dd-dev-new` holds the running version's full text. `<file>.dd-dev-diff` is a unified
   diff from the old version's text to the new one, labelled with both versions; it is not written when the pinned
   version could not be run (ADR-init-00005). Every upgrade first deletes the
@@ -120,3 +121,5 @@ drafting, the last after a fresh-context review.
 ## Revisions
 
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r2, 2026-12-02, substantive: the pull request template is an exception, decided in ADR-init-00012. Proposed by
+  Claude; accepted by @pigfoot on 2026-12-02.
