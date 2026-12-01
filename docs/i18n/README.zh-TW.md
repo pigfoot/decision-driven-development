@@ -17,8 +17,8 @@
 已接受的 ADR 上，程式碼建立在 spec 上，由 validator 檢查這些關聯，而不是寄望 prompt 讓 agent 自己守住。
 
 > **狀態：0.0.1，早期版本。** validator、ADR index 產生器和 `dd-dev init` 都能用，測試在 Linux、macOS 和 Windows
-> 上執行。五個工作流程 skill 已在 macOS 上的 Claude Code 和 Codex 端對端跑過。給採用者的 CI workflow、upgrade
-> 指令和 CI 裡的 AI review job 還沒有做。請見[路線圖](#路線圖)。
+> 上執行。五個工作流程 skill 已在 macOS 上的 Claude Code 和 Codex 端對端跑過。在 CI 裡執行 validator 的兩種
+> GitHub Actions 設定放在 [CI 指南](../guide/ci.md)。Upgrade 指令和 CI 裡的 AI review job 還沒有做。請見[路線圖](#路線圖)。
 
 ## 實際示範
 
@@ -127,6 +127,7 @@ git add AGENTS.md docs .dd-dev .agents .claude && git commit -m "chore: set up d
 `init` 會寫出含有工作流程規則的 `AGENTS.md`、ADR 和 spec 的 template，以及給 Claude Code 和 Codex 用的五個 skill。
 已經存在的檔案會被跳過，所以如果你已經有 `AGENTS.md`（或是 `CLAUDE.md`，它會讓 Claude Code 忽略 `AGENTS.md`），
 請見[入門指南](../guide/getting-started.md#before-the-first-step)。
+要讓每個 pull request 都必須通過這些規則的檢查，請複製其中一種 [CI 設定](../guide/ci.md)。
 
 開一個新的 agent session，讓它載入 `AGENTS.md` 和這些 skill，然後：
 
@@ -164,7 +165,7 @@ npx @decision-driven/dd-dev validate    # on a branch, add --base main to also c
 | --- | --- |
 | **你** | 接受或否決每份 ADR，並 merge 每一步的 pull request。決策要等你 merge 之後才算正式接受。 |
 | **Agent** | 研究、把 ADR 起草為 `proposed`、寫 spec、測試和程式碼，並在全新的 session 裡 review。它的 skill 要求它絕不接受自己的提案。 |
-| **Validator** | 以固定、可重現的方式檢查檔案，不論用哪個模型或工具，結果都相同。可以在終端機執行；給它用的 CI workflow 還沒有提供。 |
+| **Validator** | 以固定、可重現的方式檢查檔案，不論用哪個模型或工具，結果都相同。可以在終端機執行，也可以用 [GitHub Actions 設定](../guide/ci.md)在 CI 裡設成必要的 check。 |
 
 Validator 不用任何設定，就能在 Rust、Go、Java、Python、Kotlin、Swift 和 JavaScript/TypeScript 常見的目錄結構裡找到
 測試。它只讀檔案，從不執行你的測試。詳見 [validator 指南](../guide/validator.md)。
@@ -203,6 +204,7 @@ spec。dd-dev 把決策連到 spec，再把 spec 連到證明它的測試。
 → **[Getting started](../guide/getting-started.md)**：設定 repo，完成第一個 change<br>
 → **[The workflow](../guide/workflow.md)**：核心概念、步驟、目錄結構、怎麼寫 ADR 和 spec<br>
 → **[The validator](../guide/validator.md)**：指令、exit code、支援的語言、config、所有規則<br>
+→ **[CI](../guide/ci.md)**：兩種 GitHub Actions 設定、如何把 check 設為必要，以及它們擋不住什麼<br>
 → **[Decisions](../adrs/index.md)**：這套工具背後的每個決策，以及被否決的選項<br>
 → **Specs**：[validator](../specs/validator/spec.md) 和 [init](../specs/init/spec.md)<br>
 → **[Concept brief](../designs/dd-dev/concepts_brief.md)**：設計的正式紀錄<br>
@@ -216,7 +218,7 @@ spec。dd-dev 把決策連到 spec，再把 spec 連到證明它的測試。
 | `dd-dev init`：`AGENTS.md`、template、proposed 狀態的流程 ADR、五個 skill | 完成，第一版 |
 | Validator：其他 base/head 規則（revision 遞增與分類、影響清單、gate path） | 規劃中，寫在 [validator spec](../specs/validator/spec.md) |
 | Upgrade 指令；`init` 的其餘部分（PR template、`CODEOWNERS`、config、lite profile） | 已設計 |
-| 給採用者的 CI workflow | 未定：job 如何從 base branch 執行還沒決定 |
+| 給採用者的 CI workflow | GitHub Actions 已完成：[CI 指南](../guide/ci.md)裡有兩種可複製的設定 |
 | CI 裡的 AI review job，verdict 綁定它讀過的 ADR 內容 | 已設計（[ADR-shared-00013](../adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)） |
 | OpenSpec schema | 已設計（[ADR-shared-00018](../adrs/shared-00018-standalone-first-with-openspec-schema.md)） |
 | 給既有 repo 的匯入工具 | 日後 |

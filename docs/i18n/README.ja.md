@@ -19,7 +19,8 @@ AI エージェントがコードを書くチームを対象としています�
 
 > **ステータス：0.0.1、初期段階。** validator、ADR index の生成、`dd-dev init` は動作し、テストは Linux、macOS、
 > Windows で実行しています。5 つのワークフロー skill は、macOS 上の Claude Code と Codex で最初から最後まで通しで実行しました。
-> 導入者向けの CI ワークフロー、upgrade コマンド、CI 上の AI レビュージョブはまだありません。
+> CI で validator を実行する 2 つの GitHub Actions 設定は [CI ガイド](../guide/ci.md)にあります。upgrade コマンドと
+> CI 上の AI レビュージョブはまだありません。
 > [ロードマップ](#ロードマップ)を参照してください。
 
 ## 実際の動き
@@ -130,7 +131,7 @@ git add AGENTS.md docs .dd-dev .agents .claude && git commit -m "chore: set up d
 `init` は、ワークフローのルールを書いた `AGENTS.md`、ADR と spec のテンプレート、Claude Code と Codex 用の 5 つの
 skill を書き出します。既存のファイルはスキップするので、すでに `AGENTS.md`（または Claude Code に `AGENTS.md` を
 無視させる `CLAUDE.md`）がある場合は [Getting started](../guide/getting-started.md#before-the-first-step) を参照して
-ください。
+ください。すべての pull request でルールの検査を必須チェックにするには、[CI 設定](../guide/ci.md)のどちらかをコピーします。
 
 エージェントの新しいセッションを開いて `AGENTS.md` と skill を読み込ませてから、次のように始めます。
 
@@ -168,7 +169,7 @@ Bun なら `bunx @decision-driven/dd-dev` でも同じように動きます。`i
 | --- | --- |
 | **あなた** | 各 ADR を承認または却下し、各ステップの pull request をマージします。あなたのマージによって決定が承認済みになります。 |
 | **エージェント** | 調査し、ADR を `proposed` として下書きし、spec、テスト、コードを書き、新しいセッションでレビューします。skill は、エージェントが自分の提案を決して承認しないよう指示しています。 |
-| **validator** | どのモデルやツールを使っていても、ファイルを同じように決定的に検査します。ターミナルで実行できます。validator 用の CI ワークフローはまだ提供していません。 |
+| **validator** | どのモデルやツールを使っていても、ファイルを同じように決定的に検査します。ターミナルで実行でき、[GitHub Actions 設定](../guide/ci.md)を使えば CI の必須チェックにもできます。 |
 
 validator は設定なしで、Rust、Go、Java、Python、Kotlin、Swift、JavaScript/TypeScript の一般的な構成からテストを
 見つけます。ファイルを読むだけで、テストを実行することはありません。詳しくは [validator のガイド](../guide/validator.md)
@@ -210,6 +211,7 @@ spec は扱いません。dd-dev は決定を spec に、spec をそれを証明
 → **[Getting started](../guide/getting-started.md)**：リポジトリを準備し、最初の change を進める<br>
 → **[The workflow](../guide/workflow.md)**：基本的な考え方、ステップ、構成、ADR と spec の書き方<br>
 → **[The validator](../guide/validator.md)**：コマンド、終了コード、対応言語、設定、すべてのルール<br>
+→ **[CI](../guide/ci.md)**：2 つの GitHub Actions 設定、チェックを必須にする方法、そして防げないこと<br>
 → **[Decisions](../adrs/index.md)**：このツールキットを支えるすべての決定と、却下した選択肢<br>
 → **Specs**：[validator](../specs/validator/spec.md) と [init](../specs/init/spec.md)<br>
 → **[Concept brief](../designs/dd-dev/concepts_brief.md)**：正となる設計文書<br>
@@ -223,7 +225,7 @@ spec は扱いません。dd-dev は決定を spec に、spec をそれを証明
 | `dd-dev init`：`AGENTS.md`、テンプレート、`proposed` 状態のプロセス ADR、5 つの skill | 完了（初版） |
 | validator：その他の base/head ルール（revision の増加と分類、影響リスト、gate path） | 計画中。[validator spec](../specs/validator/spec.md) に記載 |
 | upgrade コマンド、`init` の残り（PR テンプレート、`CODEOWNERS`、設定、lite profile） | 設計済み |
-| 導入者向けの CI ワークフロー | 未決定：ジョブを base ブランチからどう実行するかを検討中 |
+| 導入者向けの CI ワークフロー | GitHub Actions は完了：[CI ガイド](../guide/ci.md)にコピーして使える 2 つの設定 |
 | CI 上の AI レビュージョブ。判定は読んだ ADR の文面に結び付ける | 設計済み（[ADR-shared-00013](../adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)） |
 | OpenSpec スキーマ | 設計済み（[ADR-shared-00018](../adrs/shared-00018-standalone-first-with-openspec-schema.md)） |
 | 既存リポジトリ向けのインポーター | 将来対応 |
