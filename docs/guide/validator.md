@@ -11,16 +11,16 @@ on the model; it costs a runtime and, for the CI checks, a CI job. A gate path i
 themselves, such as the CI workflow, `AGENTS.md`, the skills or `CODEOWNERS`
 ([ADR-shared-00009](../adrs/shared-00009-enforce-rules-with-ci-validator.md)).
 
-| | `AGENTS.md` and a model only | Validator run locally | Validator in CI, from the base branch |
+| | `AGENTS.md` and a model only | Validator run locally | Validator in CI ([setups](ci.md)) |
 | --- | --- | --- | --- |
-| Install | Nothing | Node 24 or later, or Bun; git 2.41.0 or later when the repository has `.git` | The same in the CI image (a Rust, Kotlin or Swift image may lack Node), and a job with a fetch depth of 2 |
-| Rules followed | As far as the model follows its instructions; smaller models drop instructions ([ADR-shared-00009](../adrs/shared-00009-enforce-rules-with-ci-validator.md)) | Checked when someone runs it | Checked on every pull request; with branch protection, a failing check blocks the merge |
+| Install | Nothing | Node 24 or later, or Bun; git 2.41.0 or later when the repository has `.git` | A GitHub Actions workflow from [the CI guide](ci.md); it sets up Node 24 and fetches the merge commit with a depth of 2 |
+| Rules followed | As far as the model follows its instructions; smaller models drop instructions ([ADR-shared-00009](../adrs/shared-00009-enforce-rules-with-ci-validator.md)) | Checked when someone runs it | Checked on every pull request, by the version pinned on the base branch; with a ruleset that requires the check, a failing check blocks the merge |
 | What is checked | Nothing deterministic | ADR format and IDs, specs citing accepted ADRs, behaviours and their test citations, task files, the index; with `--base`, also the base/head rules (a new behaviour starts `planned`, changed text goes back to `planned`, ...) | The same, on every pull request |
-| Can be skipped | Yes | Yes, by not running it | Only by changing the CI workflow, a gate path, or the branch protection settings |
+| Can be skipped | Yes | Yes, by not running it | Setup A: not by editing or deleting its workflows in the pull request. Setup B: by editing the workflow in the pull request. Both: by anyone with write access who forges the check, in the pull request or from another branch, or by changing the ruleset ([what neither stops](ci.md#what-neither-setup-stops)) |
 | Needs your tests to run | No | No: it reads files only, with no network and no test run | No |
-| Findings | None | One line per finding, `file:line`, with the fix | The same, in the job log; `--json` for tools |
+| Findings | None | One line per finding, `file:line`, with the fix | The same, in the `dd-dev` check's summary (setup A) or the job log (setup B) |
 
-dd-dev does not ship a CI workflow for adopters yet; how the job runs from the base branch is still to be decided.
+[Running dd-dev in CI](ci.md) has the two GitHub Actions setups to copy, and what each does not stop.
 
 ## Running it
 

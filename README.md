@@ -16,9 +16,9 @@ why. Specs build only on accepted ADRs, code builds on specs, and a validator ch
 a prompt to.
 
 > **Status: 0.0.1, early.** The validator, the ADR index generator and `dd-dev init` work, and their tests run on
-> Linux, macOS and Windows. The five workflow skills were run end to end in Claude Code and Codex on macOS. A CI
-> workflow for adopters, an upgrade command and an AI review job in CI are not built yet. See the
-> [roadmap](#roadmap).
+> Linux, macOS and Windows. The five workflow skills were run end to end in Claude Code and Codex on macOS. Two
+> GitHub Actions setups for running the validator in CI are in [the CI guide](docs/guide/ci.md). An upgrade command
+> and an AI review job in CI are not built yet. See the [roadmap](#roadmap).
 
 ## See it in action
 
@@ -129,6 +129,7 @@ git add AGENTS.md docs .dd-dev .agents .claude && git commit -m "chore: set up d
 `init` writes `AGENTS.md` with the workflow's rules, the ADR and spec templates, and the five skills for Claude Code
 and Codex. It skips files that already exist, so if you already have an `AGENTS.md` (or a `CLAUDE.md`, which makes
 Claude Code ignore `AGENTS.md`), see [Getting started](docs/guide/getting-started.md#before-the-first-step).
+To make the rules a required check on every pull request, copy one of the [CI setups](docs/guide/ci.md).
 
 Start a new agent session so it loads `AGENTS.md` and the skills, then:
 
@@ -166,7 +167,7 @@ A **capability** is one area of the product with one living spec, such as `todo-
 | --- | --- |
 | **You** | Accept or reject each ADR, and merge each step's pull request. Your merge is what makes a decision accepted. |
 | **The agent** | Researches, drafts ADRs as `proposed`, writes specs, tests and code, and reviews in a fresh session. Its skills tell it never to accept its own proposal. |
-| **The validator** | Checks the files deterministically, for every model and tool. Run it in your terminal; a CI workflow for it is not shipped yet. |
+| **The validator** | Checks the files deterministically, for every model and tool. Run it in your terminal, and in CI as a required check with [a GitHub Actions setup](docs/guide/ci.md). |
 
 The validator finds the tests of Rust, Go, Java, Python, Kotlin, Swift and JavaScript/TypeScript in their usual
 layouts with no configuration. It reads files only; it never runs your tests. More in
@@ -207,6 +208,7 @@ The full comparison is in [the prior-art spike](docs/spikes/2026-11-28-prior-art
 → **[Getting started](docs/guide/getting-started.md)**: set up a repository and make a first change<br>
 → **[The workflow](docs/guide/workflow.md)**: core ideas, steps, layout, writing ADRs and specs<br>
 → **[The validator](docs/guide/validator.md)**: commands, exit codes, supported languages, config, every rule<br>
+→ **[CI](docs/guide/ci.md)**: two GitHub Actions setups, how to require the check, and what they do not stop<br>
 → **[Decisions](docs/adrs/index.md)**: every decision behind this toolkit, with the options it rejected<br>
 → **Specs**: [validator](docs/specs/validator/spec.md) and [init](docs/specs/init/spec.md)<br>
 → **[Concept brief](docs/designs/dd-dev/concepts_brief.md)**: the design of record<br>
@@ -220,7 +222,7 @@ The full comparison is in [the prior-art spike](docs/spikes/2026-11-28-prior-art
 | `dd-dev init`: `AGENTS.md`, templates, proposed process ADRs, the five skills | done, first version |
 | Validator: other base/head rules (revision bumps and classes, impact lists, gate paths) | planned, in the [validator spec](docs/specs/validator/spec.md) |
 | Upgrade command; the rest of `init` (PR template, `CODEOWNERS`, config, lite profile) | designed |
-| CI workflow for adopters | open: how the job runs from the base branch is still to be decided |
+| CI workflow for adopters | done for GitHub Actions: two setups to copy from [the CI guide](docs/guide/ci.md) |
 | AI review job in CI, with verdicts bound to the ADR text they read | designed ([ADR-shared-00013](docs/adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)) |
 | OpenSpec schema | designed ([ADR-shared-00018](docs/adrs/shared-00018-standalone-first-with-openspec-schema.md)) |
 | Importer for existing repositories | later |

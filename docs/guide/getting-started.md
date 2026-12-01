@@ -103,6 +103,6 @@ on. The review reports what it finds; the other steps fix it.
 
 ## Check in CI
 
-The validator is meant to run on every pull request, from the base branch, so a failing check blocks the merge.
-dd-dev does not ship a CI workflow for adopters yet; how the job runs from the base branch is still to be decided.
-What a CI job needs today is in [the validator](validator.md#with-or-without-the-validator).
+The validator is meant to run on every pull request, as a required check, so a failing check blocks the merge.
+[Running dd-dev in CI](ci.md) has two GitHub Actions setups to copy, how to require the check, and what each setup
+does not stop.
