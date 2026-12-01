@@ -40,7 +40,8 @@ Out of scope: repositories that already hold ADRs, for `--process-adrs`, which a
   works in any folder.
 - `upgrade` changes only the team files, the managed files and the `.dd-dev-new` and `.dd-dev-diff` files named under
   [Upgrade command](#upgrade-command), under `path`, and the temporary folders it creates and removes. It reaches the
-  network only through `npx`, to run the pinned version (ADR-init-00005), and uses no git.
+  network only through `npx`, to run the pinned version (ADR-init-00005), and uses no git. It writes and deletes
+  nothing through a link that leads out of `path`: such a path is a tool failure, found before anything is written.
 - What `init` writes depends only on the dd-dev version and the flags (ADR-init-00002): no dates, random values or
   machine details; text files use LF line endings. What `upgrade` writes depends only on the folder's files, the
   pinned version's outputs and the running version.
@@ -327,8 +328,8 @@ The guide names the command as `npx @decision-driven/dd-dev@latest upgrade`, and
 `npx @decision-driven/dd-dev@<version> upgrade` for a chosen version (ADR-init-00004).
 
 A tool failure is an unknown flag, named on stderr; more than one path; a path that is not an existing directory; a
-pinned version that cannot be read or is later than the running one (see [Versions](#versions)); or a file that
-cannot be written or deleted. All but the last are found before anything is written: the message goes to stderr,
+pinned version that cannot be read or is later than the running one (see [Versions](#versions)); a file to change
+that leads out of `path` through a link; or a file that cannot be written or deleted. All but the last are found before anything is written: the message goes to stderr,
 nothing to stdout, and nothing is written. When a file cannot be written or deleted, the run stops with the message on
 stderr; the changes made before it stay, each already reported on stdout.
 
@@ -361,7 +362,7 @@ With `--dry-run`, the lines are the same with `would ` in front and the verb in 
 
 #### BHV-init-028: Fail on an unknown upgrade flag
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run
 - When: `dd-dev upgrade --no-such-flag` runs on it
 - Then: it exits 2, names the flag on stderr, prints nothing on stdout and writes nothing
@@ -382,7 +383,7 @@ zeros. It is compared with the running version by SemVer 2.0.0 precedence (secti
 
 #### BHV-init-024: Change nothing at the pinned version
 
-- Status: planned
+- Status: active
 - Given: a folder on which `dd-dev init` has run with the running version
 - When: `dd-dev upgrade` runs on it
 - Then: it writes nothing, prints nothing on stdout, names `npx @decision-driven/dd-dev@latest upgrade` on stderr and
@@ -390,14 +391,14 @@ zeros. It is compared with the running version by SemVer 2.0.0 precedence (secti
 
 #### BHV-init-025: Refuse a downgrade
 
-- Status: planned
+- Status: active
 - Given: a folder whose `.dd-dev/version` holds a version later than the running one
 - When: `dd-dev upgrade` runs on it
 - Then: it exits 2, says on stderr that downgrading is not supported, prints nothing on stdout and writes nothing
 
 #### BHV-init-026: Refuse a missing version file
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, and whose `.dd-dev/version` was then deleted
 - When: `dd-dev upgrade` runs on it
 - Then: it exits 2, says on stderr to restore `.dd-dev/version` from the repository's history, does not mention
@@ -405,7 +406,7 @@ zeros. It is compared with the running version by SemVer 2.0.0 precedence (secti
 
 #### BHV-init-027: Refuse a version file that holds no version
 
-- Status: planned
+- Status: active
 - Given: a folder whose `.dd-dev/version` holds `1.0.0-a&b`
 - When: `dd-dev upgrade` runs on it
 - Then: it exits 2, names the value on stderr, prints nothing on stdout, writes nothing and starts no `npx`
@@ -425,14 +426,14 @@ version's files, and says on stderr why, with the run's exit code:
 
 - each team file uses the running version's text from the default output, except an `AGENTS.md` whose diff against
   the running version's `--process-adrs` text changes fewer lines, which uses that text; a team file that equals its
-  text is `unchanged`, any other is kept as edited with only `<path>.dd-dev-new` written, and an absent one is
-  `skipped <path> (absent)`;
+  text is `unchanged` (or `updated` when only its line endings differ), any other is kept as edited with only
+  `<path>.dd-dev-new` written, and an absent one is `skipped <path> (absent)`;
 - managed files are written as in [Files dd-dev manages](#files-dd-dev-manages), but none is deleted;
 - no process ADR change is reported.
 
 #### BHV-init-029: Go on without the pinned version's files
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `AGENTS.md` has a line added by the team and
   whose templates hold the running version's text, with an `npx` that exits 1
 - When: `dd-dev upgrade` runs on it
@@ -445,12 +446,13 @@ version's files, and says on stderr why, with the run's exit code:
 The managed files are the ten skill files and `.dd-dev/version` (ADR-init-00003, ADR-shared-00047). Each one the
 running version writes is written with its text whether it was edited, unchanged or deleted, and is `unchanged` when
 its bytes already equal that text. Each one in the pinned version's default output that the running version does not
-write is deleted, and its folder too when that leaves it empty. `.dd-dev/version` is set to the running version, last
+write is deleted, and its folder too when that leaves it empty; when `.claude/skills` links to `.agents/skills`, a
+file reached by both paths is deleted and reported once. `.dd-dev/version` is set to the running version, last
 (ADR-init-00008).
 
 #### BHV-init-030: Replace an edited skill and recreate a deleted one
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.agents/skills/ddd-build/SKILL.md` was edited and
   whose `.claude/skills/` folder was deleted
 - When: `dd-dev upgrade` runs on it
@@ -459,7 +461,7 @@ write is deleted, and its folder too when that leaves it empty. `.dd-dev/version
 
 #### BHV-init-031: Delete a managed file the running version retires
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, where that version wrote a skill
   `.agents/skills/ddd-old/SKILL.md` that the running version does not write
 - When: `dd-dev upgrade` runs on it
@@ -486,7 +488,7 @@ A team file the running version no longer writes is left as it is and not report
 
 #### BHV-init-032: Upgrade the unedited files of an earlier version
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` (without `--process-adrs`) has run, with no file changed since
 - When: `dd-dev upgrade` runs on it
 - Then: every team and managed file holds what the running version's `init` writes, each changed one is reported
@@ -495,7 +497,7 @@ A team file the running version no longer writes is left as it is and not report
 
 #### BHV-init-033: Count a copy with CRLF line endings as unedited
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.dd-dev/templates/adr.md` has had its line
   endings changed to CRLF
 - When: `dd-dev upgrade` runs on it
@@ -504,7 +506,7 @@ A team file the running version no longer writes is left as it is and not report
 
 #### BHV-init-034: Leave a deleted team file deleted
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.dd-dev/templates/spec.md` was deleted
 - When: `dd-dev upgrade` runs on it
 - Then: `.dd-dev/templates/spec.md` does not exist, the output has
@@ -512,7 +514,7 @@ A team file the running version no longer writes is left as it is and not report
 
 #### BHV-init-035: Create a team file that is new in the running version
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, where that version did not write
   `.dd-dev/.gitignore`
 - When: `dd-dev upgrade` runs on it
@@ -541,11 +543,11 @@ The diff is a line diff by longest common subsequence. It starts with `--- <path
 `+++ <path> (dd-dev <running version>)`, followed by hunks `@@ -<start>,<count> +<start>,<count> @@` with up to three
 unchanged lines of context on each side; hunks whose context would overlap or touch are merged into one. A last line
 without a newline is followed by `\ No newline at end of file`. Start and count follow GNU `diff -u`: a count of 1 is
-still written, and an empty side has start one before the change and count 0. Lines end in LF.
+left out (`@@ -1 +1 @@`), and an empty side has start one before the change and count 0. Lines end in LF.
 
 #### BHV-init-036: Keep an edited AGENTS.md and write the changes beside it
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `AGENTS.md` has a line added by the team, and
   whose pinned version's default `AGENTS.md` differs from the running version's in one rule
 - When: `dd-dev upgrade` runs on it
@@ -555,7 +557,7 @@ still written, and an empty side has start one before the change and count 0. Li
 
 #### BHV-init-037: Write nothing beside an edited file that dd-dev did not change
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.dd-dev/templates/adr.md` was edited, and
   whose pinned version wrote the same template as the running version
 - When: `dd-dev upgrade` runs on it
@@ -564,7 +566,7 @@ still written, and an empty side has start one before the change and count 0. Li
 
 #### BHV-init-038: Count a release that changes only the links as no change
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose default `AGENTS.md` has a line added by the
   team, and whose pinned version's default `AGENTS.md` differs from the running version's only in the version in its
   links
@@ -573,7 +575,7 @@ still written, and an empty side has start one before the change and count 0. Li
 
 #### BHV-init-039: Remove the files left by an earlier upgrade
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, holding `AGENTS.md.dd-dev-new` and
   `AGENTS.md.dd-dev-diff` from an earlier upgrade, with `AGENTS.md` unedited
 - When: `dd-dev upgrade` runs on it
@@ -581,7 +583,7 @@ still written, and an empty side has start one before the change and count 0. Li
 
 #### BHV-init-040: Write a unified diff
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.dd-dev/templates/spec.md` has a line added by
   the team at its top, and whose pinned version's spec template is the running version's with its last line replaced
   by `old` and no newline at the end; the running version's template has `n` lines
@@ -605,7 +607,7 @@ ADRs changed and links to `src/init/process-adrs/` in the repository named in th
 
 #### BHV-init-041: Leave the ADRs and their AGENTS.md alone
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init --process-adrs` has run, with no file changed since, whose
   pinned version's `--process-adrs` output differs from the running version's in one process ADR and one rule
 - When: `dd-dev upgrade` runs on it
@@ -615,7 +617,7 @@ ADRs changed and links to `src/init/process-adrs/` in the repository named in th
 
 #### BHV-init-043: Say nothing about process ADRs a folder does not hold
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` without `--process-adrs` has run, whose pinned version's
   process ADRs differ from the running version's
 - When: `dd-dev upgrade` runs on it
@@ -627,7 +629,7 @@ With `--dry-run`, `upgrade` runs the pinned version as usual, prints what it wou
 
 #### BHV-init-042: Write nothing with upgrade --dry-run
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `AGENTS.md` has a line added by the team, and
   whose pinned version's default `AGENTS.md` differs from the running version's in one rule
 - When: `dd-dev upgrade --dry-run` runs on it

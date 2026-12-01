@@ -17,8 +17,8 @@ a prompt to.
 
 > **Status: 0.0.1, early.** The validator, the ADR index generator and `dd-dev init` work, and their tests run on
 > Linux, macOS and Windows. The five workflow skills were run end to end in Claude Code and Codex on macOS. Two
-> GitHub Actions setups for running the validator in CI are in [the CI guide](docs/guide/ci.md). An upgrade command
-> and an AI review job in CI are not built yet. See the [roadmap](#roadmap).
+> GitHub Actions setups for running the validator in CI are in [the CI guide](docs/guide/ci.md). `dd-dev upgrade` is
+> built and ships with the next release; an AI review job in CI is not built yet. See the [roadmap](#roadmap).
 
 ## See it in action
 
@@ -221,7 +221,8 @@ The full comparison is in [the prior-art spike](docs/spikes/2026-11-28-prior-art
 | Validator: static checks, ADR index, behaviour rules against a base (`--base`) | done |
 | `dd-dev init`: `AGENTS.md`, templates, proposed process ADRs, the five skills | done, first version |
 | Validator: other base/head rules (revision bumps and classes, impact lists, gate paths) | planned, in the [validator spec](docs/specs/validator/spec.md) |
-| Upgrade command; the rest of `init` (PR template, `CODEOWNERS`, config, lite profile) | designed |
+| `dd-dev upgrade`: the skills replaced, edited files kept with the changes beside them | done, in the next release ([guide](docs/guide/getting-started.md#upgrade)) |
+| The rest of `init` (PR template, `CODEOWNERS`, config, lite profile) | designed |
 | CI workflow for adopters | done for GitHub Actions: two setups to copy from [the CI guide](docs/guide/ci.md) |
 | AI review job in CI, with verdicts bound to the ADR text they read | designed ([ADR-shared-00013](docs/adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)) |
 | OpenSpec schema | designed ([ADR-shared-00018](docs/adrs/shared-00018-standalone-first-with-openspec-schema.md)) |

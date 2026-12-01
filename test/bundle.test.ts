@@ -57,6 +57,18 @@ describe.each(["node", "bun"])("bundled CLI under %s", (runtime) => {
       g.cleanup();
     }
   });
+  test("upgrade at the pinned version changes nothing (BHV-init-024)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "dd-dev-upgrade-bundle-"));
+    try {
+      expect(spawnSync(runtime, [BUNDLE, "init", dir], { encoding: "utf8" }).status).toBe(0);
+      const u = spawnSync(runtime, [BUNDLE, "upgrade", dir], { encoding: "utf8" });
+      expect(u.status).toBe(0);
+      expect(u.stdout).toBe("");
+      expect(u.stderr).toContain("@latest upgrade");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
   test.each([[[] as string[]], [["--process-adrs"]]])("init %p writes a repository that passes validate --strict (spec:init Acceptance 1)", (flags) => {
     const dir = mkdtempSync(join(tmpdir(), "dd-dev-init-bundle-"));
     try {

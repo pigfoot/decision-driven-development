@@ -48,6 +48,27 @@ export function claudeFiles(root: string): string[] {
   return found;
 }
 
+/** The files `init` writes for a version and options, in the order of the file list, without the generated index. */
+export function starterFiles(opts: Pick<InitOptions, "processAdrs" | "version" | "repository">): { path: string; text: string }[] {
+  // The reasons are the adopter versions of the process ADRs, at the tag of this version (ADR-init-00001).
+  const reasons = `${repositoryWebUrl(opts.repository)}/blob/v${opts.version}/src/init/process-adrs`;
+  const agents = (opts.processAdrs ? agentsAdrs : agentsLinks.replaceAll("{{reasons}}", reasons))
+    .replaceAll("{{version}}", opts.version);
+  return [
+    { path: "AGENTS.md", text: agents },
+    ...(opts.processAdrs ? PROCESS_ADRS.map(([n, t]) => ({ path: `${ADR_DIR}/${n}`, text: t })) : []),
+    { path: ".dd-dev/templates/adr.md", text: adrTemplate },
+    { path: ".dd-dev/templates/spec.md", text: specTemplate },
+    // The pinned version, managed by dd-dev (ADR-shared-00047).
+    { path: ".dd-dev/version", text: `${opts.version}\n` },
+    // Keeps the skills' handoff out of git without editing the team's own .gitignore (ADR-shared-00046).
+    { path: ".dd-dev/.gitignore", text: "HANDOFF.md\n" },
+    ...[".agents/skills", ".claude/skills"].flatMap((dir) =>
+      SKILLS.map(([name, text]) => ({ path: `${dir}/${name}/SKILL.md`, text: text.replaceAll("{{version}}", opts.version) })),
+    ),
+  ];
+}
+
 /**
  * Writes the starter files (spec:init). Reports each file through `out`; throws an Error for a tool failure. Checks
  * that can fail are made before anything is written; a failed write stops the run after the files already written.
@@ -62,28 +83,17 @@ export function init(root: string, opts: InitOptions, out: (line: string) => voi
     throw new Error(`--process-adrs needs a repository without ADRs; it already holds ${existingAdrs.join(", ")}`);
   }
 
-  // The reasons are the adopter versions of the process ADRs, at the tag of this version (ADR-init-00001).
-  const reasons = `${repositoryWebUrl(opts.repository)}/blob/v${opts.version}/src/init/process-adrs`;
-  const agents = (opts.processAdrs ? agentsAdrs : agentsLinks.replaceAll("{{reasons}}", reasons))
-    .replaceAll("{{version}}", opts.version);
-  const written: [string, string][] = opts.processAdrs ? PROCESS_ADRS.map(([n, t]) => [`${ADR_DIR}/${n}`, t]) : [];
+  const files = starterFiles(opts);
+  const written = files.filter((f) => f.path.startsWith(`${ADR_DIR}/`));
   const adrsAfter: MarkdownFile[] = [
     ...existingAdrs.map((p) => readMarkdown(root, p)),
-    ...written.map(([p, t]) => markdownFromText(p, t)),
+    ...written.map((f) => markdownFromText(f.path, f.text)),
   ];
+  const index = { path: INDEX_FILE, text: indexOf(adrsAfter), replace: opts.processAdrs };
   const plan: { path: string; text: string; replace: boolean }[] = [
-    { path: "AGENTS.md", text: agents, replace: false },
-    ...written.map(([path, text]) => ({ path, text, replace: false })),
-    { path: INDEX_FILE, text: indexOf(adrsAfter), replace: opts.processAdrs },
-    { path: ".dd-dev/templates/adr.md", text: adrTemplate, replace: false },
-    { path: ".dd-dev/templates/spec.md", text: specTemplate, replace: false },
-    // The pinned version, managed by dd-dev (ADR-shared-00047).
-    { path: ".dd-dev/version", text: `${opts.version}\n`, replace: false },
-    // Keeps the skills' handoff out of git without editing the team's own .gitignore (ADR-shared-00046).
-    { path: ".dd-dev/.gitignore", text: "HANDOFF.md\n", replace: false },
-    ...[".agents/skills", ".claude/skills"].flatMap((dir) =>
-      SKILLS.map(([name, text]) => ({ path: `${dir}/${name}/SKILL.md`, text: text.replaceAll("{{version}}", opts.version), replace: false })),
-    ),
+    ...files.filter((f) => f.path === "AGENTS.md" || written.includes(f)).map((f) => ({ ...f, replace: false })),
+    index,
+    ...files.filter((f) => f.path !== "AGENTS.md" && !written.includes(f)).map((f) => ({ ...f, replace: false })),
   ];
 
   for (const { path, text, replace } of plan) {
