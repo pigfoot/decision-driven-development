@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -58,9 +58,10 @@ not stop so the adopter can choose.
   (`git show HEAD^1:.dd-dev/version`), fetched with a depth of 2 (ADR-validator-00006), and refuse a value that is not
   a version. They run `npx @decision-driven/dd-dev@<version> validate --base HEAD^1 <checkout>` on Node 24
   (ADR-shared-00025) from a folder outside the checkout, so that npm does not read a `.npmrc` or `package.json` from the
-  pull request (an inference from how npm finds its project, not tested). With `--base`, the base's config applies
-  (ADR-shared-00043). The check is named `dd-dev`; the adopter makes it a required status check with a ruleset or
-  branch protection, with its source pinned to GitHub Actions, and only after the workflows are on the default branch.
+  pull request (tested locally with npm 11.20.0 on 2026-12-01; `docs/spikes/2026-12-01-ci-wiring.md`). With
+  `--base`, the base's config applies (ADR-shared-00043). The check is named `dd-dev`; the adopter makes it a required
+  status check with a ruleset or branch protection, with its source pinned to GitHub Actions, and only after the
+  workflows are on the default branch.
 * **`workflow_run`, two stages.** Stage 1 runs on `pull_request` with no permissions and only has to complete. Stage
   2 runs on `workflow_run` of stage 1, from the default branch's copy, with `contents: read`, `checks: write` and
   `pull-requests: read`, in a job not named `dd-dev`. It finds the pull request from the event, or, when the event
@@ -92,7 +93,7 @@ not stop so the adopter can choose.
 * Bad, because the `workflow_run` setup needs the Checks API, the merge ref and two workflows, and its run appears
   under the default branch rather than the pull request.
 * Bad, because forks, a private repository, a merge ref updated more than a minute late and the `.npmrc` isolation
-  were not tested live.
+  were not tested live; the isolation was tested locally.
 
 ### Confirmation
 
@@ -159,3 +160,5 @@ its head commit, and stating which template was run.
 ## Revisions
 
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r2, 2026-12-01, clarifying: the `.npmrc` isolation, inferred in r1, was tested locally. Proposed by Claude;
+  accepted by @pigfoot on 2026-12-01.

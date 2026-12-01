@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "src/**", "test/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -79,9 +79,10 @@ can find its tests by searching text in any language, and the validator already 
   interface (commands, files, API calls, screens), not its internals. Any kind of test may prove a behaviour (a unit
   test is fine); the spec does not say which.
 * **Citation.** A test cites a behaviour by containing its ID as text, in a test name or a comment. Test files are the
-  files that match the test globs in the config file, read from the base branch like the rest of the configuration
-  (ADR-shared-00009); the defaults are those of ADR-shared-00041, which leave out `fixtures/` and `testdata/` folders,
-  where test inputs (such as fixture specs with their own behaviour IDs) live.
+  files of ADR-shared-00041's default rule, which leaves out `fixtures/` and `testdata/` folders, where test inputs
+  (such as fixture specs with their own behaviour IDs) live, plus the files the test globs in the config file include,
+  minus those they exclude (ADR-shared-00051); the config is read from the base branch like the rest of the
+  configuration (ADR-shared-00009).
 * **Rules.** Every `active` behaviour is cited by at least one test file. A test file that cites an ID no spec
   defines is an error. A test file that cites a retired behaviour gets a warning until the citation or the test is
   removed, so that a spec PR can retire an `active` behaviour without touching tests (ADR-shared-00035 allows only
@@ -179,3 +180,5 @@ the decision now.
 
 * r1, 2026-11-29, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-29, in the explore session, before
   the files were committed.
+* r2, 2026-12-01, clarifying: the config's test globs add to and remove from the defaults, as ADR-shared-00051
+  decides. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
