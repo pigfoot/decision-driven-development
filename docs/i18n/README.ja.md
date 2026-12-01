@@ -19,8 +19,8 @@ AI エージェントがコードを書くチームを対象としています�
 
 > **ステータス：0.0.1、初期段階。** validator、ADR index の生成、`dd-dev init` は動作し、テストは Linux、macOS、
 > Windows で実行しています。5 つのワークフロー skill は、macOS 上の Claude Code と Codex で最初から最後まで通しで実行しました。
-> CI で validator を実行する 2 つの GitHub Actions 設定は [CI ガイド](../guide/ci.md)にあります。upgrade コマンドと
-> CI 上の AI レビュージョブはまだありません。
+> CI で validator を実行する 2 つの GitHub Actions 設定は [CI ガイド](../guide/ci.md)にあります。`dd-dev upgrade` は
+> 完成しており、次のリリースに含まれます。CI 上の AI レビュージョブはまだありません。
 > [ロードマップ](#ロードマップ)を参照してください。
 
 ## 実際の動き
@@ -224,7 +224,8 @@ spec は扱いません。dd-dev は決定を spec に、spec をそれを証明
 | validator：静的検査、ADR index、base と比べる behaviour のルール（`--base`） | 完了 |
 | `dd-dev init`：`AGENTS.md`、テンプレート、`proposed` 状態のプロセス ADR、5 つの skill | 完了（初版） |
 | validator：その他の base/head ルール（revision の増加と分類、影響リスト、gate path） | 計画中。[validator spec](../specs/validator/spec.md) に記載 |
-| upgrade コマンド、`init` の残り（PR テンプレート、`CODEOWNERS`、設定、lite profile） | 設計済み |
+| `dd-dev upgrade`：skill を置き換え、編集済みのファイルは残して変更点を横に置く | 完了、次のリリースに含まれる（[ガイド](../guide/getting-started.md#upgrade)） |
+| `init` の残り（PR テンプレート、`CODEOWNERS`、設定、lite profile） | 設計済み |
 | 導入者向けの CI ワークフロー | GitHub Actions は完了：[CI ガイド](../guide/ci.md)にコピーして使える 2 つの設定 |
 | CI 上の AI レビュージョブ。判定は読んだ ADR の文面に結び付ける | 設計済み（[ADR-shared-00013](../adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)） |
 | OpenSpec スキーマ | 設計済み（[ADR-shared-00018](../adrs/shared-00018-standalone-first-with-openspec-schema.md)） |

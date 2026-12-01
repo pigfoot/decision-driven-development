@@ -38,7 +38,7 @@ The full behaviour is in the [init spec](../specs/init/spec.md).
 - `.dd-dev/version`, the dd-dev version the repository runs. `AGENTS.md` tells agents to run
   `npx @decision-driven/dd-dev@<version>` with it, and the skills name the same version, so an upgrade changes this
   file and the skills, never your `AGENTS.md`
-  ([ADR-shared-00047](../adrs/shared-00047-pin-the-dd-dev-version-in-a-file.md)). No upgrade command exists yet.
+  ([ADR-shared-00047](../adrs/shared-00047-pin-the-dd-dev-version-in-a-file.md)); see [Upgrade](#upgrade).
 - `docs/adrs/index.md`, and the templates `.dd-dev/templates/adr.md` and `.dd-dev/templates/spec.md`
   ([ADR-init-00002](../adrs/init-00002-templates-in-dd-dev-folder.md)).
 - The five workflow skills, `ddd-explore`, `ddd-decide`, `ddd-spec`, `ddd-build` and `ddd-review`, in
@@ -106,3 +106,30 @@ on. The review reports what it finds; the other steps fix it.
 The validator is meant to run on every pull request, as a required check, so a failing check blocks the merge.
 [Running dd-dev in CI](ci.md) has two GitHub Actions setups to copy, how to require the check, and what each setup
 does not stop.
+
+## Upgrade
+
+On a branch, run the version to upgrade to; `@latest` is written out so that `npx` does not run an older cached
+release ([ADR-init-00004](../adrs/init-00004-upgrade-command-to-the-running-version.md)):
+
+```bash
+npx @decision-driven/dd-dev@latest upgrade --dry-run   # list what it would do
+npx @decision-driven/dd-dev@latest upgrade
+```
+
+It reads the version in `.dd-dev/version`, runs that version's `init` in a temporary folder to see what it wrote, and
+then ([ADR-init-00005](../adrs/init-00005-old-files-by-running-the-pinned-version.md),
+[ADR-init-00008](../adrs/init-00008-upgrade-each-kind-of-file.md)):
+
+- replaces the skills, even edited ones, recreates deleted ones, and sets `.dd-dev/version`;
+- replaces `AGENTS.md` and the templates only where you have not edited them, and never brings back one you deleted;
+- keeps an edited one, with the new text in `<file>.dd-dev-new` and what dd-dev changed in `<file>.dd-dev-diff`
+  beside it ([ADR-init-00006](../adrs/init-00006-edited-team-file-new-text-and-diff-beside-it.md)). Apply the changes
+  you want to your file, then delete both files before you merge;
+- never writes under `docs/adrs/`. With process ADRs, it says when dd-dev's changed, and your `AGENTS.md` always gets
+  the new text beside it rather than replaced
+  ([ADR-init-00007](../adrs/init-00007-upgrade-never-writes-adrs.md)).
+
+Each file gets one line saying what happened. Without network access to the old version, the upgrade still runs, but
+edited files get the new text without a diff and nothing is deleted. Commit the result and open a pull request; a
+[CI setup](ci.md) checks it with the version before the upgrade.

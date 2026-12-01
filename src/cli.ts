@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import pkg from "../package.json" with { type: "json" };
 import { generateIndex } from "./index-gen.ts";
 import { claudeFiles, init } from "./init/init.ts";
+import { runPinned, upgrade } from "./init/upgrade.ts";
 import { INDEX_FILE, loadRepository } from "./load.ts";
 import type { Output } from "./schema/output.ts";
 import type { Finding } from "./types.ts";
@@ -19,6 +20,8 @@ Usage:
   dd-dev init [--process-adrs] [--dry-run] [path]
                                                Write AGENTS.md, the ADR index, the templates and the workflow
                                                skills; --process-adrs writes the workflow's rules as proposed ADRs
+  dd-dev upgrade [--dry-run] [path]            Bring the files an earlier init wrote to this version; edited files
+                                               get the new text beside them. Run as npx ${pkg.name}@latest upgrade
   dd-dev --version | --help
 
 Exit codes: 0 no errors, 1 errors found, 2 the tool failed.`;
@@ -103,6 +106,13 @@ function main(argv: string[]): number {
       for (const f of claudeFiles(root)) {
         console.error(`dd-dev: warning: ${f} exists; Claude Code reads it instead of AGENTS.md. Move its content into AGENTS.md and remove it.`);
       }
+      return 0;
+    }
+    if (command === "upgrade") {
+      const unknown = [...flags].filter((f) => f !== "--dry-run");
+      if (unknown.length || paths.length > 1) throw new Error(`unexpected arguments: ${[...unknown, ...paths.slice(1)].join(" ")}`);
+      const opts = { dryRun: flags.has("--dry-run"), version: pkg.version, packageName: pkg.name, repository: pkg.repository.url };
+      upgrade(root, opts, (pinned) => runPinned(pkg.name, pinned), (line) => console.log(line), (line) => console.error(line));
       return 0;
     }
     throw new Error(`unknown command: ${command}`);
