@@ -1,13 +1,13 @@
 ---
 title: "Validator"
 owner: "@pigfoot"
-decisions: [ADR-shared-00001, ADR-shared-00002, ADR-shared-00003, ADR-shared-00004, ADR-shared-00008,
-  ADR-shared-00009, ADR-shared-00010, ADR-shared-00011, ADR-shared-00019, ADR-shared-00020, ADR-shared-00021,
-  ADR-shared-00022, ADR-shared-00024, ADR-shared-00025, ADR-shared-00028, ADR-shared-00029, ADR-shared-00030,
-  ADR-shared-00031, ADR-shared-00032, ADR-shared-00033, ADR-shared-00034, ADR-shared-00035, ADR-shared-00036,
-  ADR-shared-00040, ADR-shared-00041, ADR-init-00003, ADR-validator-00001,
-  ADR-validator-00002, ADR-validator-00003, ADR-validator-00004, ADR-validator-00005, ADR-validator-00006,
-  ADR-validator-00007]
+decisions: [ADR-shared-00001, ADR-shared-00002, ADR-shared-00003, ADR-shared-00004, ADR-shared-00008, ADR-shared-00009,
+  ADR-shared-00010, ADR-shared-00011, ADR-shared-00019, ADR-shared-00020, ADR-shared-00021, ADR-shared-00022,
+  ADR-shared-00024, ADR-shared-00025, ADR-shared-00028, ADR-shared-00029, ADR-shared-00030, ADR-shared-00031,
+  ADR-shared-00032, ADR-shared-00033, ADR-shared-00034, ADR-shared-00035, ADR-shared-00036, ADR-shared-00040,
+  ADR-shared-00041, ADR-shared-00042, ADR-shared-00043, ADR-shared-00047, ADR-shared-00048, ADR-shared-00049,
+  ADR-shared-00051, ADR-shared-00052, ADR-init-00003, ADR-validator-00001, ADR-validator-00002, ADR-validator-00003,
+  ADR-validator-00004, ADR-validator-00005, ADR-validator-00006, ADR-validator-00007, ADR-validator-00009]
 ---
 
 # Validator
@@ -43,10 +43,9 @@ Planned, not yet specified (added to this spec when they are built):
   needs the PR's diff and labels, like the rules above.
 - The check that the tests citing a newly `active` behaviour fail on the base and pass on the head (ADR-shared-00035),
   after its spike and its own ADR.
-- A validator config file, which ADR-shared-00009 names as a gate path; its content is not decided. The paths below
-  are fixed by ADRs, so making them configurable would need those ADRs revised, except the task-file paths and the
-  test-file folders and names, which ADR-shared-00032 and -00033 make configurable; until the config file exists
-  they are fixed at the defaults below.
+- More config keys. The config file and its first key, `test-files`, are specified below (Configuration). The other
+  paths below are fixed by ADRs, so making them configurable would need those ADRs revised, except the task-file
+  paths, which ADR-shared-00032 makes configurable; until a key exists for them they are fixed at the defaults below.
 
 Out of scope (other capabilities): the review agent, verdict records and the merge-time blob-ID check
 (ADR-shared-00012, ADR-shared-00013); `init`, skills and templates. Fixing files automatically is out of scope,
@@ -55,10 +54,15 @@ except for `index --write`.
 ## Constraints
 
 - Reads the repository's files as ADR-validator-00007 lists them: `AGENTS.md`, the Markdown files under `docs/`, the
-  test files and the skill files; with `--base`, also the base's files, from git objects (ADR-validator-00006). Writes only
-  `docs/adrs/index.md`, and only with `index --write`. No network. The only git commands are those of
-  ADR-validator-00006 and -00007, with their hardening. Symbolic links are followed; the tool does not check that
-  their targets are inside the root.
+  test files, the skill files and `.dd-dev/config.yaml`; with `--base`, also `.dd-dev/version` and the base's files,
+  from git objects (ADR-validator-00006). Writes only `docs/adrs/index.md`, and only with `index --write`, apart from
+  temporary folders outside the root that it removes. No network, except one `npm view` call with `--base` when the head
+  pins another dd-dev version (ADR-shared-00052). The only git commands are those of ADR-validator-00006, -00007 and
+  -00009, with their hardening. When dd-dev is started by `npx` inside a checkout, npm passes that checkout's `.npmrc`
+  settings to it as `npm_config_*` variables, which reach the `npm view` call, so a pull request's `.npmrc` can name
+  another registry; a local `--base` run is therefore advisory, and the gate is CI, whose templates start `npx` outside
+  the checkout (ADR-shared-00049, ADR-shared-00052). Symbolic links are followed; the tool does not check that their
+  targets are inside the root.
 - Paths: ADRs in `docs/adrs/` (ADR-shared-00003), superseded ones in `docs/adrs/superseded/` and rejected ones in
   `docs/adrs/rejected/` (ADR-shared-00008), specs in `docs/specs/<capability>/spec.md` (ADR-shared-00022), the index
   at `docs/adrs/index.md` (ADR-shared-00029), task files in `docs/tasks/` and finished ones in `docs/tasks/archive/`
@@ -75,12 +79,17 @@ except for `index --write`.
 | `dd-dev --help`, `dd-dev -h`, `dd-dev --version` | Prints the usage or the version | 0 |
 | `dd-dev` | Prints the usage on stderr | 2 |
 
-A tool failure is a missing or unknown command, an unknown flag, more than one path, a path that is not a directory, a path that
-contains none of `docs/adrs/`, `docs/specs/` and `AGENTS.md`, a file that cannot be read, a file that `index --write` cannot
-write, or `index` while an ADR has a DDV-ADR-001 finding. Where git is needed (`path` has `.git`, or `--base` is given),
-also a missing git or one older than 2.41.0, a git call that times out, exits non-zero or prints output that cannot be
-parsed (ADR-validator-00007); and with `--base`, a `path` without `.git`, a ref that does not resolve to a commit, or
-no merge base (ADR-validator-00006). On a tool failure the message goes to stderr and nothing to stdout.
+A tool failure is a missing or unknown command, an unknown flag, more than one path, a path that is not a directory, a
+path that contains none of `docs/adrs/`, `docs/specs/` and `AGENTS.md`, a file that cannot be read, a file that `index
+--write` cannot write, or `index` while an ADR has a DDV-ADR-001 finding. Where git is needed (`path` has `.git`,
+`--base` is given, or the config that applies has `test-files` entries), also a missing git or one older than 2.41.0, a
+git call that times out, exits non-zero or prints output that cannot be parsed (ADR-validator-00007); and with `--base`,
+a `path` without `.git`, a ref that does not resolve to a commit, or no merge base (ADR-validator-00006). Also a config
+that applies and is invalid (ADR-shared-00048); when the config that applies has `test-files` entries, a path git
+refuses to load into the temporary index (ADR-validator-00009); and with `--base`, when the head pins another version,
+an `npm view` call that fails, times out or prints output dd-dev cannot read, or, for a version from the first release
+that publishes the config schema on, output without the schema (ADR-shared-00052). On a tool failure the message goes to
+stderr and nothing to stdout.
 
 Output and exit codes follow ADR-validator-00003. Human output is one line per finding,
 `<file>:<line>:<column> <severity> <rule> <message>`, where the message is followed by the hint, after one space,
@@ -365,6 +374,125 @@ adding a field is not a breaking change (ADR-validator-00003). The schema is `sc
 - When: `dd-dev validate` runs on it
 - Then: it ends as a tool failure that quotes the error of `git ls-files`
 
+### Configuration
+
+The config file is `.dd-dev/config.yaml` at the root, exactly; `.dd-dev/config.yml` or any other name is not read
+(ADR-shared-00042). It is YAML 1.2, one document with a mapping at the top, parsed as front matter is: unique keys,
+positions kept. A file that is empty or holds only comments sets nothing, like a missing file. Its one key,
+`test-files`, is a mapping with two optional keys, `extend-include` and `extend-exclude`, each a list of strings that
+are globs as DDV-ADR-013 checks them (ADR-shared-00051); no other key is allowed at either level. The schema is
+`schema/config.schema.json`. `dd-dev index` does not read the config.
+
+The config that applies is the working tree's without `--base`, and the base's, read from git objects, with `--base`;
+when there is no such file, every setting has its default (ADR-shared-00043). A config that applies and is invalid
+ends the run as a tool failure whose message names the file, the line and the problem, as the DDV-CFG rules state
+them (ADR-shared-00048). With `--base`, the DDV-CFG rules check the head's config, which does not apply.
+
+The head's config is checked against a JSON Schema with dd-dev's own checker for the schema subset of
+ADR-shared-00052. When the head has a config and its `.dd-dev/version` holds a version other than the running
+dd-dev's, the schema is the one that version publishes: dd-dev runs
+`npm view @decision-driven/dd-dev@<version> version dd-dev --json` from a new temporary folder outside the root, with
+a time-out of 60 seconds, and reads `dd-dev.configSchema` from its output. A version that comes before the first
+release that publishes the schema, by SemVer 2.0.0 precedence (so a pre-release of that release comes before it), is
+not fetched or checked (DDV-CFG-005). Otherwise, and when the head has no `.dd-dev/version`, the schema is the running
+version's own. When the head has no config, nothing is checked or fetched.
+
+##### BHV-validator-191: Fail on an invalid config that applies
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that `.dd-dev/config.yaml` is added with the key
+  `tests: true` on its first line
+- When: `dd-dev validate` runs on the repository
+- Then: it exits 2, prints nothing on stdout and names `.dd-dev/config.yaml`, line 1 and `tests` on stderr
+
+##### BHV-validator-192: Ignore a config named config.yml
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that `.dd-dev/config.yml` is added with the key
+  `tests: true`
+- When: `dd-dev validate` runs on the repository
+- Then: it exits 0
+
+##### BHV-validator-193: Accept a config that holds only comments
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that `.dd-dev/config.yaml` is added holding only the
+  line `# no settings yet`
+- When: `dd-dev validate` runs on the repository
+- Then: it exits 0
+
+##### BHV-validator-194: Apply the working tree's config without --base
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added whose `test-files.extend-include` is `["e2e/**"]`, and `e2e/a.ts` added citing a
+  behaviour ID no spec defines
+- When: `dd-dev validate` runs on it without `--base`
+- Then: it reports DDV-BHV-006 in `e2e/a.ts`
+
+##### BHV-validator-195: Apply the base's config with --base
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with a config whose
+  `test-files.extend-include` is `["e2e/**"]`, then in the working tree that entry removed and `e2e/a.ts` added
+  citing a behaviour ID no spec defines
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-BHV-006 in `e2e/a.ts`
+
+##### BHV-validator-196: Apply the defaults when the base has no config
+
+- Status: planned
+- Given: the repository of BHV-validator-194
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports no DDV-BHV-006 in `e2e/a.ts` and no DDV-CFG finding
+
+##### BHV-validator-197: Fail on an invalid base config with --base
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, changed so that a config with the key `tests: true` is added,
+  then committed on branch `main`, then in the working tree that key removed
+- When: `dd-dev validate --base main` runs on it
+- Then: it exits 2 and names `.dd-dev/config.yaml` and `tests` on stderr
+
+##### BHV-validator-198: Fetch the schema from outside the repository
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with `.dd-dev/version` holding the
+  running dd-dev's version, then in the working tree `.dd-dev/version` set to a later version and a config added with
+  `test-files`, and a stand-in `npm` first on `PATH` that records its arguments and working directory and prints a
+  schema for that version
+- When: `dd-dev validate --base main` runs on it
+- Then: the stand-in `npm` was called once, with `view`, `@decision-driven/dd-dev@<that version>`, `version`,
+  `dd-dev` and `--json`, from a folder outside the repository, and that folder no longer exists
+
+##### BHV-validator-199: Do not fetch a schema when the head has no config
+
+- Status: planned
+- Given: the repository of BHV-validator-198, without the config
+- When: `dd-dev validate --base main` runs on it
+- Then: it exits 0, and the stand-in `npm` was not called
+
+##### BHV-validator-200: Fail when the head's version cannot be fetched
+
+- Status: planned
+- Given: the repository of BHV-validator-198, with a stand-in `npm` that prints an `E404` error object and exits 1
+- When: `dd-dev validate --base main` runs on it
+- Then: it exits 2 and names the head's version on stderr
+
+##### BHV-validator-201: Fail when the fetched output cannot be read
+
+- Status: planned
+- Given: the repository of BHV-validator-198, with a stand-in `npm` that prints `not json` and exits 0
+- When: `dd-dev validate --base main` runs on it
+- Then: it exits 2 and names the head's version on stderr
+
+##### BHV-validator-202: Fail when a version that should publish the schema has none
+
+- Status: planned
+- Given: the repository of BHV-validator-198, with a stand-in `npm` that prints only the version string
+- When: `dd-dev validate --base main` runs on it
+- Then: it exits 2 and names the head's version on stderr
+
 ### Rules
 
 *ADR files* are the Markdown files in `docs/adrs/`, `docs/adrs/superseded/` and `docs/adrs/rejected/` whose name
@@ -376,8 +504,12 @@ in their path, compared without case, and that have one of these (ADR-shared-000
 or `__tests__`, compared without case, anywhere in their path; a folder whose name ends in `Tests`, with that case,
 after at least one character; a folder directly inside a folder named `src` whose name matches
 `^(test|[a-z][A-Za-z0-9]*Test)([A-Z][A-Za-z0-9]*)?$` and is not `testFixtures`; or a name that matches `*.test.*`,
-`*_test.*`, `*.spec.*`, `test_*.py`, `tests.py` or `tests.rs`. *Skill files* are the repository's files
-`.agents/skills/<name>/SKILL.md` and `.claude/skills/<name>/SKILL.md` whose `<name>` starts with `ddd-`: the skills
+`*_test.*`, `*.spec.*`, `test_*.py`, `tests.py` or `tests.rs`; plus the files that an `extend-include` entry of the
+config that applies matches, minus those that an `extend-exclude` entry matches, and never a Markdown file under
+`docs/` (ADR-shared-00051). Entries are matched with git's `:(glob)` meaning by loading the paths into a temporary
+git index, only when the config has entries (ADR-validator-00009). With `--base`, the config that applies decides the
+test files of both the head and the base. *Skill files* are the repository's files `.agents/skills/<name>/SKILL.md`
+and `.claude/skills/<name>/SKILL.md` whose `<name>` starts with `ddd-`: the skills
 `dd-dev init` writes (ADR-init-00003). A *behaviour* is a heading inside a spec's `## Behaviour` section whose text starts with `BHV-`,
 with the bullets that follow it; its *text* is its Given, When and Then values, each with its continuation lines
 joined and runs of white space collapsed to one space. A behaviour ID is *cited* where a match of
@@ -1499,6 +1631,104 @@ Every behaviour ID the file cites is defined in a spec.
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-BHV-006 in none of these files
 
+##### BHV-validator-203: Add test files with extend-include
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["e2e/**", "**/*_spec.rb"]`, and files citing an undefined behaviour ID are added as
+  `e2e/login.ts` and `spec/models/user_spec.rb`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-BHV-006 in each of these files
+
+##### BHV-validator-204: Remove test files with extend-exclude
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-exclude` is `["test/helpers/**"]`, and files citing an undefined behaviour ID are added as
+  `test/helpers/a.ts` and `test/b.txt`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-BHV-006 in `test/b.txt` and not in `test/helpers/a.ts`
+
+##### BHV-validator-205: Let extend-exclude win over extend-include
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["e2e/**"]` and `extend-exclude` is `["e2e/data/**"]`, and files citing an
+  undefined behaviour ID are added as `e2e/a.ts` and `e2e/data/b.txt`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-BHV-006 in `e2e/a.ts` and not in `e2e/data/b.txt`
+
+##### BHV-validator-206: Count a fixtures folder that extend-include matches
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["e2e/**"]`, and a file citing an undefined behaviour ID is added as
+  `e2e/fixtures/a.txt`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-BHV-006 in that file
+
+##### BHV-validator-207: Never count Markdown under docs
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["docs/notes/**"]`, and files citing an undefined behaviour ID are added as
+  `docs/notes/a.md` and `docs/notes/b.txt`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-BHV-006 in `docs/notes/b.txt` and not in `docs/notes/a.md`
+
+##### BHV-validator-208: Match entries with their case
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["E2E/**"]`, and a file citing an undefined behaviour ID is added as `e2e/a.ts`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports no DDV-BHV-006 in that file
+
+##### BHV-validator-209: Match a decomposed name with a decomposed entry
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["e2e/café.ts"]` (an `e` and a combining accent), and a file citing an
+  undefined behaviour ID is added under that name
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-BHV-006 in that file
+
+##### BHV-validator-210: Do not match a composed name with a decomposed entry
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["e2e/café.ts"]`, and a file citing an undefined behaviour ID is added as
+  `e2e/café.ts` (a composed `é`)
+- When: `dd-dev validate` runs on the repository
+- Then: it reports no DDV-BHV-006 in that file
+
+##### BHV-validator-211: Match a path that looks like a git short name
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["e2e/**"]`, and a file citing an undefined behaviour ID is added as
+  `e2e/git~1/a.txt`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-BHV-006 in that file
+
+##### BHV-validator-212: Match untracked files and leave out ignored ones
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed with a config whose `test-files.extend-include` is
+  `["e2e/**"]` and a `.gitignore` that ignores `e2e/out/`, then untracked files citing an undefined behaviour ID
+  added as `e2e/a.ts` and `e2e/out/b.ts`
+- When: `dd-dev validate` runs on it
+- Then: it reports DDV-BHV-006 in `e2e/a.ts` and not in `e2e/out/b.ts`
+
+##### BHV-validator-213: Fail when git refuses a path
+
+- Status: planned
+- Given: a folder without `.git` that passes `dd-dev validate`, changed so that a config is added whose
+  `test-files.extend-include` is `["e2e/**"]`, and a file is added as `e2e/.GIT/a.txt`
+- When: `dd-dev validate` runs on it
+- Then: it exits 2 and names `e2e/.GIT/a.txt` on stderr
+
+
 #### DDV-BHV-007: Markdown citations are defined
 
 - Severity: error
@@ -1879,6 +2109,193 @@ files, so it counts as missing.
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-SKILL-001 as a warning at line 1 of each of the five `.agents/skills/ddd-<step>/SKILL.md`
 
+#### DDV-CFG-001: Config parses
+
+- Severity: error
+- Applies to: the head's config file, with `--base`
+- Source: ADR-shared-00042, ADR-shared-00048
+
+`.dd-dev/config.yaml` is valid YAML 1.2, one document, with a mapping at the top, or nothing but comments, and no
+duplicate key. The finding points at the problem's line and column, or at 1:1.
+
+##### BHV-validator-214: Report a head config that is not valid YAML
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added whose second line is `test-files: [`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-001 as an error in `.dd-dev/config.yaml`, and no other DDV-CFG finding
+
+##### BHV-validator-215: Report a head config that is not a mapping
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added that holds the list `- e2e/**`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-001 as an error at 1:1 of `.dd-dev/config.yaml`
+
+##### BHV-validator-216: Report a head config with two documents
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added with `test-files: {}`, a line `---`, and `test-files: {}` again
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-001 as an error in `.dd-dev/config.yaml`
+
+##### BHV-validator-217: Report a duplicate key in the head config
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added with `test-files` twice
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-001 as an error at the line of the second `test-files`
+
+#### DDV-CFG-002: Config matches the schema
+
+- Severity: error
+- Applies to: the head's config file, with `--base`
+- Source: ADR-shared-00048, ADR-shared-00051, ADR-shared-00052
+
+The config meets every constraint of the schema: every key is one the schema allows, looked up as the schema's own
+property, every required key is present, and every value has the type, value, length and number of items the schema
+gives it. The schema is the running version's, or the one the head's pinned version publishes (Configuration). One
+finding per problem, at the key or value. The message for a key the running version's own schema does not allow names
+the running version and has the hint that the key may need a newer dd-dev, and that upgrading in the same pull request
+(`npx @decision-driven/dd-dev@latest upgrade`) has the head's config checked against the newer version's schema.
+
+##### BHV-validator-218: Report an unknown key, with the upgrade hint
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added with the key `tests: true` on its first line
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-002 as an error at 1:1, whose message contains `tests` and the running version, and whose
+  hint contains `npx @decision-driven/dd-dev@latest upgrade`
+
+##### BHV-validator-219: Report a key named like an object property
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added whose `test-files` holds the key `constructor: []`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-002 as an error at the line of `constructor`
+
+##### BHV-validator-220: Report a value of the wrong type
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added whose `test-files.extend-include` is the string `e2e/**`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-002 as an error at the line of `extend-include`
+
+##### BHV-validator-221: Accept a key the head's pinned version knows
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with `.dd-dev/version` holding the
+  running dd-dev's version, then in the working tree `.dd-dev/version` set to a later version and a config added with
+  the key `future: true`, and a stand-in `npm` first on `PATH` that prints a schema for that version allowing `future`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports no DDV-CFG finding
+
+##### BHV-validator-222: Report a key the head's pinned version removed
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with `.dd-dev/version` holding the
+  running dd-dev's version and a config with `test-files`, then in the working tree `.dd-dev/version` set to a later
+  version, and a stand-in `npm` first on `PATH` that prints a schema for that version without `test-files`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-002 as an error at the line of `test-files`
+
+##### BHV-validator-223: Report a value outside a constraint of the fetched schema
+
+- Status: planned
+- Given: the repository of BHV-validator-221, with a stand-in `npm` that prints a schema whose `test-files` requires
+  `extend-include` and a config whose `test-files` has only `extend-exclude`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-002 as an error at the line of `test-files`
+
+##### BHV-validator-224: Check against the running version's schema when the head deletes its version file
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with `.dd-dev/version`, then in the
+  working tree `.dd-dev/version` deleted and a config added with the key `tests: true`, and a stand-in `npm` first on
+  `PATH` that records each call
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-002 for `tests`, and the stand-in `npm` was not called
+
+#### DDV-CFG-003: Valid test-files entries
+
+- Severity: error
+- Applies to: the head's config file, with `--base`
+- Source: ADR-shared-00031, ADR-shared-00051, ADR-shared-00052
+
+Every string that the schema marks with the format `dd-dev-glob-1`, which every `extend-include` and
+`extend-exclude` entry has, is a glob as DDV-ADR-013 states it. One finding per invalid entry, at its line, naming
+the entry and its first problem.
+
+##### BHV-validator-225: Report an invalid test-files entry
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
+  working tree a config added whose `test-files.extend-include` is a block list of `e2e/**` and `a**`, one per line
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-003 once, as an error at the line of `a**`, whose message contains `"a**"` and `**`
+
+#### DDV-CFG-004: The head's pinned version can check the config
+
+- Severity: error
+- Applies to: the head's `.dd-dev/version`, with `--base`
+- Source: ADR-shared-00052
+
+When the head has a config, the head's `.dd-dev/version`, if it differs from the running version, holds one SemVer
+2.0.0 version, the pattern `dd-dev upgrade` accepts; otherwise nothing is fetched. The schema that version publishes
+uses only the keywords and formats of ADR-shared-00052's subset; the finding names the first keyword or format outside
+it and says to upgrade through a release whose checker knows it. The finding points at 1:1 of `.dd-dev/version`, and
+the head's config is then not checked by DDV-CFG-002 and DDV-CFG-003.
+
+##### BHV-validator-226: Report a pinned version that is not a version
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main`, then in the working tree
+  `.dd-dev/version` set to `latest` and a config added with `test-files`, and a stand-in `npm` first on `PATH` that
+  records each call
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-004 as an error at 1:1 of `.dd-dev/version`, and the stand-in `npm` was not called
+
+##### BHV-validator-227: Report a fetched schema with a keyword outside the subset
+
+- Status: planned
+- Given: the repository of BHV-validator-198, with a stand-in `npm` that prints a schema using `anyOf`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-004 as an error at 1:1 of `.dd-dev/version`, whose message contains `anyOf`
+
+##### BHV-validator-228: Report a fetched schema with a format outside the subset
+
+- Status: planned
+- Given: the repository of BHV-validator-198, with a stand-in `npm` that prints a schema with the format
+  `dd-dev-glob-2`
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-004 as an error at 1:1 of `.dd-dev/version`, whose message contains `dd-dev-glob-2`
+
+#### DDV-CFG-005: The head's pinned version publishes its schema
+
+- Severity: warning
+- Applies to: the head's `.dd-dev/version`, with `--base`
+- Source: ADR-shared-00052
+
+When the head has a config and its pinned version comes before the first release that publishes the config schema,
+nothing is fetched, the head's config is not checked, and this warning says so at 1:1 of `.dd-dev/version`.
+
+##### BHV-validator-229: Warn about a pinned version without a schema
+
+- Status: planned
+- Given: a git repository that passes `dd-dev validate`, committed on branch `main`, then in the working tree
+  `.dd-dev/version` set to a version before the first release that publishes the schema and a config added with the
+  key `tests: true`, and a stand-in `npm` first on `PATH` that records each call
+- When: `dd-dev validate --base main` runs on it
+- Then: it reports DDV-CFG-005 as a warning at 1:1 of `.dd-dev/version` and no DDV-CFG-002, and the stand-in `npm`
+  was not called
+
 ### Retired rules
 
 None. A rule whose check, severity or applies-to changes gets a new ID and its old ID is listed here with what replaced
@@ -1928,6 +2345,9 @@ it; IDs are never reused (ADR-validator-00002).
 - Behaviour numbers run from `001` to `999`; a heading with `000` is reported by DDV-BHV-001 (ADR-shared-00034).
 - The base/head rules compare behaviours by ID within the whole repository, so moving a behaviour between headings or
   sections of its spec is not a change.
+- A config that applies and is invalid stops the run before any rule; with `--base`, an invalid head config is a set
+  of DDV-CFG findings while the base's config applies, so the pull request that adds the mistake cannot merge.
+- A pull request that deletes `.dd-dev/version` has its config checked against the running version's schema.
 
 ##### BHV-validator-163: Accept a new repository without ADRs
 
@@ -2059,18 +2479,23 @@ it; IDs are never reused (ADR-validator-00002).
 ## Design
 
 - **Data flow:** the loader reads the repository's file set (ADR-validator-00007) into a model of its ADRs, specs,
-  behaviours, task files and test files; each rule area (ADR, REF, SPEC, BHV, TASK, IDX, SKILL) maps the model to findings;
-  the findings are sorted and printed. With `--base`, a second model is read from the merge base's git objects
-  (ADR-validator-00006), and the base/head rules map both models and the change to findings. The base/head rules
-  take two loaded models and the change, not git, so they are tested on models loaded from fixture folders with a
-  change written in the test; only reading the base and computing the change need git.
+  behaviours, task files and test files; each rule area (ADR, REF, SPEC, BHV, TASK, IDX, SKILL, CFG) maps the model to
+  findings; the findings are sorted and printed. With `--base`, a second model is read from the merge base's git objects
+  (ADR-validator-00006), and the base/head rules map both models and the change to findings. The base/head rules take
+  two loaded models and the change, not git, so they are tested on models loaded from fixture folders with a change
+  written in the test; only reading the base, computing the change and matching `test-files` entries need git.
 - **Index format:** `# Decision index`, a note that the file is generated, then `## In force` (accepted ADRs) and
   `## Proposed` (proposed ADRs), as tables of ID, Decision (the title), Scope and Applies to, and
   `## Superseded and rejected` (ID, Decision, Status, Superseded by); `None.` when a section is empty; rows sorted
   by ID.
 - **JSON Schema files:** `schema/adr-front-matter.schema.json`, `schema/spec-front-matter.schema.json`,
-  `schema/task-front-matter.schema.json` and `schema/validate-output.schema.json`, generated from the Zod schemas (`bun run schema:write`) and committed; the
-  build fails when they differ.
+  `schema/task-front-matter.schema.json`, `schema/validate-output.schema.json` and `schema/config.schema.json`,
+  generated from the Zod schemas (`bun run schema:write`) and committed; the build fails when they differ. The config
+  schema is emitted with Zod's `io: "input"`, copied into `package.json` under `dd-dev.configSchema`, and checked to
+  use only ADR-shared-00052's subset; `schema:check` fails when the copy differs or the schema leaves the subset.
+- **Config checker:** a small checker for that subset, not `z.fromJSONSchema`, checks the head's config against the
+  running version's emitted schema or a fetched one; the config that applies is read with the Zod schema. A test
+  runs the same configs through both and expects the same verdicts.
 - **Packaging:** bundled into `dist/cli.js` with `bun build --target=node`; the `bin` entry is `dd-dev`.
 
 ## Choices
@@ -2103,6 +2528,21 @@ it; IDs are never reused (ADR-validator-00002).
 - The languages whose usual test layouts the default rules find: ADR-shared-00040; the default test-file rule:
   ADR-shared-00041.
 - Task files, their front matter and the archive: ADR-shared-00032.
+- The config file's path and format: ADR-shared-00042; which config applies: ADR-shared-00043; an invalid config:
+  ADR-shared-00048; the pinned version in `.dd-dev/version`: ADR-shared-00047.
+- The `test-files` key, its `extend-include` and `extend-exclude` lists and their precedence: ADR-shared-00051;
+  matching their entries through a temporary git index: ADR-validator-00009.
+- Checking the head's config against the schema its pinned version publishes, the schema subset and its own checker:
+  ADR-shared-00052.
+- spec-level: config problems get their own rule area, `DDV-CFG`, one rule per kind of problem as for ADR front
+  matter (parse, schema, globs), plus one error and one warning for the head's pinned version, so a consumer can tell
+  them apart by rule ID.
+- spec-level: a pinned version before the first release that publishes the schema is known from its number, so no
+  `npm view` call is made for it; nor is one made when the head has no config, since there is nothing to check.
+- spec-level: a config file that is empty or holds only comments sets nothing, like a missing file, so `init` can
+  later write a config of commented defaults (ADR-shared-00042).
+- spec-level: the behaviours of the config file that applies sit under Configuration, as the commands' behaviours sit
+  under Commands; those of the head's config sit under the DDV-CFG rules.
 - Rules are the normative text and behaviours are examples placed under the rule they illustrate: ADR-shared-00036.
   The Rules table is an index of the rule headings; behaviours of commands and edge cases sit under those headings.
 - spec-level: a rule gets one behaviour per condition that can fail on its own, and one per stated allowance, so that
@@ -2146,4 +2586,10 @@ it; IDs are never reused (ADR-validator-00002).
    depth-2 clone as a success; a base with a submodule entry and a file with a filter attribute; `* text eol=crlf`,
    `core.autocrlf=true` and a tracked symlink, where untouched files are not in the change; an ignored
    `node_modules/` test file, an untracked test file and a deleted, unstaged file; `GIT_DIR` set in the environment.
-   A plain fixture folder is read without git.
+   A plain fixture folder is read without git unless its config has `test-files` entries.
+9. The config is tested on fixture folders and temporary git repositories: each DDV-CFG rule, which config applies
+   with and without `--base` and without a file, and `test-files` matching with and without `.git`. The `npm view`
+   call is tested with a stand-in `npm` first on `PATH`, as the upgrade tests use a stand-in `npx`. A test compares
+   the Zod schema's and the subset checker's verdicts on the same configs, and `schema:check` is tested to fail on a
+   stale `package.json` copy and on a schema outside the subset. Matching a base file the change deleted
+   (ADR-validator-00009) is tested when a rule first reads the base's test files; none does yet.
