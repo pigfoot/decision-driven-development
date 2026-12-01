@@ -24,7 +24,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "bun run schema:check && bun build src/cli.ts --target=node --minify --outfile=dist/cli.js",
+    "build": "bun run schema:check && bun build src/cli.ts --target=node --minify --outfile=dist/cli.js --metafile=dist/meta.json && bun run src/build/notices.ts dist/meta.json dist/THIRD_PARTY_NOTICES",
     "prepublishOnly": "bun run build",
     "schema:write": "bun run src/schema/emit.ts --write",
     "schema:check": "bun run src/schema/emit.ts --check",

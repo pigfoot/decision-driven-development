@@ -29,7 +29,7 @@ bun test                 # all tests, including the bundle under Node and Bun
 bun run typecheck
 bun run validate         # dd-dev validate on this repository; must report 0 errors
 bun run src/cli.ts index --write .   # after adding or changing an ADR
-bun run build            # checks schema/ and bundles dist/cli.js
+bun run build            # checks schema/, bundles dist/cli.js, writes dist/THIRD_PARTY_NOTICES
 gh actions-lock          # after changing any `uses:` in .github/workflows (ADR-shared-00026)
 ```
 
