@@ -85,7 +85,7 @@ function main(argv: string[]): number {
     if (command === "index") {
       const unknown = [...flags].filter((f) => f !== "--write");
       if (unknown.length || paths.length > 1) throw new Error(`unexpected arguments: ${[...unknown, ...paths.slice(1)].join(" ")}`);
-      const repo = loadRepository(root);
+      const repo = loadRepository(root, { config: null }); // the index does not read the config
       const broken = repo.adrs.find((f) => !f.front || f.front.errors.length > 0);
       if (broken) throw new Error(`cannot generate the index: the front matter of ${broken.path} does not parse (DDV-ADR-001)`);
       const text = generateIndex(repo);

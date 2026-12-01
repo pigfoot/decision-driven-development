@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { changedLines, unifiedDiff } from "../src/init/diff.ts";
-import { compareVersions } from "../src/init/upgrade.ts";
+import { compareVersions } from "../src/version.ts";
 
 /** Expected outputs are those of `diff -u -L old -L new` (Apple diff, which writes GNU's format), checked 2026-12-01. */
 const diff = (a: string, b: string) => unifiedDiff(a, b, "old", "new");

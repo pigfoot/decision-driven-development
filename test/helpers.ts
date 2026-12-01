@@ -40,7 +40,7 @@ export function makeRepo(): Repo {
       repo.write(path, text.replace(from, to));
     },
     remove: (path) => rmSync(join(root, path), { recursive: true, force: true }),
-    writeIndex: () => repo.write("docs/adrs/index.md", generateIndex(loadRepository(root))),
+    writeIndex: () => repo.write("docs/adrs/index.md", generateIndex(loadRepository(root, { config: null }))),
     findings: () => validate(root).findings,
     cleanup: () => rmSync(root, { recursive: true, force: true }),
   };

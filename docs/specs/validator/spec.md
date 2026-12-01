@@ -399,7 +399,7 @@ version's own. When the head has no config, nothing is checked or fetched.
 
 ##### BHV-validator-191: Fail on an invalid config that applies
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that `.dd-dev/config.yaml` is added with the key
   `tests: true` on its first line
 - When: `dd-dev validate` runs on the repository
@@ -407,7 +407,7 @@ version's own. When the head has no config, nothing is checked or fetched.
 
 ##### BHV-validator-192: Ignore a config named config.yml
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that `.dd-dev/config.yml` is added with the key
   `tests: true`
 - When: `dd-dev validate` runs on the repository
@@ -415,7 +415,7 @@ version's own. When the head has no config, nothing is checked or fetched.
 
 ##### BHV-validator-193: Accept a config that holds only comments
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that `.dd-dev/config.yaml` is added holding only the
   line `# no settings yet`
 - When: `dd-dev validate` runs on the repository
@@ -423,7 +423,7 @@ version's own. When the head has no config, nothing is checked or fetched.
 
 ##### BHV-validator-194: Apply the working tree's config without --base
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added whose `test-files.extend-include` is `["e2e/**"]`, and `e2e/a.ts` added citing a
   behaviour ID no spec defines
@@ -432,7 +432,7 @@ version's own. When the head has no config, nothing is checked or fetched.
 
 ##### BHV-validator-195: Apply the base's config with --base
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with a config whose
   `test-files.extend-include` is `["e2e/**"]`, then in the working tree that entry removed and `e2e/a.ts` added
   citing a behaviour ID no spec defines
@@ -441,14 +441,14 @@ version's own. When the head has no config, nothing is checked or fetched.
 
 ##### BHV-validator-196: Apply the defaults when the base has no config
 
-- Status: planned
+- Status: active
 - Given: the repository of BHV-validator-194
 - When: `dd-dev validate --base main` runs on it
 - Then: it reports no DDV-BHV-006 in `e2e/a.ts` and no DDV-CFG finding
 
 ##### BHV-validator-197: Fail on an invalid base config with --base
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, changed so that a config with the key `tests: true` is added,
   then committed on branch `main`, then in the working tree that key removed
 - When: `dd-dev validate --base main` runs on it
@@ -456,7 +456,7 @@ version's own. When the head has no config, nothing is checked or fetched.
 
 ##### BHV-validator-198: Fetch the schema from outside the repository
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with `.dd-dev/version` holding the
   running dd-dev's version, then in the working tree `.dd-dev/version` set to a later version and a config added with
   `test-files`, and a stand-in `npm` first on `PATH` that records its arguments and working directory and prints a
@@ -467,28 +467,28 @@ version's own. When the head has no config, nothing is checked or fetched.
 
 ##### BHV-validator-199: Do not fetch a schema when the head has no config
 
-- Status: planned
+- Status: active
 - Given: the repository of BHV-validator-198, without the config
 - When: `dd-dev validate --base main` runs on it
 - Then: it exits 0, and the stand-in `npm` was not called
 
 ##### BHV-validator-200: Fail when the head's version cannot be fetched
 
-- Status: planned
+- Status: active
 - Given: the repository of BHV-validator-198, with a stand-in `npm` that prints an `E404` error object and exits 1
 - When: `dd-dev validate --base main` runs on it
 - Then: it exits 2 and names the head's version on stderr
 
 ##### BHV-validator-201: Fail when the fetched output cannot be read
 
-- Status: planned
+- Status: active
 - Given: the repository of BHV-validator-198, with a stand-in `npm` that prints `not json` and exits 0
 - When: `dd-dev validate --base main` runs on it
 - Then: it exits 2 and names the head's version on stderr
 
 ##### BHV-validator-202: Fail when a version that should publish the schema has none
 
-- Status: planned
+- Status: active
 - Given: the repository of BHV-validator-198, with a stand-in `npm` that prints only the version string
 - When: `dd-dev validate --base main` runs on it
 - Then: it exits 2 and names the head's version on stderr
@@ -566,6 +566,11 @@ table is an index of those headings (ADR-shared-00036).
 | DDV-TASK-004 | warning | [Finished task files are archived](#ddv-task-004-finished-task-files-are-archived) |
 | DDV-IDX-001 | error | [Index is up to date](#ddv-idx-001-index-is-up-to-date) |
 | DDV-SKILL-001 | warning | [Both copies of a skill match](#ddv-skill-001-both-copies-of-a-skill-match) |
+| DDV-CFG-001 | error | [Config parses](#ddv-cfg-001-config-parses) |
+| DDV-CFG-002 | error | [Config matches the schema](#ddv-cfg-002-config-matches-the-schema) |
+| DDV-CFG-003 | error | [Valid test-files entries](#ddv-cfg-003-valid-test-files-entries) |
+| DDV-CFG-004 | error | [The head's pinned version can check the config](#ddv-cfg-004-the-heads-pinned-version-can-check-the-config) |
+| DDV-CFG-005 | warning | [The head's pinned version publishes its schema](#ddv-cfg-005-the-heads-pinned-version-publishes-its-schema) |
 
 #### DDV-ADR-001: Front matter parses
 
@@ -1633,7 +1638,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-203: Add test files with extend-include
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["e2e/**", "**/*_spec.rb"]`, and files citing an undefined behaviour ID are added as
   `e2e/login.ts` and `spec/models/user_spec.rb`
@@ -1642,7 +1647,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-204: Remove test files with extend-exclude
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-exclude` is `["test/helpers/**"]`, and files citing an undefined behaviour ID are added as
   `test/helpers/a.ts` and `test/b.txt`
@@ -1651,7 +1656,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-205: Let extend-exclude win over extend-include
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["e2e/**"]` and `extend-exclude` is `["e2e/data/**"]`, and files citing an
   undefined behaviour ID are added as `e2e/a.ts` and `e2e/data/b.txt`
@@ -1660,7 +1665,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-206: Count a fixtures folder that extend-include matches
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["e2e/**"]`, and a file citing an undefined behaviour ID is added as
   `e2e/fixtures/a.txt`
@@ -1669,7 +1674,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-207: Never count Markdown under docs
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["docs/notes/**"]`, and files citing an undefined behaviour ID are added as
   `docs/notes/a.md` and `docs/notes/b.txt`
@@ -1678,7 +1683,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-208: Match entries with their case
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["E2E/**"]`, and a file citing an undefined behaviour ID is added as `e2e/a.ts`
 - When: `dd-dev validate` runs on the repository
@@ -1686,7 +1691,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-209: Match a decomposed name with a decomposed entry
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["e2e/café.ts"]` (an `e` and a combining accent), and a file citing an
   undefined behaviour ID is added under that name
@@ -1695,7 +1700,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-210: Do not match a composed name with a decomposed entry
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["e2e/café.ts"]`, and a file citing an undefined behaviour ID is added as
   `e2e/café.ts` (a composed `é`)
@@ -1704,7 +1709,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-211: Match a path that looks like a git short name
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["e2e/**"]`, and a file citing an undefined behaviour ID is added as
   `e2e/git~1/a.txt`
@@ -1713,7 +1718,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-212: Match untracked files and leave out ignored ones
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed with a config whose `test-files.extend-include` is
   `["e2e/**"]` and a `.gitignore` that ignores `e2e/out/`, then untracked files citing an undefined behaviour ID
   added as `e2e/a.ts` and `e2e/out/b.ts`
@@ -1722,7 +1727,7 @@ Every behaviour ID the file cites is defined in a spec.
 
 ##### BHV-validator-213: Fail when git refuses a path
 
-- Status: planned
+- Status: active
 - Given: a folder without `.git` that passes `dd-dev validate`, changed so that a config is added whose
   `test-files.extend-include` is `["e2e/**"]`, and a file is added as `e2e/.GIT/a.txt`
 - When: `dd-dev validate` runs on it
@@ -2120,7 +2125,7 @@ duplicate key. The finding points at the problem's line and column, or at 1:1.
 
 ##### BHV-validator-214: Report a head config that is not valid YAML
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added whose second line is `test-files: [`
 - When: `dd-dev validate --base main` runs on it
@@ -2128,7 +2133,7 @@ duplicate key. The finding points at the problem's line and column, or at 1:1.
 
 ##### BHV-validator-215: Report a head config that is not a mapping
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added that holds the list `- e2e/**`
 - When: `dd-dev validate --base main` runs on it
@@ -2136,7 +2141,7 @@ duplicate key. The finding points at the problem's line and column, or at 1:1.
 
 ##### BHV-validator-216: Report a head config with two documents
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added with `test-files: {}`, a line `---`, and `test-files: {}` again
 - When: `dd-dev validate --base main` runs on it
@@ -2144,7 +2149,7 @@ duplicate key. The finding points at the problem's line and column, or at 1:1.
 
 ##### BHV-validator-217: Report a duplicate key in the head config
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added with `test-files` twice
 - When: `dd-dev validate --base main` runs on it
@@ -2165,7 +2170,7 @@ the running version and has the hint that the key may need a newer dd-dev, and t
 
 ##### BHV-validator-218: Report an unknown key, with the upgrade hint
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added with the key `tests: true` on its first line
 - When: `dd-dev validate --base main` runs on it
@@ -2174,7 +2179,7 @@ the running version and has the hint that the key may need a newer dd-dev, and t
 
 ##### BHV-validator-219: Report a key named like an object property
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added whose `test-files` holds the key `constructor: []`
 - When: `dd-dev validate --base main` runs on it
@@ -2182,7 +2187,7 @@ the running version and has the hint that the key may need a newer dd-dev, and t
 
 ##### BHV-validator-220: Report a value of the wrong type
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added whose `test-files.extend-include` is the string `e2e/**`
 - When: `dd-dev validate --base main` runs on it
@@ -2190,7 +2195,7 @@ the running version and has the hint that the key may need a newer dd-dev, and t
 
 ##### BHV-validator-221: Accept a key the head's pinned version knows
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with `.dd-dev/version` holding the
   running dd-dev's version, then in the working tree `.dd-dev/version` set to a later version and a config added with
   the key `future: true`, and a stand-in `npm` first on `PATH` that prints a schema for that version allowing `future`
@@ -2199,7 +2204,7 @@ the running version and has the hint that the key may need a newer dd-dev, and t
 
 ##### BHV-validator-222: Report a key the head's pinned version removed
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with `.dd-dev/version` holding the
   running dd-dev's version and a config with `test-files`, then in the working tree `.dd-dev/version` set to a later
   version, and a stand-in `npm` first on `PATH` that prints a schema for that version without `test-files`
@@ -2208,7 +2213,7 @@ the running version and has the hint that the key may need a newer dd-dev, and t
 
 ##### BHV-validator-223: Report a value outside a constraint of the fetched schema
 
-- Status: planned
+- Status: active
 - Given: the repository of BHV-validator-221, with a stand-in `npm` that prints a schema whose `test-files` requires
   `extend-include` and a config whose `test-files` has only `extend-exclude`
 - When: `dd-dev validate --base main` runs on it
@@ -2216,7 +2221,7 @@ the running version and has the hint that the key may need a newer dd-dev, and t
 
 ##### BHV-validator-224: Check against the running version's schema when the head deletes its version file
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with `.dd-dev/version`, then in the
   working tree `.dd-dev/version` deleted and a config added with the key `tests: true`, and a stand-in `npm` first on
   `PATH` that records each call
@@ -2235,7 +2240,7 @@ the entry and its first problem.
 
 ##### BHV-validator-225: Report an invalid test-files entry
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main` with no config, then in the
   working tree a config added whose `test-files.extend-include` is a block list of `e2e/**` and `a**`, one per line
 - When: `dd-dev validate --base main` runs on it
@@ -2255,7 +2260,7 @@ the head's config is then not checked by DDV-CFG-002 and DDV-CFG-003.
 
 ##### BHV-validator-226: Report a pinned version that is not a version
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main`, then in the working tree
   `.dd-dev/version` set to `latest` and a config added with `test-files`, and a stand-in `npm` first on `PATH` that
   records each call
@@ -2264,14 +2269,14 @@ the head's config is then not checked by DDV-CFG-002 and DDV-CFG-003.
 
 ##### BHV-validator-227: Report a fetched schema with a keyword outside the subset
 
-- Status: planned
+- Status: active
 - Given: the repository of BHV-validator-198, with a stand-in `npm` that prints a schema using `anyOf`
 - When: `dd-dev validate --base main` runs on it
 - Then: it reports DDV-CFG-004 as an error at 1:1 of `.dd-dev/version`, whose message contains `anyOf`
 
 ##### BHV-validator-228: Report a fetched schema with a format outside the subset
 
-- Status: planned
+- Status: active
 - Given: the repository of BHV-validator-198, with a stand-in `npm` that prints a schema with the format
   `dd-dev-glob-2`
 - When: `dd-dev validate --base main` runs on it
@@ -2288,7 +2293,7 @@ nothing is fetched, the head's config is not checked, and this warning says so a
 
 ##### BHV-validator-229: Warn about a pinned version without a schema
 
-- Status: planned
+- Status: active
 - Given: a git repository that passes `dd-dev validate`, committed on branch `main`, then in the working tree
   `.dd-dev/version` set to a version before the first release that publishes the schema and a config added with the
   key `tests: true`, and a stand-in `npm` first on `PATH` that records each call

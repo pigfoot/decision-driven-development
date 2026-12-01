@@ -1,7 +1,9 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { type Document, isMap, isScalar, LineCounter, parseDocument } from "yaml";
+import { CONFIG_FILE, type Config, configThatApplies } from "./config.ts";
 import { repositoryFiles } from "./files.ts";
+import { matchPaths } from "./match.ts";
 import { type Body, readBody, splitLines } from "./markdown.ts";
 
 export const ADR_DIR = "docs/adrs";
@@ -88,9 +90,11 @@ const TEST_SOURCE_SET = /^(test|[a-z][A-Za-z0-9]*Test)([A-Z][A-Za-z0-9]*)?$/;
 const TEST_NAME =
   /(^[^/]+\.test\.[^/]+$)|(^[^/]+_test\.[^/]+$)|(^[^/]+\.spec\.[^/]+$)|(^test_[^/]+\.py$)|(^tests\.py$)|(^tests\.rs$)/;
 
+const isDocsMarkdown = (path: string): boolean => path.startsWith("docs/") && path.endsWith(".md");
+
 /** Test files by the default rule of ADR-shared-00041; folders count at any depth. */
 export function isTestFile(path: string): boolean {
-  if (path.startsWith("docs/") && path.endsWith(".md")) return false;
+  if (isDocsMarkdown(path)) return false;
   const parts = path.split("/");
   const name = parts[parts.length - 1]!;
   const folders = parts.slice(0, -1);
@@ -168,14 +172,38 @@ export function keyPosition(front: FrontMatter, key: string): Position {
   return { line: front.open, column: 1 };
 }
 
-export function loadRepository(root: string): Repository {
+/**
+ * The test files: the default rule's, plus those an `extend-include` entry matches, minus those an `extend-exclude`
+ * entry matches, never Markdown under `docs/` (ADR-shared-00051); entries are matched by git (ADR-validator-00009).
+ */
+export function testFiles(files: string[], config: Config): string[] {
+  const [include, exclude] = matchPaths(files, [config.include, config.exclude]);
+  return files.filter((p) => !isDocsMarkdown(p) && (isTestFile(p) || include!.has(p)) && !exclude!.has(p));
+}
+
+/** Fails unless `root` is a folder with Decision-Driven Development content. */
+export function checkRoot(root: string): void {
   if (!existsSync(root) || !statSync(root).isDirectory()) {
     throw new Error(`not a directory: ${root}`);
   }
   if (![ADR_DIR, SPEC_DIR, "AGENTS.md"].some((p) => existsSync(join(root, p)))) {
     throw new Error(`no Decision-Driven Development content at ${root}: expected docs/adrs/, docs/specs/ or AGENTS.md`);
   }
+}
+
+export interface LoadOptions {
+  /**
+   * The text of the config that applies (ADR-shared-00043): the base's under `--base` (null when the base has none);
+   * when undefined, the working tree's `.dd-dev/config.yaml`, if the repository holds one.
+   */
+  config?: string | null;
+}
+
+export function loadRepository(root: string, options: LoadOptions = {}): Repository {
+  checkRoot(root);
   const files = repositoryFiles(root);
+  const configText = options.config === undefined ? (files.includes(CONFIG_FILE) ? readFileSync(join(root, CONFIG_FILE), "utf8") : undefined) : options.config ?? undefined;
+  const config = configThatApplies(configText);
   const adrPaths: string[] = [];
   const strayAdrFiles: string[] = [];
   for (const p of markdownUnder(files, ADR_DIR)) {
@@ -194,7 +222,7 @@ export function loadRepository(root: string): Repository {
   const taskFiles = markdownUnder(files, TASK_DIR);
   const taskPaths = taskFiles.filter((p) => !p.slice(TASK_DIR.length + 1).includes("/"));
   const tests: TestFile[] = [];
-  for (const p of files.filter(isTestFile)) {
+  for (const p of testFiles(files, config)) {
     const text = readUtf8(root, p);
     if (text !== undefined) tests.push({ path: p, text });
   }
