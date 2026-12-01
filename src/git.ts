@@ -11,19 +11,28 @@ export interface GitResult {
   stderr: string;
 }
 
-/** Runs git; tests replace it to simulate other versions or failures. */
-export type GitRunner = (cwd: string, args: string[], input?: Buffer) => GitResult;
+/** Runs git; tests replace it to simulate other versions or failures. `env` adds variables after `GIT_*` are removed. */
+export type GitRunner = (cwd: string, args: string[], input?: Buffer, env?: Record<string, string>) => GitResult;
 
 /** The environment without any `GIT_*` variable, so the repository and its settings come only from `cwd`. */
 export function gitEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   return Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k)));
 }
 
-export const execGit: GitRunner = (cwd, args, input) => {
+/** The git subcommand of an argument list, for messages: the first argument that is not an option or its value. */
+function command(args: string[]): string {
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "-c") i++;
+    else if (!args[i]!.startsWith("-")) return args[i]!;
+  }
+  return args[0] ?? "";
+}
+
+export const execGit: GitRunner = (cwd, args, input, env) => {
   try {
     const stdout = execFileSync("git", args, {
       cwd,
-      env: gitEnv(),
+      env: { ...gitEnv(), ...env },
       input,
       timeout: TIMEOUT_MS,
       maxBuffer: MAX_BUFFER,
@@ -35,9 +44,9 @@ export const execGit: GitRunner = (cwd, args, input) => {
     const err = e as NodeJS.ErrnoException & { status?: number | null; stdout?: Buffer; stderr?: Buffer; signal?: string | null };
     if (err.code === "ENOENT") throw new Error("git is required but was not found on PATH");
     if (err.code === "ETIMEDOUT" || err.signal === "SIGTERM") {
-      throw new Error(`git ${args[0]} did not finish within ${TIMEOUT_MS / 1000} seconds`);
+      throw new Error(`git ${command(args)} did not finish within ${TIMEOUT_MS / 1000} seconds`);
     }
-    if (err.code === "ENOBUFS") throw new Error(`git ${args[0]} printed more output than dd-dev accepts`);
+    if (err.code === "ENOBUFS") throw new Error(`git ${command(args)} printed more output than dd-dev accepts`);
     return { status: err.status ?? 1, stdout: err.stdout ?? Buffer.alloc(0), stderr: err.stderr?.toString("utf8") ?? "" };
   }
 };
@@ -78,12 +87,12 @@ function ensureVersion(cwd: string): void {
 }
 
 /** Runs git in `cwd`; any non-zero exit is an error that names the command and git's message. */
-export function git(cwd: string, args: string[], input?: Buffer): Buffer {
+export function git(cwd: string, args: string[], input?: Buffer, env?: Record<string, string>): Buffer {
   ensureVersion(cwd);
-  const r = runner(cwd, args, input);
+  const r = runner(cwd, args, input, env);
   if (r.status !== 0) {
     const detail = r.stderr.trim().split("\n")[0] ?? "";
-    throw new Error(`git ${args[0]} failed${detail ? `: ${detail}` : ` with exit code ${r.status}`}`);
+    throw new Error(`git ${command(args)} failed${detail ? `: ${detail}` : ` with exit code ${r.status}`}`);
   }
   return r.stdout;
 }

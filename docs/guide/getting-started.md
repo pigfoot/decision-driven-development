@@ -132,4 +132,7 @@ then ([ADR-init-00005](../adrs/init-00005-old-files-by-running-the-pinned-versio
 
 Each file gets one line saying what happened. Without network access to the old version, the upgrade still runs, but
 edited files get the new text without a diff and nothing is deleted. Commit the result and open a pull request; a
-[CI setup](ci.md) checks it with the version before the upgrade.
+[CI setup](ci.md) checks it with the version before the upgrade, and checks `.dd-dev/config.yaml` against the config
+schema the new version publishes. So a config change the new version needs, such as a new key or one it no longer
+accepts, goes in the same pull request
+([ADR-shared-00052](../adrs/shared-00052-head-config-against-head-version-schema.md)).

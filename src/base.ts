@@ -1,6 +1,7 @@
 /** The base of `--base <ref>`: the merge base, read from git objects (ADR-validator-00006). */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { CONFIG_FILE } from "./config.ts";
 import { git, gitStatus, nulFields } from "./git.ts";
 import { type MarkdownFile, markdownFromText, SPEC_DIR } from "./load.ts";
 import type { Change } from "./rules/basehead.ts";
@@ -8,6 +9,8 @@ import type { Change } from "./rules/basehead.ts";
 export interface Base {
   /** The merge base's commit ID. */
   commit: string;
+  /** The merge base's `.dd-dev/config.yaml`, the config that applies (ADR-shared-00043), when it has one. */
+  config: string | undefined;
   specs: MarkdownFile[];
   change: Change[];
 }
@@ -53,6 +56,17 @@ function readChange(root: string, mergeBase: string): Change[] {
   return change;
 }
 
+/** The text of the blob at `path` in `commit`, or undefined when there is none. */
+function readFileAt(root: string, commit: string, path: string): string | undefined {
+  const entries = nulFields(git(root, ["ls-tree", "-z", "--full-tree", commit, "--", path]));
+  const m = entries.map((e) => /^(\d+) (\w+) ([0-9a-f]+)\t(.*)$/s.exec(e)).find((x) => x?.[4] === path);
+  if (!m) return undefined;
+  if (m[2] !== "blob" || (m[1] !== "100644" && m[1] !== "100755")) {
+    throw new Error(`${path} in the merge base is not a regular file, so the config that applies cannot be read`);
+  }
+  return readBlobs(root, [m[3]!])[0];
+}
+
 export function loadBase(root: string, ref: string): Base {
   if (!existsSync(join(root, ".git"))) throw new Error(`--base needs a git repository, and ${root} has no .git`);
   const target = resolveCommit(root, ref, `--base ${ref}`);
@@ -72,6 +86,7 @@ export function loadBase(root: string, ref: string): Base {
   const texts = readBlobs(root, specs.map((s) => s.id));
   return {
     commit,
+    config: readFileAt(root, commit, CONFIG_FILE),
     specs: specs.map((s, i) => markdownFromText(s.path, texts[i]!)),
     change: readChange(root, commit),
   };

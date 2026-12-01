@@ -59,7 +59,7 @@ docs/adrs/cache-00012-response-type.md:48:1 error DDV-ADR-007 Rejected option "O
 The output formats and exit codes are a versioned public interface
 ([ADR-validator-00003](../adrs/validator-00003-validator-output-is-a-public-interface.md)); rule IDs never change
 meaning ([ADR-validator-00002](../adrs/validator-00002-stable-validator-rule-ids.md)). JSON Schema files for the ADR,
-spec and task-file front matter and the `--json` output are in [schema/](../../schema/).
+spec and task-file front matter, the config file and the `--json` output are in [schema/](../../schema/).
 
 ## Test files and supported languages
 
@@ -72,25 +72,35 @@ sets such as `src/androidTest/` or `src/commonTest/`, and files named `*.test.*`
 ([ADR-shared-00041](../adrs/shared-00041-default-test-file-rules.md)). A Rust unit test cites from its own module
 file (`src/<module>/tests.rs`), not from a `tests` module inside the code's file.
 
+When your tests live elsewhere, add them with `test-files` in `.dd-dev/config.yaml`; remove files the rule counts
+with `extend-exclude`, which wins over `extend-include`. Entries are globs with the meaning of `applies-to` entries
+([ADR-shared-00051](../adrs/shared-00051-test-files-extend-include-exclude.md)):
+
+```yaml
+test-files:
+  extend-include: ["**/*_spec.rb", "cypress/e2e/**"]
+  extend-exclude: ["test/helpers/**"]
+```
+
 Support covers finding test files for the citation checks. It does not run your tests.
 
 ## Config file: with or without
 
 Settings live in one optional file, `.dd-dev/config.yaml`
-([ADR-shared-00042](../adrs/shared-00042-config-file-location-and-format.md)). No setting exists yet: each is
-added with the feature that reads it. Which file applies is in
+([ADR-shared-00042](../adrs/shared-00042-config-file-location-and-format.md)). Its one key so far is `test-files`
+(above); each key is added with the feature that reads it. Which file applies is in
 [ADR-shared-00043](../adrs/shared-00043-config-in-force-from-the-base.md), and what happens when it is invalid in
-[ADR-shared-00048](../adrs/shared-00048-reject-an-invalid-config.md). Until the first setting exists, the validator
-does not read the file; the right-hand column describes how it will behave then.
+[ADR-shared-00048](../adrs/shared-00048-reject-an-invalid-config.md). Its JSON Schema is
+[schema/config.schema.json](../../schema/config.schema.json).
 
 | | Without `.dd-dev/config.yaml` | With `.dd-dev/config.yaml` |
 | --- | --- | --- |
 | Setup | None; every setting has its default | Write and maintain the file; `CODEOWNERS` should name it, because it is a gate path |
-| Fits | Repositories in the usual layouts of the supported languages | Repositories whose layout or rules differ from the defaults, once the setting exists |
+| Fits | Repositories in the usual layouts of the supported languages | Repositories whose layout or rules differ from the defaults |
 | When a change applies | Not applicable | With `--base`, the base's file applies: a change takes effect one pull request after it is merged |
 | Local run vs CI | The same defaults everywhere | A local run without `--base` reads the working tree's file, so it can differ from CI |
 | Mistakes | None possible | An unknown key, a wrong value or broken YAML stops the run (exit 2); on a pull request, an invalid file on the head is an error, so it cannot merge |
-| Upgrades | Nothing to update | A key is removed only in a major release; how an upgrade that needs a new key is merged is decided with the first key |
+| Upgrades | Nothing to update | A key is removed only in a major release. A pull request that changes `.dd-dev/version` has its config checked against the schema that version publishes, fetched with `npm view`, so an upgrade and the config change it needs go in one pull request ([ADR-shared-00052](../adrs/shared-00052-head-config-against-head-version-schema.md)) |
 
 ## Validator rules
 
@@ -136,3 +146,8 @@ does not read the file; the right-hand column describes how it will behave then.
 | DDV-TASK-004 | (warning) Every behaviour a task file lists is done, so it belongs in the archive |
 | DDV-IDX-001 | `docs/adrs/index.md` is up to date |
 | DDV-SKILL-001 | (warning) Both copies of a `ddd-` skill, in `.agents/skills/` and `.claude/skills/`, exist and match |
+| DDV-CFG-001 | With `--base`: the head's `.dd-dev/config.yaml` is one YAML mapping without duplicate keys |
+| DDV-CFG-002 | With `--base`: the head's config matches the schema of the version it pins |
+| DDV-CFG-003 | With `--base`: every `test-files` entry is a glob the validator accepts, as for `applies-to` |
+| DDV-CFG-004 | With `--base`: the head's `.dd-dev/version` holds a version whose published config schema the validator can read |
+| DDV-CFG-005 | (warning) With `--base`: the head pins a version that publishes no config schema, so its config is not checked |

@@ -9,6 +9,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { ADR_DIR, INDEX_FILE } from "../load.ts";
 import { changedLines, unifiedDiff } from "./diff.ts";
 import { repositoryWebUrl, starterFiles } from "./init.ts";
+import { compareVersions, isVersion, pinnedVersion } from "../version.ts";
 
 export interface UpgradeOptions {
   dryRun: boolean;
@@ -28,41 +29,6 @@ const TEAM = ["AGENTS.md", ".dd-dev/templates/adr.md", ".dd-dev/templates/spec.m
 const VERSION_FILE = ".dd-dev/version";
 const isSkill = (path: string) => path.startsWith(".agents/skills/") || path.startsWith(".claude/skills/");
 
-/** A version as SemVer 2.0.0 defines one, without build metadata (spec:init, Versions). */
-const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?$/;
-
-/** SemVer 2.0.0 precedence (section 11): negative when `a` comes first. Both must match SEMVER. */
-export function compareVersions(a: string, b: string): number {
-  const pa = SEMVER.exec(a)!;
-  const pb = SEMVER.exec(b)!;
-  for (let i = 1; i <= 3; i++) {
-    const d = compareNumbers(pa[i]!, pb[i]!);
-    if (d !== 0) return d;
-  }
-  const ra = pa[4];
-  const rb = pb[4];
-  if (ra === undefined || rb === undefined) return ra === rb ? 0 : ra === undefined ? 1 : -1;
-  const xa = ra.split(".");
-  const xb = rb.split(".");
-  for (let i = 0; i < Math.max(xa.length, xb.length); i++) {
-    const s = xa[i];
-    const t = xb[i];
-    if (s === undefined || t === undefined) return s === undefined ? -1 : 1;
-    const ns = /^\d+$/.test(s);
-    const nt = /^\d+$/.test(t);
-    if (ns && nt && s !== t) return compareNumbers(s, t);
-    if (ns !== nt) return ns ? -1 : 1;
-    if (!ns && s !== t) return s < t ? -1 : 1;
-  }
-  return 0;
-}
-
-/** Two numbers without leading zeros, compared as strings so that no precision is lost. */
-function compareNumbers(a: string, b: string): number {
-  if (a.length !== b.length) return a.length < b.length ? -1 : 1;
-  return a === b ? 0 : a < b ? -1 : 1;
-}
-
 /** Every file under `dir`, relative with `/`, mapped to its text. */
 function readTree(dir: string): Map<string, string> {
   const out = new Map<string, string>();
@@ -79,7 +45,7 @@ function readTree(dir: string): Map<string, string> {
 
 /**
  * Runs the pinned version's `init`, without and with `--process-adrs`, each in a new temporary folder, through npx
- * (ADR-init-00005). `pinned` has passed SEMVER, so only digits, letters, dots and dashes reach the Windows shell.
+ * (ADR-init-00005). `pinned` has passed `isVersion`, so only digits, letters, dots and dashes reach the Windows shell.
  */
 export function runPinned(packageName: string, pinned: string): PinnedFiles {
   const outputs: Map<string, string>[] = [];
@@ -135,8 +101,8 @@ export function upgrade(
   const restore = `restore ${VERSION_FILE} from the repository's history (git log -- ${VERSION_FILE}) and run the upgrade again`;
   if (!existsSync(versionPath)) throw new Error(`${VERSION_FILE} is missing, so the pinned version is unknown; ${restore}`);
   if (!statSync(versionPath).isFile()) throw new Error(`${VERSION_FILE} is not a file; ${restore}`);
-  const pinned = (readFileSync(versionPath, "utf8").split("\n")[0] ?? "").trim();
-  if (!SEMVER.test(pinned)) throw new Error(`${VERSION_FILE} holds ${JSON.stringify(pinned)}, which is not a version; ${restore}`);
+  const pinned = pinnedVersion(readFileSync(versionPath, "utf8"));
+  if (!isVersion(pinned)) throw new Error(`${VERSION_FILE} holds ${JSON.stringify(pinned)}, which is not a version; ${restore}`);
   const order = compareVersions(pinned, opts.version);
   if (order === 0) {
     err(`dd-dev: already at ${pinned}; to upgrade to the newest release, run npx ${opts.packageName}@latest upgrade`);
