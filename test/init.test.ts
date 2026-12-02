@@ -10,7 +10,8 @@ const ROOT = join(import.meta.dir, "..");
 const CLI = join(ROOT, "src", "cli.ts");
 const STEPS = ["explore", "decide", "spec", "build", "review"];
 const SKILLS = [".agents/skills", ".claude/skills"].flatMap((d) => STEPS.map((s) => `${d}/ddd-${s}/SKILL.md`));
-const STARTER = ["AGENTS.md", "docs/adrs/index.md", ".dd-dev/templates/adr.md", ".dd-dev/templates/spec.md", ".dd-dev/version", ".dd-dev/.gitignore", ...SKILLS];
+const TEMPLATE = ".github/pull_request_template.md";
+const STARTER = ["AGENTS.md", "docs/adrs/index.md", ".dd-dev/templates/adr.md", ".dd-dev/templates/spec.md", ".dd-dev/version", ".dd-dev/.gitignore", TEMPLATE, ...SKILLS];
 const RULES = 13;
 const ADR_ID = /\bADR-[a-z][a-z0-9-]*-\d{5}\b/;
 
@@ -179,6 +180,151 @@ describe("dd-dev init: the skills", () => {
   });
 });
 
+const SPEC = readFileSync(join(ROOT, "docs", "specs", "init", "spec.md"), "utf8");
+/** The pull request template's text, as the init spec gives it. */
+const SPEC_TEMPLATE = SPEC.slice(SPEC.indexOf("### The pull request template\n")).match(/```markdown\n([\s\S]*?)```\n/)![1]!;
+const BRANCH_SENTENCE =
+  "Write its description from the repository's pull request template (`.github/pull_request_template.md`, or the one " +
+  "GitHub reads in this repository; with several in a `PULL_REQUEST_TEMPLATE/` folder, the one that fits the change): " +
+  "fill in each of its sections and pass the text with `gh pr create --body-file -`, never a description of another shape.";
+const REVIEW_SENTENCE = "Name each section of the repository's pull request template that the pull request's description leaves empty.";
+const WORKFLOW_SENTENCE =
+  "A pull request's description follows the repository's pull request template, filled in and passed with `gh pr create --body-file -`.";
+const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+
+/** Whether the listing of `dir/folder` holds an entry named exactly `name`, whatever the file system's case rules. */
+function listed(dir: string, folder: string, name: string): boolean {
+  return existsSync(join(dir, folder)) && readdirSync(join(dir, folder)).includes(name);
+}
+
+function put(dir: string, path: string, text: string) {
+  mkdirSync(join(dir, path, ".."), { recursive: true });
+  writeFileSync(join(dir, path), text);
+}
+
+describe("dd-dev init: the pull request template", () => {
+  test("BHV-init-044: write the pull request template", () => {
+    const dir = folder();
+    const r = run("init", dir);
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(dir, TEMPLATE), "utf8")).toBe(SPEC_TEMPLATE);
+    const lines = r.out.trimEnd().split("\n");
+    const at = lines.indexOf(`created ${TEMPLATE}`);
+    expect(lines[at - 1]).toBe("created .dd-dev/.gitignore");
+    expect(lines[at + 1]).toBe(`created ${SKILLS[0]}`);
+  });
+
+  test("BHV-init-045: put the approver's part first in the template", () => {
+    const dir = folder();
+    run("init", dir);
+    const text = readFileSync(join(dir, TEMPLATE), "utf8");
+    const headings = [...text.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1]);
+    expect(headings).toEqual([
+      "What and why",
+      "Kind of change",
+      "What you decide",
+      "Decisions",
+      "Spec and behaviours",
+      "Proposed, not yet decided",
+      "Checks",
+      "Gate paths touched",
+    ]);
+    expect(text.match(/<details>/g)).toHaveLength(1);
+    const open = text.indexOf("<details>");
+    const close = text.indexOf("</details>");
+    expect(text.indexOf("## What you decide")).toBeLessThan(open);
+    expect(text.indexOf("### Decisions")).toBeGreaterThan(open);
+    expect(text.indexOf("### Gate paths touched")).toBeLessThan(close);
+    expect(text).toMatch(/<summary>[^\n]*<\/summary>\n\n/);
+    expect(text).not.toMatch(/\b(ADR|BHV)-[a-z][a-z0-9-]*-\d{3,5}\b/);
+  });
+
+  test("BHV-init-046: skip the template when the repository has one in docs", () => {
+    const dir = folder();
+    put(dir, "docs/pull_request_template.md", "ours\n");
+    const r = run("init", dir);
+    expect(r.code).toBe(0);
+    expect(listed(dir, ".github", "pull_request_template.md")).toBe(false);
+    expect(r.out).toContain(`skipped ${TEMPLATE} (the team's template: docs/pull_request_template.md)\n`);
+  });
+
+  test("BHV-init-047: find a template by any case and extension", () => {
+    const dir = folder();
+    put(dir, "Pull_Request_Template.txt", "ours\n");
+    const r = run("init", dir);
+    expect(listed(dir, ".github", "pull_request_template.md")).toBe(false);
+    expect(r.out).toContain(`skipped ${TEMPLATE} (the team's template: Pull_Request_Template.txt)\n`);
+  });
+
+  test("BHV-init-048: find a folder of templates", () => {
+    const dir = folder();
+    put(dir, ".github/PULL_REQUEST_TEMPLATE/feature.md", "ours\n");
+    const r = run("init", dir);
+    expect(listed(dir, ".github", "pull_request_template.md")).toBe(false);
+    expect(r.out).toContain(`skipped ${TEMPLATE} (the team's template: .github/PULL_REQUEST_TEMPLATE)\n`);
+  });
+
+  test("BHV-init-049: tell an upper-case template in .github from dd-dev's", () => {
+    const dir = folder();
+    put(dir, ".github/PULL_REQUEST_TEMPLATE.md", "ours\n");
+    const r = run("init", dir);
+    expect(readdirSync(join(dir, ".github"))).toEqual(["PULL_REQUEST_TEMPLATE.md"]);
+    expect(readFileSync(join(dir, ".github/PULL_REQUEST_TEMPLATE.md"), "utf8")).toBe("ours\n");
+    expect(r.out).toContain(`skipped ${TEMPLATE} (the team's template: .github/PULL_REQUEST_TEMPLATE.md)\n`);
+  });
+
+  test("BHV-init-050: name the first of several templates", () => {
+    const dir = folder();
+    put(dir, "docs/pull_request_template.md", "ours\n");
+    put(dir, "Pull_Request_Template.txt", "ours\n");
+    const r = run("init", dir);
+    expect(r.out).toContain(`skipped ${TEMPLATE} (the team's template: Pull_Request_Template.txt)\n`);
+  });
+
+  test("BHV-init-051: report the skipped template with --dry-run", () => {
+    const dir = folder();
+    put(dir, "docs/pull_request_template.md", "ours\n");
+    const r = run("init", "--dry-run", dir);
+    expect(r.code).toBe(0);
+    expect(r.out.trimEnd().split("\n")).toEqual(
+      STARTER.map((p) =>
+        p === TEMPLATE ? `would skip ${TEMPLATE} (the team's template: docs/pull_request_template.md)` : `would create ${p}`,
+      ),
+    );
+    expect(files(dir)).toEqual(["docs/pull_request_template.md"]);
+  });
+
+  test("BHV-init-052: skip the template when .github is a file", () => {
+    const dir = folder();
+    writeFileSync(join(dir, ".github"), "x");
+    const r = run("init", dir);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain(`skipped ${TEMPLATE} (.github is not a folder)\n`);
+    expect(readFileSync(join(dir, ".github"), "utf8")).toBe("x");
+    expect(files(dir)).toEqual([".github", ...STARTER.filter((p) => p !== TEMPLATE)].sort());
+  });
+
+  test("BHV-init-053: tell agents to follow the template", () => {
+    for (const flags of [[], ["--process-adrs"]]) {
+      const dir = folder();
+      expect(run("init", ...flags, dir).code).toBe(0);
+      for (const d of [".agents/skills", ".claude/skills"]) {
+        for (const s of ["explore", "decide", "spec", "build"]) {
+          const skill = readFileSync(join(dir, d, `ddd-${s}`, "SKILL.md"), "utf8");
+          const step = skill.slice(skill.indexOf("**Work on a branch.**")).split(/\n\d+\. /)[0]!;
+          expect(oneLine(step)).toEndWith(BRANCH_SENTENCE);
+        }
+        const review = readFileSync(join(dir, d, "ddd-review", "SKILL.md"), "utf8");
+        const check = review.slice(review.indexOf("4. **Check**"), review.indexOf("5. **Write each finding**"));
+        expect(oneLine(check)).toEndWith(REVIEW_SENTENCE);
+      }
+      const agents = readFileSync(join(dir, "AGENTS.md"), "utf8");
+      const workflow = agents.slice(agents.indexOf("## Workflow\n") + "## Workflow\n".length, agents.indexOf("## Rules\n"));
+      expect(oneLine(workflow)).toEndWith(WORKFLOW_SENTENCE);
+    }
+  });
+});
+
 describe("dd-dev init: the handoff", () => {
   test("BHV-init-022: keep the handoff out of git", () => {
     const repo = gitRepo();
@@ -295,7 +441,7 @@ describe("dd-dev init: process ADRs only in a repository without ADRs", () => {
     expect(lines[0]).toBe("created AGENTS.md");
     expect(lines.filter((l) => /^created docs\/adrs\/shared-\d{5}-/.test(l))).toHaveLength(RULES);
     expect(lines).toContain("created docs/adrs/index.md");
-    expect(lines.slice(-14)).toEqual([".dd-dev/templates/adr.md", ".dd-dev/templates/spec.md", ".dd-dev/version", ".dd-dev/.gitignore", ...SKILLS].map((p) => `skipped ${p} (exists)`));
+    expect(lines.slice(-15)).toEqual([".dd-dev/templates/adr.md", ".dd-dev/templates/spec.md", ".dd-dev/version", ".dd-dev/.gitignore", TEMPLATE, ...SKILLS].map((p) => `skipped ${p} (exists)`));
     expect(readFileSync(join(dir, "docs/adrs/index.md"), "utf8")).toContain("ADR-shared-00012");
     expect(run("validate", "--strict", dir).code).toBe(0);
   });

@@ -35,6 +35,8 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
    * a behaviour made `active` whose test does not test its Given, When and Then, or did not fail without the
      change;
    * every error and warning the validator reports.
+
+   Name each section of the repository's pull request template that the pull request's description leaves empty.
 5. **Write each finding** with `file:line` in the change and the sentence of the ADR or spec it rests on, quoted.
    Say how sure you are; "cannot judge" is a valid result.
 

@@ -13,6 +13,9 @@ const PINNED = "0.0.0";
 const RULE_NOW = "3. An ADR holds one decision; a second decision gets its own ADR.";
 const RULE_THEN = "3. An ADR holds a single decision.";
 const PROCESS_ADR = "docs/adrs/shared-00002-madr-full-template.md";
+const TEMPLATE = ".github/pull_request_template.md";
+const TEMPLATE_URL = `${pkg.repository.url.replace(/^git\+/, "").replace(/\.git$/, "")}/blob/v${RUNNING}/src/init/templates/pull_request_template.md`;
+const KEPT = `kept ${TEMPLATE} (edited or the team's own)`;
 
 // Each upgrade starts bun and two stand-in npx processes; slow CI runners need more than bun's 5 seconds.
 setDefaultTimeout(30_000);
@@ -383,6 +386,175 @@ describe("ADRs are the team's", () => {
     const r = upgrade(p.dir, { fixture: p.fixture });
     expect(r.code).toBe(0);
     expect(r.err).not.toContain("process ADR");
+  });
+});
+
+/** Whether `.github/` lists an entry named exactly `pull_request_template.md`, whatever the file system's case rules. */
+function templateListed(dir: string): boolean {
+  return existsSync(join(dir, ".github")) && readdirSync(join(dir, ".github")).includes("pull_request_template.md");
+}
+
+/** A pinned version whose template differs from the running version's. */
+function pinnedWithOlderTemplate(): Pinned {
+  return pinned((out) => replaceIn(join(out, TEMPLATE), "## Kind of change", "## Kind"));
+}
+
+function addLine(dir: string, path: string): string {
+  const text = `${readFileSync(join(dir, path), "utf8")}\nOur own line.\n`;
+  writeFileSync(join(dir, path), text);
+  return text;
+}
+
+describe("the pull request template in an upgrade", () => {
+  test("BHV-init-054: update an unedited pull request template", () => {
+    const p = pinnedWithOlderTemplate();
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(p.dir, TEMPLATE), "utf8")).toBe(running().get(TEMPLATE)!);
+    expect(r.lines).toContain(`updated ${TEMPLATE}`);
+  });
+
+  test("BHV-init-055: keep an edited template with a link to dd-dev's", () => {
+    const p = pinnedWithOlderTemplate();
+    const team = addLine(p.dir, TEMPLATE);
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(p.dir, TEMPLATE), "utf8")).toBe(team);
+    expect(readdirSync(join(p.dir, ".github"))).toEqual(["pull_request_template.md"]);
+    expect(r.lines).toContain(`${KEPT}; dd-dev's template: ${TEMPLATE_URL}`);
+  });
+
+  test("BHV-init-056: keep an edited template without a link when dd-dev's did not change", () => {
+    const p = pinned();
+    const team = addLine(p.dir, TEMPLATE);
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(p.dir, TEMPLATE), "utf8")).toBe(team);
+    expect(r.lines.filter((l) => l.includes(TEMPLATE))).toEqual([KEPT]);
+  });
+
+  test("BHV-init-057: leave a folder at the template's path alone", () => {
+    const p = pinned();
+    rmSync(join(p.dir, TEMPLATE));
+    mkdirSync(join(p.dir, TEMPLATE));
+    writeFileSync(join(p.dir, TEMPLATE, "ours.md"), "ours\n");
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(readdirSync(join(p.dir, TEMPLATE))).toEqual(["ours.md"]);
+    expect(readFileSync(join(p.dir, TEMPLATE, "ours.md"), "utf8")).toBe("ours\n");
+    expect(r.lines).toContain(`skipped ${TEMPLATE} (not a regular file)`);
+  });
+
+  test("BHV-init-058: skip the template in an upgrade when .github is a file", () => {
+    const p = pinned();
+    rmSync(join(p.dir, ".github"), { recursive: true });
+    writeFileSync(join(p.dir, ".github"), "x");
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(p.dir, ".github"), "utf8")).toBe("x");
+    expect(r.lines).toContain(`skipped ${TEMPLATE} (.github is not a folder)`);
+  });
+
+  test("BHV-init-059: keep a team's upper-case template in .github", () => {
+    const p = pinned();
+    rmSync(join(p.dir, TEMPLATE));
+    writeFileSync(join(p.dir, ".github/PULL_REQUEST_TEMPLATE.md"), "ours\n");
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(readdirSync(join(p.dir, ".github"))).toEqual(["PULL_REQUEST_TEMPLATE.md"]);
+    expect(readFileSync(join(p.dir, ".github/PULL_REQUEST_TEMPLATE.md"), "utf8")).toBe("ours\n");
+    expect(r.lines).toContain(`skipped ${TEMPLATE} (the team's template: .github/PULL_REQUEST_TEMPLATE.md)`);
+  });
+
+  test("BHV-init-060: skip the template when the team's is elsewhere", () => {
+    const p = pinned();
+    rmSync(join(p.dir, TEMPLATE));
+    writeFileSync(join(p.dir, "docs/pull_request_template.md"), "ours\n");
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(templateListed(p.dir)).toBe(false);
+    expect(r.lines).toContain(`skipped ${TEMPLATE} (the team's template: docs/pull_request_template.md)`);
+  });
+
+  test("BHV-init-061: leave a deleted template deleted", () => {
+    const p = pinned();
+    rmSync(join(p.dir, TEMPLATE));
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(templateListed(p.dir)).toBe(false);
+    expect(r.lines).toContain(`skipped ${TEMPLATE} (deleted by the team)`);
+  });
+
+  test("BHV-init-062: create the template in an upgrade from a version without one", () => {
+    const p = pinned((out) => rmSync(join(out, ".github"), { recursive: true }));
+    expect(existsSync(join(p.dir, ".github"))).toBe(false);
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(p.dir, TEMPLATE), "utf8")).toBe(running().get(TEMPLATE)!);
+    expect(r.lines).toContain(`created ${TEMPLATE}`);
+  });
+
+  test("BHV-init-063: keep a template without the pinned version's files", () => {
+    const p = pinned();
+    const team = addLine(p.dir, TEMPLATE);
+    const r = upgrade(p.dir, { fixture: p.fixture, env: { FAKE_NPX_EXIT: "1" } });
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(p.dir, TEMPLATE), "utf8")).toBe(team);
+    expect(readdirSync(join(p.dir, ".github"))).toEqual(["pull_request_template.md"]);
+    expect(r.lines.filter((l) => l.includes(TEMPLATE))).toEqual([KEPT]);
+  });
+
+  test("BHV-init-064: report the template with upgrade --dry-run", () => {
+    const p = pinnedWithOlderTemplate();
+    addLine(p.dir, TEMPLATE);
+    const before = tree(p.dir);
+    const r = upgrade(p.dir, { fixture: p.fixture, args: ["--dry-run"] });
+    expect(r.code).toBe(0);
+    expect(r.lines).toContain(`would keep ${TEMPLATE} (edited or the team's own); dd-dev's template: ${TEMPLATE_URL}`);
+    expect(tree(p.dir)).toEqual(before);
+  });
+
+  test("a CRLF copy of an unedited template is updated with LF", () => {
+    const p = pinnedWithOlderTemplate();
+    writeFileSync(join(p.dir, TEMPLATE), readFileSync(join(p.dir, TEMPLATE), "utf8").replaceAll("\n", "\r\n"));
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.lines).toContain(`updated ${TEMPLATE}`);
+    expect(readFileSync(join(p.dir, TEMPLATE), "utf8")).toBe(running().get(TEMPLATE)!);
+  });
+
+  test("a template the pinned version did not write is kept with the link unless it is dd-dev's", () => {
+    const p = pinned((out) => rmSync(join(out, ".github"), { recursive: true }));
+    mkdirSync(join(p.dir, ".github"));
+    writeFileSync(join(p.dir, TEMPLATE), "ours\n");
+    expect(upgrade(p.dir, { fixture: p.fixture }).lines).toContain(`${KEPT}; dd-dev's template: ${TEMPLATE_URL}`);
+    const q = pinned((out) => rmSync(join(out, ".github"), { recursive: true }));
+    mkdirSync(join(q.dir, ".github"));
+    writeFileSync(join(q.dir, TEMPLATE), running().get(TEMPLATE)!);
+    expect(upgrade(q.dir, { fixture: q.fixture }).lines).toContain(`unchanged ${TEMPLATE}`);
+  });
+
+  test("an absent template without the pinned version's files is skipped as absent", () => {
+    const p = pinned();
+    rmSync(join(p.dir, TEMPLATE));
+    const r = upgrade(p.dir, { fixture: p.fixture, env: { FAKE_NPX_EXIT: "1" } });
+    expect(r.lines).toContain(`skipped ${TEMPLATE} (absent)`);
+    expect(templateListed(p.dir)).toBe(false);
+  });
+
+  test.skipIf(process.platform === "win32")("a link at the template's path is not a regular file", () => {
+    const p = pinned();
+    rmSync(join(p.dir, TEMPLATE));
+    writeFileSync(join(p.dir, ".github/ours.md"), "ours\n");
+    symlinkSync("ours.md", join(p.dir, TEMPLATE));
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.lines).toContain(`skipped ${TEMPLATE} (not a regular file)`);
+    expect(readFileSync(join(p.dir, ".github/ours.md"), "utf8")).toBe("ours\n");
+  });
+
+  test("the template is reported after .dd-dev/.gitignore", () => {
+    const p = pinnedWithOlderTemplate();
+    const r = upgrade(p.dir, { fixture: p.fixture });
+    expect(r.lines.indexOf(`updated ${TEMPLATE}`)).toBe(r.lines.indexOf("unchanged .dd-dev/.gitignore") + 1);
   });
 });
 

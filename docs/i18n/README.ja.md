@@ -125,11 +125,11 @@ spec は behaviour を記述し、それぞれにテストが参照する ID が
 
 ```bash
 npx @decision-driven/dd-dev init
-git add AGENTS.md docs .dd-dev .agents .claude && git commit -m "chore: set up dd-dev"
+git add AGENTS.md docs .dd-dev .github .agents .claude && git commit -m "chore: set up dd-dev"
 ```
 
-`init` は、ワークフローのルールを書いた `AGENTS.md`、ADR と spec のテンプレート、Claude Code と Codex 用の 5 つの
-skill を書き出します。既存のファイルはスキップするので、すでに `AGENTS.md`（または Claude Code に `AGENTS.md` を
+`init` は、ワークフローのルールを書いた `AGENTS.md`、ADR と spec のテンプレート、PR テンプレート、Claude Code と
+Codex 用の 5 つの skill を書き出します。既存のファイルはスキップするので、すでに `AGENTS.md`（または Claude Code に `AGENTS.md` を
 無視させる `CLAUDE.md`）がある場合は [Getting started](../guide/getting-started.md#before-the-first-step) を参照して
 ください。すべての pull request でルールの検査を必須チェックにするには、[CI 設定](../guide/ci.md)のどちらかをコピーします。
 
@@ -225,7 +225,8 @@ spec は扱いません。dd-dev は決定を spec に、spec をそれを証明
 | `dd-dev init`：`AGENTS.md`、テンプレート、`proposed` 状態のプロセス ADR、5 つの skill | 完了（初版） |
 | validator：その他の base/head ルール（revision の増加と分類、影響リスト、gate path） | 計画中。[validator spec](../specs/validator/spec.md) に記載 |
 | `dd-dev upgrade`：skill を置き換え、編集済みのファイルは残して変更点を横に置く | 完了、次のリリースに含まれる（[ガイド](../guide/getting-started.md#upgrade)） |
-| `init` の残り（PR テンプレート、`CODEOWNERS`、設定、lite profile） | 設計済み |
+| `dd-dev init`：PR テンプレート（skill が記入する） | 完了、次のリリースに含まれる（[ガイド](../guide/getting-started.md#what-init-writes)） |
+| `init` の残り（`CODEOWNERS`、設定、lite profile） | 設計済み |
 | 導入者向けの CI ワークフロー | GitHub Actions は完了：[CI ガイド](../guide/ci.md)にコピーして使える 2 つの設定 |
 | CI 上の AI レビュージョブ。判定は読んだ ADR の文面に結び付ける | 設計済み（[ADR-shared-00013](../adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)） |
 | OpenSpec スキーマ | 設計済み（[ADR-shared-00018](../adrs/shared-00018-standalone-first-with-openspec-schema.md)） |

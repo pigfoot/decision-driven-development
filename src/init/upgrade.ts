@@ -9,6 +9,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { ADR_DIR, INDEX_FILE } from "../load.ts";
 import { changedLines, unifiedDiff } from "./diff.ts";
 import { repositoryWebUrl, starterFiles } from "./init.ts";
+import { PR_TEMPLATE, templateState } from "./pr-template.ts";
 import { compareVersions, isVersion, pinnedVersion } from "../version.ts";
 
 export interface UpgradeOptions {
@@ -114,7 +115,7 @@ export function upgrade(
   const have = "error" in old ? undefined : old;
   if (!have) {
     err(
-      `dd-dev: warning: the files of dd-dev ${pinned} are not available (${(old as { error: string }).error}); edited files get the new text without a diff, and no file is deleted`,
+      `dd-dev: warning: the files of dd-dev ${pinned} are not available (${(old as { error: string }).error}); an edited AGENTS.md or .dd-dev template gets the new text beside it without a diff, and no file is deleted`,
     );
   }
   const now = {
@@ -196,6 +197,9 @@ export function upgrade(
     });
   }
 
+  // The pull request template, after the team files: replaced only when unedited, never recreated (ADR-init-00012).
+  actions.push(templateAction(root, have, now.default.get(PR_TEMPLATE)!, opts));
+
   // 3. The managed files the running version writes, then 4. those it retires (ADR-init-00008).
   for (const [path, text] of now.default) {
     if (isSkill(path)) actions.push(writeOrSame(path, read(path), text));
@@ -267,6 +271,37 @@ export function upgrade(
     }
     out(opts.dryRun ? dryRunLine(a.line) : a.line);
   }
+}
+
+/** What an upgrade does with `.github/pull_request_template.md`, by the table of spec:init in its order. */
+function templateAction(
+  root: string,
+  have: { default: Map<string, string> } | undefined,
+  text: string,
+  opts: Pick<UpgradeOptions, "version" | "repository">,
+): Action {
+  const state = templateState(root);
+  const skipped = (why: string): Action => ({ line: `skipped ${PR_TEMPLATE} (${why})` });
+  if (state.kind === "github-not-folder") return skipped(".github is not a folder");
+  if (state.kind === "elsewhere") return skipped(`the team's template: ${state.found}`);
+  if (state.kind === "absent") {
+    if (!have) return skipped("absent");
+    if (have.default.has(PR_TEMPLATE)) return skipped("deleted by the team");
+    return { line: `created ${PR_TEMPLATE}`, write: [[PR_TEMPLATE, text]] };
+  }
+  if (!state.regular) return skipped("not a regular file");
+  const current = readFileSync(join(root, PR_TEMPLATE), "utf8");
+  const asLf = current.replaceAll("\r\n", "\n");
+  const old = have?.default.get(PR_TEMPLATE);
+  // Unedited: the pinned version's template, or the running version's when the pinned version wrote none.
+  if (asLf === (old ?? text)) {
+    return current === text ? { line: `unchanged ${PR_TEMPLATE}` } : { line: `updated ${PR_TEMPLATE}`, write: [[PR_TEMPLATE, text]] };
+  }
+  const kept = `kept ${PR_TEMPLATE} (edited or the team's own)`;
+  // The link only when dd-dev's template changed since the pinned version, and only with that version's files.
+  if (!have || old === text) return { line: kept };
+  const url = `${repositoryWebUrl(opts.repository)}/blob/v${opts.version}/src/init/templates/pull_request_template.md`;
+  return { line: `${kept}; dd-dev's template: ${url}` };
 }
 
 const BASE_FORM: Record<string, string> = {

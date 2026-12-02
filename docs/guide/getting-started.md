@@ -21,7 +21,7 @@ exists, read [the workflow](workflow.md); for the checks, [the validator](valida
 cd your-project
 npx @decision-driven/dd-dev init --dry-run  # list what it would write
 npx @decision-driven/dd-dev init
-git add AGENTS.md docs .dd-dev .agents .claude && git commit -m "chore: set up dd-dev"
+git add AGENTS.md docs .dd-dev .github .agents .claude && git commit -m "chore: set up dd-dev"
 ```
 
 `init` creates files and never changes an existing one (except the generated index with `--process-adrs`). Right
@@ -47,13 +47,20 @@ The full behaviour is in the [init spec](../specs/init/spec.md).
   ([ADR-init-00003](../adrs/init-00003-skills-in-both-folders-managed-by-dd-dev.md)).
 - `.dd-dev/.gitignore`, which keeps `.dd-dev/HANDOFF.md` out of git. Each skill writes there what it did and what comes
   next, and the next skill reads it ([ADR-shared-00046](../adrs/shared-00046-handoff-file-ignored-by-git.md)).
+- `.github/pull_request_template.md`: first what the person who approves needs (what and why, the kind of change,
+  what they decide), then the details for reviewers and agents in a collapsed section
+  ([ADR-init-00010](../adrs/init-00010-pull-request-template-for-people-then-agents.md)). It is not written when the
+  repository already has a pull request template, in the root, `docs/` or `.github/`, in any case or extension, or a
+  `PULL_REQUEST_TEMPLATE/` folder ([ADR-init-00009](../adrs/init-00009-pull-request-template-in-github-folder.md)).
+  The skills that open a pull request fill it in, and `ddd-review` names the sections left empty
+  ([ADR-init-00011](../adrs/init-00011-agents-follow-the-pull-request-template.md)).
 
 With `--process-adrs`, the thirteen rules are also written as ADRs with `status: proposed` in `docs/adrs/`, and
 `AGENTS.md` links to them, so the team decides each rule as its own decision. Each says which validator rules enforce
 it, if any; those rules run whether or not the team accepts the ADR. This works only in a repository with no ADR files
 and no `AGENTS.md`.
 
-The pull request template, `CODEOWNERS`, the config file and the lite profile are not written yet.
+`CODEOWNERS`, the config file and the lite profile are not written yet.
 
 ### Before the first step
 
@@ -126,13 +133,16 @@ then ([ADR-init-00005](../adrs/init-00005-old-files-by-running-the-pinned-versio
 - keeps an edited one, with the new text in `<file>.dd-dev-new` and what dd-dev changed in `<file>.dd-dev-diff`
   beside it ([ADR-init-00006](../adrs/init-00006-edited-team-file-new-text-and-diff-beside-it.md)). Apply the changes
   you want to your file, then delete both files before you merge;
+- replaces the pull request template only where you have not edited it, and never brings it back once deleted; an
+  edited one is kept as it is, with no files beside it, and its line links to dd-dev's new template when that
+  changed ([ADR-init-00012](../adrs/init-00012-upgrade-replaces-only-an-unedited-pull-request-template.md));
 - never writes under `docs/adrs/`. With process ADRs, it says when dd-dev's changed, and your `AGENTS.md` always gets
   the new text beside it rather than replaced
   ([ADR-init-00007](../adrs/init-00007-upgrade-never-writes-adrs.md)).
 
-Each file gets one line saying what happened. Without network access to the old version, the upgrade still runs, but
-edited files get the new text without a diff and nothing is deleted. Commit the result and open a pull request; a
-[CI setup](ci.md) checks it with the version before the upgrade, and checks `.dd-dev/config.yaml` against the config
-schema the new version publishes. So a config change the new version needs, such as a new key or one it no longer
-accepts, goes in the same pull request
+Each file gets one line saying what happened. Without network access to the old version, the upgrade still runs, but an
+edited `AGENTS.md` or template in `.dd-dev/templates/` gets the new text without a diff, and nothing is deleted. Commit
+the result and open a pull request; a [CI setup](ci.md) checks it with the version before the upgrade, and checks
+`.dd-dev/config.yaml` against the config schema the new version publishes. So a config change the new version needs,
+such as a new key or one it no longer accepts, goes in the same pull request
 ([ADR-shared-00052](../adrs/shared-00052-head-config-against-head-version-schema.md)).

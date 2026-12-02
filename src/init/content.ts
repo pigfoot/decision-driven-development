@@ -5,6 +5,7 @@
 import agentsAdrs from "./templates/agents-adrs.md" with { type: "text" };
 import agentsLinks from "./templates/agents-links.md" with { type: "text" };
 import adrTemplate from "./templates/adr.md" with { type: "text" };
+import prTemplate from "./templates/pull_request_template.md" with { type: "text" };
 import specTemplate from "./templates/spec.md" with { type: "text" };
 import p01 from "./process-adrs/shared-00001-when-a-choice-needs-an-adr.md" with { type: "text" };
 import p02 from "./process-adrs/shared-00002-madr-full-template.md" with { type: "text" };
@@ -26,7 +27,7 @@ import skillExplore from "./skills/ddd-explore/SKILL.md" with { type: "text" };
 import skillReview from "./skills/ddd-review/SKILL.md" with { type: "text" };
 import skillSpec from "./skills/ddd-spec/SKILL.md" with { type: "text" };
 
-export { adrTemplate, agentsAdrs, agentsLinks, specTemplate };
+export { adrTemplate, agentsAdrs, agentsLinks, prTemplate, specTemplate };
 
 /** The workflow skills by folder name, in step order (ADR-init-00003). */
 export const SKILLS: [string, string][] = [

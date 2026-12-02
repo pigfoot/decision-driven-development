@@ -33,7 +33,8 @@ npx @decision-driven/dd-dev@<version> index --write                # after addin
 
 explore (`ddd-explore`, optional) → decide (`ddd-decide`) → spec (`ddd-spec`) → build (`ddd-build`, tests first) →
 review (`ddd-review`, in a session that did not write the change). Each step is a skill in `.agents/skills/` and
-`.claude/skills/`; each reads and writes `.dd-dev/HANDOFF.md`.
+`.claude/skills/`; each reads and writes `.dd-dev/HANDOFF.md`. A pull request's description follows the repository's
+pull request template, filled in and passed with `gh pr create --body-file -`.
 
 ## Rules
 

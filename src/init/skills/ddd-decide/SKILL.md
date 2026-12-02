@@ -21,7 +21,10 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
 
 1. **Work on a branch.** The base branch is the one the pull request will merge into, `main` unless the user says
    otherwise. Start this step on a new branch from it, unless the user says otherwise. Commit, push and open a pull
-   request only when the user asks; the pull request holds only this step's work.
+   request only when the user asks; the pull request holds only this step's work. Write its description from the
+   repository's pull request template (`.github/pull_request_template.md`, or the one GitHub reads in this
+   repository; with several in a `PULL_REQUEST_TEMPLATE/` folder, the one that fits the change): fill in each of its
+   sections and pass the text with `gh pr create --body-file -`, never a description of another shape.
 2. **List the choices** being made. A choice needs an ADR when it has a real alternative and reaches beyond one
    document, is a public interface or is hard to reverse. Others stay in the spec's Choices
    section as `spec-level:`.
