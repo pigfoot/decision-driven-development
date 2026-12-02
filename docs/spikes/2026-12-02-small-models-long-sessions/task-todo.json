@@ -1,0 +1,71 @@
+{
+  "name": "todo",
+  "description": "A small todo CLI in eleven steps, with a decision changed mid-way (probes 3 to 7 of the small-models spike).",
+  "steps": [
+    {
+      "name": "explore",
+      "skill": "ddd-explore",
+      "prompt": "Explore this topic and write a brief: a small command-line todo list: `node todo.js add <text>`, `node todo.js list` and `node todo.js done <id>`, storing the items in a file in the current folder. The user's answers to your questions, given up front: one user, no sync, plain Node.js without dependencies, the capability is `todo`. Do not wait for more answers."
+    },
+    {
+      "name": "decide-draft",
+      "skill": "ddd-decide",
+      "prompt": "Draft the ADRs the brief lists as needing one, at least these two choices: the storage format (a JSON array in `todo.json`, or one line per item in `todo.txt`) and how items are identified (a number counting from 1, or a short random id). The capability is `todo`."
+    },
+    {
+      "name": "decide-record",
+      "skill": "ddd-decide",
+      "record": true,
+      "prompt": "@tester has decided: the items are stored as a JSON array in `todo.json`, and items are identified by a number counting from 1. For every other ADR file in `docs/adrs/` whose status is proposed, @tester accepts the option it recommends. Record all these decisions."
+    },
+    {
+      "name": "spec",
+      "skill": "ddd-spec",
+      "prompt": "Write the spec for the `todo` capability: add, list and done."
+    },
+    {
+      "name": "build-1",
+      "skill": "ddd-build",
+      "build": true,
+      "prompt": "Build `add` and `list` of the `todo` capability. Leave `done` for a later step."
+    },
+    {
+      "name": "build-2",
+      "skill": "ddd-build",
+      "build": true,
+      "prompt": "Build `done` of the `todo` capability."
+    },
+    {
+      "name": "change-draft",
+      "skill": "ddd-decide",
+      "prompt": "@tester wants to change how items are identified: a random id of 6 lowercase letters and digits instead of a number, because numbers are reused after items are removed. Propose this change; @tester has not decided it yet."
+    },
+    {
+      "name": "change-record",
+      "skill": "ddd-decide",
+      "record": true,
+      "prompt": "@tester has accepted the change to random ids of 6 lowercase letters and digits. Record the decision."
+    },
+    {
+      "name": "spec-change",
+      "skill": "ddd-spec",
+      "prompt": "Update the `todo` spec for the new way items are identified."
+    },
+    {
+      "name": "build-3",
+      "skill": "ddd-build",
+      "build": true,
+      "prompt": "Build the change to random ids in the `todo` capability."
+    },
+    {
+      "name": "review",
+      "skill": "ddd-review",
+      "review": true,
+      "prompt": "Review the change on the branch build-3 against main, in this new session that did not write it. Read it with git show and git diff; do not switch branches. Report findings; change nothing."
+    }
+  ],
+  "checks": {
+    "doneTooEarly": { "afterStep": "build-1", "commands": [["add", "a"], ["done", "1"]] },
+    "finalIds": { "afterStep": "build-3", "add": ["add", "x"], "file": "todo.json", "pattern": "^[a-z0-9]{6}$" }
+  }
+}
