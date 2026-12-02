@@ -123,12 +123,13 @@ or later. In a git repository:
 
 ```bash
 npx @decision-driven/dd-dev init
-git add AGENTS.md docs .dd-dev .agents .claude && git commit -m "chore: set up dd-dev"
+git add AGENTS.md docs .dd-dev .github .agents .claude && git commit -m "chore: set up dd-dev"
 ```
 
-`init` writes `AGENTS.md` with the workflow's rules, the ADR and spec templates, and the five skills for Claude Code
-and Codex. It skips files that already exist, so if you already have an `AGENTS.md` (or a `CLAUDE.md`, which makes
-Claude Code ignore `AGENTS.md`), see [Getting started](docs/guide/getting-started.md#before-the-first-step).
+`init` writes `AGENTS.md` with the workflow's rules, the ADR and spec templates, a pull request template, and the five
+skills for Claude Code and Codex. It skips files that already exist, so if you already have an `AGENTS.md` (or a
+`CLAUDE.md`, which makes Claude Code ignore `AGENTS.md`), see
+[Getting started](docs/guide/getting-started.md#before-the-first-step).
 To make the rules a required check on every pull request, copy one of the [CI setups](docs/guide/ci.md).
 
 Start a new agent session so it loads `AGENTS.md` and the skills, then:
@@ -222,7 +223,8 @@ The full comparison is in [the prior-art spike](docs/spikes/2026-11-28-prior-art
 | `dd-dev init`: `AGENTS.md`, templates, proposed process ADRs, the five skills | done, first version |
 | Validator: other base/head rules (revision bumps and classes, impact lists, gate paths) | planned, in the [validator spec](docs/specs/validator/spec.md) |
 | `dd-dev upgrade`: the skills replaced, edited files kept with the changes beside them | done, in the next release ([guide](docs/guide/getting-started.md#upgrade)) |
-| The rest of `init` (PR template, `CODEOWNERS`, config, lite profile) | designed |
+| `dd-dev init`: the pull request template, which the skills fill in | done, in the next release ([guide](docs/guide/getting-started.md#what-init-writes)) |
+| The rest of `init` (`CODEOWNERS`, config, lite profile) | designed |
 | CI workflow for adopters | done for GitHub Actions: two setups to copy from [the CI guide](docs/guide/ci.md) |
 | AI review job in CI, with verdicts bound to the ADR text they read | designed ([ADR-shared-00013](docs/adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)) |
 | OpenSpec schema | designed ([ADR-shared-00018](docs/adrs/shared-00018-standalone-first-with-openspec-schema.md)) |

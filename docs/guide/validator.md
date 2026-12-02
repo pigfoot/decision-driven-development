@@ -43,7 +43,7 @@ A repository set up with `dd-dev init` pins its version in `.dd-dev/version`, an
 | `dd-dev validate --strict [path]` | Also exit 1 when there are only warnings; severities and the summary are unchanged |
 | `dd-dev validate --base <ref> [path]` | Also compare with the merge base of `<ref>` and `HEAD`: the behaviour rules DDV-BHV-008 to -012. Needs git 2.41.0 or later and, in CI, enough history to join the two (a fetch depth of 2 for a pull request's merge commit) |
 | `dd-dev index [--write] [path]` | Print the ADR index, or write it to `docs/adrs/index.md` |
-| `dd-dev init [--process-adrs] [--dry-run] [path]` | Write `AGENTS.md`, the ADR index, the templates, `.dd-dev/version`, `.dd-dev/.gitignore` and the skills; see [Getting started](getting-started.md#what-init-writes) |
+| `dd-dev init [--process-adrs] [--dry-run] [path]` | Write `AGENTS.md`, the ADR index, the templates, `.dd-dev/version`, `.dd-dev/.gitignore`, the pull request template and the skills; see [Getting started](getting-started.md#what-init-writes) |
 | `dd-dev --help`, `dd-dev --version` | Print the usage or the version |
 
 `path` is the repository root (default: the current directory). Exit codes: `0` no errors, `1` errors found, `2`

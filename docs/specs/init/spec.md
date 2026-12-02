@@ -90,7 +90,7 @@ Files, in this order:
 
 #### BHV-init-001: Write the starter files into an empty folder
 
-- Status: planned
+- Status: active
 - Given: an empty folder
 - When: `dd-dev init` runs on it
 - Then: it creates `AGENTS.md`, `docs/adrs/index.md`, `.dd-dev/templates/adr.md`, `.dd-dev/templates/spec.md`,
@@ -269,7 +269,7 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-044: Write the pull request template
 
-- Status: planned
+- Status: active
 - Given: an empty folder
 - When: `dd-dev init` runs on it
 - Then: `.github/pull_request_template.md` holds the text above, reported `created` after `.dd-dev/.gitignore` and
@@ -277,7 +277,7 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-045: Put the approver's part first in the template
 
-- Status: planned
+- Status: active
 - Given: an empty folder on which `dd-dev init` has run
 - When: `.github/pull_request_template.md` is read
 - Then: its headings are, in order, `What and why`, `Kind of change`, `What you decide`, then inside one `<details>`
@@ -287,7 +287,7 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-046: Skip the template when the repository has one in docs
 
-- Status: planned
+- Status: active
 - Given: a folder that holds only `docs/pull_request_template.md`
 - When: `dd-dev init` runs on it
 - Then: `.github/pull_request_template.md` does not exist, the output has
@@ -295,7 +295,7 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-047: Find a template by any case and extension
 
-- Status: planned
+- Status: active
 - Given: a folder that holds only `Pull_Request_Template.txt`
 - When: `dd-dev init` runs on it
 - Then: no `.github/pull_request_template.md` is written, and the output names `Pull_Request_Template.txt` as the
@@ -303,7 +303,7 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-048: Find a folder of templates
 
-- Status: planned
+- Status: active
 - Given: a folder that holds only `.github/PULL_REQUEST_TEMPLATE/feature.md`
 - When: `dd-dev init` runs on it
 - Then: no `.github/pull_request_template.md` is written, and the output names `.github/PULL_REQUEST_TEMPLATE` as the
@@ -311,7 +311,7 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-049: Tell an upper-case template in .github from dd-dev's
 
-- Status: planned
+- Status: active
 - Given: a folder that holds only `.github/PULL_REQUEST_TEMPLATE.md`
 - When: `dd-dev init` runs on it
 - Then: `.github/PULL_REQUEST_TEMPLATE.md` keeps its bytes, and the output has
@@ -320,14 +320,14 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-050: Name the first of several templates
 
-- Status: planned
+- Status: active
 - Given: a folder that holds `docs/pull_request_template.md` and `Pull_Request_Template.txt`
 - When: `dd-dev init` runs on it
 - Then: the output names `Pull_Request_Template.txt` as the team's template
 
 #### BHV-init-051: Report the skipped template with --dry-run
 
-- Status: planned
+- Status: active
 - Given: a folder that holds only `docs/pull_request_template.md`
 - When: `dd-dev init --dry-run` runs on it
 - Then: the output has, in the template's place in the file order,
@@ -336,7 +336,7 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-052: Skip the template when .github is a file
 
-- Status: planned
+- Status: active
 - Given: a folder that holds only a file named `.github`
 - When: `dd-dev init` runs on it
 - Then: the output has `skipped .github/pull_request_template.md (.github is not a folder)`, every other file is
@@ -344,7 +344,7 @@ template, filled in and passed with `gh pr create --body-file -`." (ADR-init-000
 
 #### BHV-init-053: Tell agents to follow the template
 
-- Status: planned
+- Status: active
 - Given: an empty folder
 - When: `dd-dev init` runs on it, and in another empty folder `dd-dev init --process-adrs`
 - Then: each copy of `ddd-explore`, `ddd-decide`, `ddd-spec` and `ddd-build` holds the sentence above, each copy of
@@ -594,7 +594,7 @@ version's files, and says on stderr why, with the run's exit code:
 
 #### BHV-init-029: Go on without the pinned version's files
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `AGENTS.md` has a line added by the team and
   whose `.dd-dev/templates/` files hold the running version's text, with an `npx` that exits 1
 - When: `dd-dev upgrade` runs on it
@@ -816,7 +816,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-054: Update an unedited pull request template
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose pull request template differs from the running
   version's and is unedited
 - When: `dd-dev upgrade` runs on it
@@ -824,7 +824,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-055: Keep an edited template with a link to dd-dev's
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose pull request template has a line added by the
   team, and whose pinned version's template differs from the running version's
 - When: `dd-dev upgrade` runs on it
@@ -833,7 +833,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-056: Keep an edited template without a link when dd-dev's did not change
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose pull request template has a line added by the
   team, and whose pinned version's template equals the running version's
 - When: `dd-dev upgrade` runs on it
@@ -842,7 +842,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-057: Leave a folder at the template's path alone
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, where `.github/pull_request_template.md` was replaced
   by a folder holding one file
 - When: `dd-dev upgrade` runs on it
@@ -851,7 +851,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-058: Skip the template in an upgrade when .github is a file
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.github` folder was replaced by a file
 - When: `dd-dev upgrade` runs on it
 - Then: the file `.github` keeps its bytes, the output has
@@ -859,7 +859,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-059: Keep a team's upper-case template in .github
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.github/pull_request_template.md` was replaced
   by `.github/PULL_REQUEST_TEMPLATE.md` with other text
 - When: `dd-dev upgrade` runs on it
@@ -869,7 +869,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-060: Skip the template when the team's is elsewhere
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.github/pull_request_template.md` was deleted
   and which holds `docs/pull_request_template.md`
 - When: `dd-dev upgrade` runs on it
@@ -878,7 +878,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-061: Leave a deleted template deleted
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose `.github/pull_request_template.md` was deleted,
   with no other template
 - When: `dd-dev upgrade` runs on it
@@ -886,7 +886,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-062: Create the template in an upgrade from a version without one
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, where that version wrote no pull request template,
   with no template in the folder
 - When: `dd-dev upgrade` runs on it
@@ -894,7 +894,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-063: Keep a template without the pinned version's files
 
-- Status: planned
+- Status: active
 - Given: a folder on which an earlier version's `init` has run, whose pull request template has a line added by the
   team, with an `npx` that exits 1
 - When: `dd-dev upgrade` runs on it
@@ -903,7 +903,7 @@ two cases apply as above; a present template that equals the running version's t
 
 #### BHV-init-064: Report the template with upgrade --dry-run
 
-- Status: planned
+- Status: active
 - Given: the folder of BHV-init-055
 - When: `dd-dev upgrade --dry-run` runs on it
 - Then: the output has `would keep .github/pull_request_template.md (edited or the team's own); dd-dev's template: `

@@ -3,7 +3,8 @@ import { homedir } from "node:os";
 import { dirname, join, parse } from "node:path";
 import { indexOf } from "../index-gen.ts";
 import { ADR_DIR, ADR_NAME, INDEX_FILE, type MarkdownFile, markdownFromText, readMarkdown, REJECTED_DIR, SUPERSEDED_DIR } from "../load.ts";
-import { adrTemplate, agentsAdrs, agentsLinks, PROCESS_ADRS, SKILLS, specTemplate } from "./content.ts";
+import { adrTemplate, agentsAdrs, agentsLinks, PROCESS_ADRS, prTemplate, SKILLS, specTemplate } from "./content.ts";
+import { PR_TEMPLATE, templateState } from "./pr-template.ts";
 
 export interface InitOptions {
   processAdrs: boolean;
@@ -63,6 +64,8 @@ export function starterFiles(opts: Pick<InitOptions, "processAdrs" | "version" |
     { path: ".dd-dev/version", text: `${opts.version}\n` },
     // Keeps the skills' handoff out of git without editing the team's own .gitignore (ADR-shared-00046).
     { path: ".dd-dev/.gitignore", text: "HANDOFF.md\n" },
+    // The team's pull request template, unless the repository has one (ADR-init-00009, -00010).
+    { path: PR_TEMPLATE, text: prTemplate },
     ...[".agents/skills", ".claude/skills"].flatMap((dir) =>
       SKILLS.map(([name, text]) => ({ path: `${dir}/${name}/SKILL.md`, text: text.replaceAll("{{version}}", opts.version) })),
     ),
@@ -96,11 +99,22 @@ export function init(root: string, opts: InitOptions, out: (line: string) => voi
     ...files.filter((f) => f.path !== "AGENTS.md" && !written.includes(f)).map((f) => ({ ...f, replace: false })),
   ];
 
+  // Decided before anything is written; read from the listings, so case on the file system does not matter.
+  const template = templateState(root);
+  const templateSkip =
+    template.kind === "github-not-folder"
+      ? ".github is not a folder"
+      : template.kind === "present"
+        ? "exists"
+        : template.kind === "elsewhere"
+          ? `the team's template: ${template.found}`
+          : undefined;
+
   for (const { path, text, replace } of plan) {
     const abs = join(root, path);
-    const exists = existsSync(abs);
-    if (exists && !replace) {
-      out(`${opts.dryRun ? "would skip" : "skipped"} ${path} (exists)`);
+    const skip = path === PR_TEMPLATE ? templateSkip : existsSync(abs) && !replace ? "exists" : undefined;
+    if (skip) {
+      out(`${opts.dryRun ? "would skip" : "skipped"} ${path} (${skip})`);
       continue;
     }
     if (!opts.dryRun) {

@@ -121,10 +121,11 @@ repo 裡執行：
 
 ```bash
 npx @decision-driven/dd-dev init
-git add AGENTS.md docs .dd-dev .agents .claude && git commit -m "chore: set up dd-dev"
+git add AGENTS.md docs .dd-dev .github .agents .claude && git commit -m "chore: set up dd-dev"
 ```
 
-`init` 會寫出含有工作流程規則的 `AGENTS.md`、ADR 和 spec 的 template，以及給 Claude Code 和 Codex 用的五個 skill。
+`init` 會寫出含有工作流程規則的 `AGENTS.md`、ADR 和 spec 的 template、pull request template，以及給 Claude Code 和
+Codex 用的五個 skill。
 已經存在的檔案會被跳過，所以如果你已經有 `AGENTS.md`（或是 `CLAUDE.md`，它會讓 Claude Code 忽略 `AGENTS.md`），
 請見[入門指南](../guide/getting-started.md#before-the-first-step)。
 要讓每個 pull request 都必須通過這些規則的檢查，請複製其中一種 [CI 設定](../guide/ci.md)。
@@ -218,7 +219,8 @@ spec。dd-dev 把決策連到 spec，再把 spec 連到證明它的測試。
 | `dd-dev init`：`AGENTS.md`、template、proposed 狀態的流程 ADR、五個 skill | 完成，第一版 |
 | Validator：其他 base/head 規則（revision 遞增與分類、影響清單、gate path） | 規劃中，寫在 [validator spec](../specs/validator/spec.md) |
 | `dd-dev upgrade`：取代 skills，改過的檔案保留並在旁邊附上變動 | 完成，隨下一版發佈（[指南](../guide/getting-started.md#upgrade)） |
-| `init` 的其餘部分（PR template、`CODEOWNERS`、config、lite profile） | 已設計 |
+| `dd-dev init`：pull request template，由 skills 填寫 | 完成，隨下一版發佈（[指南](../guide/getting-started.md#what-init-writes)） |
+| `init` 的其餘部分（`CODEOWNERS`、config、lite profile） | 已設計 |
 | 給採用者的 CI workflow | GitHub Actions 已完成：[CI 指南](../guide/ci.md)裡有兩種可複製的設定 |
 | CI 裡的 AI review job，verdict 綁定它讀過的 ADR 內容 | 已設計（[ADR-shared-00013](../adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)） |
 | OpenSpec schema | 已設計（[ADR-shared-00018](../adrs/shared-00018-standalone-first-with-openspec-schema.md)） |

@@ -18,10 +18,12 @@ Usage:
                                                --base also compares with the merge base of <ref> and HEAD
   dd-dev index [--write] [path]                Print or write docs/adrs/index.md
   dd-dev init [--process-adrs] [--dry-run] [path]
-                                               Write AGENTS.md, the ADR index, the templates and the workflow
-                                               skills; --process-adrs writes the workflow's rules as proposed ADRs
-  dd-dev upgrade [--dry-run] [path]            Bring the files an earlier init wrote to this version; edited files
-                                               get the new text beside them. Run as npx ${pkg.name}@latest upgrade
+                                               Write AGENTS.md, the ADR index, the templates, the pull request
+                                               template and the workflow skills; --process-adrs writes the
+                                               workflow's rules as proposed ADRs
+  dd-dev upgrade [--dry-run] [path]            Bring the files an earlier init wrote to this version; an edited
+                                               AGENTS.md or .dd-dev template gets the new text beside it.
+                                               Run as npx ${pkg.name}@latest upgrade
   dd-dev --version | --help
 
 Exit codes: 0 no errors, 1 errors found, 2 the tool failed.`;
