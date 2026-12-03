@@ -6,8 +6,8 @@ decisions: [ADR-shared-00001, ADR-shared-00002, ADR-shared-00003, ADR-shared-000
   ADR-shared-00024, ADR-shared-00025, ADR-shared-00028, ADR-shared-00029, ADR-shared-00030, ADR-shared-00031,
   ADR-shared-00032, ADR-shared-00033, ADR-shared-00034, ADR-shared-00035, ADR-shared-00036, ADR-shared-00040,
   ADR-shared-00041, ADR-shared-00042, ADR-shared-00043, ADR-shared-00047, ADR-shared-00048, ADR-shared-00049,
-  ADR-shared-00051, ADR-shared-00052, ADR-init-00003, ADR-validator-00001, ADR-validator-00002, ADR-validator-00003,
-  ADR-validator-00004, ADR-validator-00005, ADR-validator-00006, ADR-validator-00007, ADR-validator-00009]
+  ADR-shared-00051, ADR-shared-00052, ADR-shared-00053, ADR-init-00003, ADR-validator-00001, ADR-validator-00002,
+  ADR-validator-00003, ADR-validator-00004, ADR-validator-00005, ADR-validator-00006, ADR-validator-00007, ADR-validator-00009]
 ---
 
 # Validator
@@ -634,12 +634,16 @@ and trailing spaces on its `---` lines are allowed.
 
 - Severity: error
 - Applies to: ADR files
-- Source: ADR-shared-00001, ADR-shared-00020
+- Source: ADR-shared-00001, ADR-shared-00020, ADR-shared-00053
 
 Front matter matches the schema: required `id`, `title`, `status` (proposed, accepted, rejected, superseded), `scope`,
 `applies-to` (list of strings), `decision-makers` (list), `revision` (integer ≥ 1), `superseded-by` (string or null;
 its target is checked by DDV-ADR-010); optional `consulted`, `informed`; no unknown keys. Empty front matter fails
 this rule.
+
+Planned (ADR-shared-00053): the optional key `follows-from`, a non-empty list of distinct strings, each of the form
+`ADR-<scope>-<NNNNN>` that DDV-ADR-003 checks for `id`. An entry that has that form but names no ADR is reported by
+DDV-REF-001.
 
 ##### BHV-validator-007: Report a missing required key
 
@@ -670,6 +674,36 @@ this rule.
   followed directly by a `---` line
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-ADR-002 as an error at line 1 of that file
+
+##### BHV-validator-241: Accept a follows-from list that names an ADR
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
+  `follows-from: [ADR-shared-00001]`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports no finding
+
+##### BHV-validator-242: Report an empty follows-from list
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has `follows-from: []`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-ADR-002 as an error at the value of `follows-from`
+
+##### BHV-validator-243: Report a follows-from entry that is not an ADR ID
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has `follows-from: [shared-00001]`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-ADR-002 as an error at that entry of `follows-from`
+
+##### BHV-validator-244: Report a repeated follows-from entry
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
+  `follows-from: [ADR-shared-00001, ADR-shared-00001]`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-ADR-002 as an error at the second entry of `follows-from`
 
 #### DDV-ADR-003: ID, scope, file name and title
 
@@ -1197,6 +1231,14 @@ Every `ADR-<scope>-<NNNNN>` mentioned outside code, front matter included, resol
 - When: `dd-dev validate` runs on the repository
 - Then: it reports nothing
 
+##### BHV-validator-245: Report a follows-from entry that names no ADR
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
+  `follows-from: [ADR-shared-00099]`, which does not exist
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-REF-001 as an error at the line of `follows-from`, and no DDV-ADR-002 finding
+
 #### DDV-REF-002: No mention of a superseded ADR
 
 - Severity: warning
@@ -1478,6 +1520,93 @@ base spec whose front matter has a YAML error.
   YAML syntax error in its front matter, and the change is those files and the regenerated `docs/adrs/index.md`
 - When: `dd-dev validate --base` compares the head with the base
 - Then: it reports no DDV-SPEC-008 finding
+
+#### DDV-SPEC-009: A changed spec cites no ADR with a proposed follow-up
+
+- Severity: warning
+- Applies to: spec files that the change adds or modifies, with `--base`
+- Source: ADR-shared-00053
+
+No ADR that a changed spec lists in `decisions` is named in the `follows-from` of an ADR with `status: proposed`. A
+spec file is changed when the change adds or modifies it. The base gives only the list of changed files; `decisions`,
+statuses and `follows-from` lists are read from the head, as DDV-SPEC-007 reads statuses. The finding is at each such
+entry of `decisions` and names every proposed ADR that follows from it, in ID order. The warning ends when each
+follow-up is accepted or rejected. Without `--base` the rule does not run.
+
+##### BHV-validator-246: Warn at a modified spec that cites an ADR with a proposed follow-up
+
+- Status: planned
+- Given: a base and a head that both pass `dd-dev validate`, both with a proposed ADR-shared-00003 that has `follows-from: [ADR-shared-00001]`,
+  where the head changes the H1 of `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in `decisions`, to
+  `# Sample capability`, and the change is that file
+- When: `dd-dev validate --base` compares the head with the base
+- Then: it reports DDV-SPEC-009 as a warning at that entry of `decisions`, naming ADR-shared-00003
+
+##### BHV-validator-247: Warn at an added spec that cites an ADR with a proposed follow-up
+
+- Status: planned
+- Given: a base and a head that both pass `dd-dev validate`, both with a proposed ADR-shared-00003 that has `follows-from: [ADR-shared-00001]`,
+  where the head adds the spec `docs/specs/other/spec.md`, which lists ADR-shared-00001 in `decisions`, and the change
+  is that file
+- When: `dd-dev validate --base` compares the head with the base
+- Then: it reports DDV-SPEC-009 as a warning at that entry of `decisions` in `docs/specs/other/spec.md`, naming
+  ADR-shared-00003
+
+##### BHV-validator-248: Name every proposed follow-up in one finding
+
+- Status: planned
+- Given: a base and a head that both pass `dd-dev validate`, both with proposed ADRs ADR-shared-00003 and ADR-shared-00004 that each have
+  `follows-from: [ADR-shared-00001]`, where the head changes the H1 of `docs/specs/sample/spec.md`, which lists
+  ADR-shared-00001 in `decisions`, to `# Sample capability`, and the change is that file
+- When: `dd-dev validate --base` compares the head with the base
+- Then: it reports one DDV-SPEC-009 warning at that entry of `decisions`, naming ADR-shared-00003 and then
+  ADR-shared-00004
+
+##### BHV-validator-249: Skip a spec the change leaves alone
+
+- Status: planned
+- Given: a base and a head that both pass `dd-dev validate`, where the head adds a proposed ADR-shared-00003 that has
+  `follows-from: [ADR-shared-00001]`, while `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in `decisions`,
+  is unchanged, and the change is that ADR and the regenerated `docs/adrs/index.md`
+- When: `dd-dev validate --base --strict` compares the head with the base
+- Then: it reports no DDV-SPEC-009 finding and exits 0
+
+##### BHV-validator-250: Accept a changed spec once the follow-up is accepted
+
+- Status: planned
+- Given: a base and a head that both pass `dd-dev validate`, where the base has a proposed ADR-shared-00003 that has
+  `follows-from: [ADR-shared-00001]`, and the head sets it to `status: accepted` and changes the H1 of
+  `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in `decisions`, to `# Sample capability`, and the change is
+  those files and the regenerated `docs/adrs/index.md`
+- When: `dd-dev validate --base` compares the head with the base
+- Then: it reports no DDV-SPEC-009 finding
+
+##### BHV-validator-251: Accept a changed spec once the follow-up is rejected
+
+- Status: planned
+- Given: a base and a head that both pass `dd-dev validate`, where the base has a proposed ADR-shared-00003 that has
+  `follows-from: [ADR-shared-00001]`, and the head sets it to `status: rejected`, moves it to `docs/adrs/rejected/` and
+  changes the H1 of `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in `decisions`, to `# Sample capability`,
+  and the change is those files and the regenerated `docs/adrs/index.md`
+- When: `dd-dev validate --base` compares the head with the base
+- Then: it reports no DDV-SPEC-009 finding
+
+##### BHV-validator-252: Skip a changed spec whose front matter does not parse
+
+- Status: planned
+- Given: a base that passes `dd-dev validate` and has a proposed ADR-shared-00003 that has
+  `follows-from: [ADR-shared-00001]`, and a head where `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in
+  `decisions`, has a YAML syntax error in its front matter, and the change is that file
+- When: `dd-dev validate --base` compares the head with the base
+- Then: it reports no DDV-SPEC-009 finding
+
+##### BHV-validator-253: Do not run without --base
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that it has a proposed ADR-shared-00003 that has
+  `follows-from: [ADR-shared-00001]`, while `docs/specs/sample/spec.md` lists ADR-shared-00001 in `decisions`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports no DDV-SPEC-009 finding
 
 #### DDV-BHV-001: Behaviour headings
 
@@ -2444,8 +2573,8 @@ DDV-SPEC-007 and DDV-SPEC-008 replace this rule. Its behaviour stays here so tha
 - Missing, unclosed or empty front matter in a spec is reported under DDV-SPEC-001 (for ADRs, see DDV-ADR-001 and
   DDV-ADR-002).
 - A YAML error in an ADR stops the other DDV-ADR rules for that file, and the ADR counts as absent for the
-  reference, spec and index rules, so citing it reports DDV-REF-001, and DDV-IDX-001 is not checked until it is fixed. A YAML error in a spec stops DDV-SPEC-007, DDV-SPEC-008 and
-  DDV-SPEC-006. Other files are still checked.
+  reference, spec and index rules, so citing it reports DDV-REF-001, and DDV-IDX-001 is not checked until it is fixed. A YAML error in a spec stops DDV-SPEC-007, DDV-SPEC-008,
+  DDV-SPEC-009 and DDV-SPEC-006. Other files are still checked.
 - Mentions inside inline code spans or fenced code blocks are examples and are ignored by DDV-REF-001, DDV-REF-002,
   DDV-SPEC-005 and DDV-SPEC-006; plain-text mentions are checked.
 - Markdown is read line by line. Recognised: `#` headings at the start of a line; `*` and `-` bullets at the start
@@ -2666,6 +2795,12 @@ DDV-SPEC-007 and DDV-SPEC-008 replace this rule. Its behaviour stays here so tha
   renamed spec counts as new, since a rename is a deletion and an addition (ADR-validator-00006).
 - spec-level: DDV-REF-002 keeps its ID when its message names the ADR at the end of the chain, since message text is
   not part of the output interface (ADR-validator-00003).
+- The `follows-from` key, its form, the existence check by DDV-REF-001, DDV-ADR-002 keeping its ID, and a warning
+  with `--base` at a changed spec that cites an ADR with a proposed follow-up: ADR-shared-00053. DDV-ADR-002 keeps its
+  ID because no file that passed it fails it now: the key was rejected as unknown before.
+- spec-level: that warning is DDV-SPEC-009, in the spec area because it points at a spec's `decisions`; one finding
+  per entry of `decisions`, naming every proposed follow-up in ID order, so a spec citing one origin with two open
+  follow-ups gets one finding.
 - spec-level: DDV-SKILL-001 is a warning, not an error: a missing or edited copy leaves the other harness working, and
   it never blocks a team that has chosen not to use one harness.
 - Behaviour blocks, their status, test files and citations: ADR-shared-00033; behaviour IDs and their pattern:
