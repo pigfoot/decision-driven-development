@@ -19,9 +19,41 @@ function run(change: Change[], rule?: string): string[] {
   return brief(findings.filter((f) => !rule || f.rule === rule));
 }
 
+/** The head's own errors, to check a behaviour's Given that the head passes `dd-dev validate`. */
+const headErrors = (): string[] => brief(head.findings().filter((f) => f.severity === "error"));
+
+/** "file:line:column" of a rule's findings, so a test sees which `decisions` entry a finding points at. */
+function at(change: Change[], rule: string): string[] {
+  return baseHeadRules(loadRepository(base.root), loadRepository(head.root), change)
+    .filter((f) => f.rule === rule)
+    .map((f) => `${f.file}:${f.line}:${f.column}`);
+}
+
+/** Line 4, column of the entry `id` in the `decisions` list of `file` in the head. */
+const entry = (file: string, id: string): string => `${file}:4:${head.read(file).split("\n")[3]!.indexOf(id) + 1}`;
+
 function setup(): void {
   base = makeRepo();
   head = makeRepo();
+}
+
+/** Supersede ADR-shared-0000<n> in the head by a new accepted ADR-shared-00003, moving it to the archive. */
+function supersedeInHead(n: 1 | 2): Change[] {
+  const old = `docs/adrs/shared-0000${n}-${n === 1 ? "first" : "second"}.md`;
+  const moved = old.replace("docs/adrs/", "docs/adrs/superseded/");
+  head.write("docs/adrs/shared-00003-third.md", head.read(old)
+    .replaceAll(`ADR-shared-0000${n}`, "ADR-shared-00003")
+    .replace(/title: "[^"]*"/, 'title: "Use a third rule"')
+    .replace(/^# ADR-shared-00003: .*$/m, "# ADR-shared-00003: Use a third rule"));
+  head.write(moved, head.read(old).replace("status: accepted", "status: superseded").replace("superseded-by: null", "superseded-by: ADR-shared-00003"));
+  head.remove(old);
+  head.writeIndex();
+  return [
+    { status: "D", path: old },
+    { status: "A", path: moved },
+    { status: "A", path: "docs/adrs/shared-00003-third.md" },
+    { status: "M", path: "docs/adrs/index.md" },
+  ];
 }
 
 const newBehaviour = (status: string): string =>
@@ -153,5 +185,39 @@ describe("DDV-BHV-012 nothing disappears and retired stays", () => {
     const block = text.slice(text.indexOf(`### ${bhv(3)}`));
     head.write(SPEC, text.replace(block, "").replace("## Behaviour\n\n", `## Behaviour\n\n${block.trimEnd()}\n\n`));
     expect(run(SPEC_ONLY)).toEqual([]);
+  });
+});
+
+describe("DDV-SPEC-008 no new citation of a superseded ADR", () => {
+  test("BHV-validator-234: a superseded ADR that the change adds to a spec", () => {
+    setup();
+    const change = supersedeInHead(2);
+    head.edit(SPEC, "decisions: [ADR-shared-00001]", "decisions: [ADR-shared-00001, ADR-shared-00002]");
+    expect(headErrors()).toEqual([]);
+    expect(at([...change, ...SPEC_ONLY], "DDV-SPEC-008")).toEqual([entry(SPEC, "ADR-shared-00002")]);
+  });
+  test("BHV-validator-235: a superseded citation the base already had", () => {
+    setup();
+    const change = supersedeInHead(1);
+    expect(headErrors()).toEqual([]);
+    expect(run(change, "DDV-SPEC-008")).toEqual([]);
+  });
+  test("BHV-validator-236: every superseded citation of a new spec is new", () => {
+    setup();
+    const change = supersedeInHead(1);
+    const other = "docs/specs/other/spec.md";
+    head.write(other, '---\ntitle: "Other"\nowner: "@alice"\ndecisions: [ADR-shared-00001]\n---\n\n# Other\n\n## Choices\n\n- Format: ADR-shared-00001.\n');
+    expect(headErrors()).toEqual([]);
+    expect(at([...change, { status: "A", path: other }], "DDV-SPEC-008")).toEqual([entry(other, "ADR-shared-00001")]);
+  });
+  test("BHV-validator-237: a renamed spec counts as new", () => {
+    setup();
+    const change = supersedeInHead(1);
+    const renamed = "docs/specs/renamed/spec.md";
+    head.write(renamed, head.read(SPEC).replaceAll("BHV-sample", "BHV-renamed"));
+    head.remove("docs/specs/sample");
+    for (const f of ["test/greeting.txt", "docs/tasks/2026-11-29-french-greeting.md"]) head.write(f, head.read(f).replaceAll("BHV-sample", "BHV-renamed"));
+    expect(headErrors()).toEqual([]);
+    expect(at([...change, { status: "D", path: SPEC }, { status: "A", path: renamed }], "DDV-SPEC-008")).toEqual([entry(renamed, "ADR-shared-00001")]);
   });
 });

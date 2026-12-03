@@ -54,8 +54,8 @@ pull request template, filled in and passed with `gh pr create --body-file -`.
 5. An ADR's scope is the name of the capability folder under `docs/specs/` that the decision applies to, or `shared`
    when it applies to more than one capability or to the whole repository.
    ([ADR-shared-00005](docs/adrs/shared-00005-scope-is-capability-or-shared.md))
-6. A spec cites only accepted ADRs, listed in its `decisions`; a pull request that changes behaviour names the spec it
-   builds, as `spec:<capability>`.
+6. A spec cites an ADR only once it is accepted, and lists it in its `decisions`; a pull request that changes behaviour
+   names the spec it builds, as `spec:<capability>`.
    ([ADR-shared-00006](docs/adrs/shared-00006-spec-cites-accepted-adrs-code-cites-spec.md))
 7. To change a decision while its chosen option and its problem stay, revise its ADR in place: raise `revision` and add
    a line under Revisions. When either changes, write a new ADR; in the change that accepts it, mark the old ADR

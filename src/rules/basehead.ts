@@ -1,7 +1,7 @@
-import type { Repository } from "../load.ts";
+import { type MarkdownFile, positionOf, type Repository } from "../load.ts";
 import type { Finding } from "../types.ts";
 import { behaviourModel, citations } from "./bhv.ts";
-import { finding, LINE1, lineAt } from "./common.ts";
+import { adrsById, finding, LINE1, lineAt } from "./common.ts";
 
 /** A path the change adds, deletes or modifies (ADR-validator-00006). */
 export interface Change {
@@ -11,7 +11,35 @@ export interface Change {
 
 const isDocsMarkdown = (p: string): boolean => p.startsWith("docs/") && p.endsWith(".md");
 
-/** DDV-BHV-008 to -012: behaviours compared between the merge base and the head (ADR-shared-00035). */
+/** The `decisions` of a spec whose front matter parses, with their indexes; none otherwise. */
+function decisionsOf(file: MarkdownFile | undefined): { id: string; index: number }[] {
+  const data = file?.front && !file.front.errors.length ? file.front.data : undefined;
+  const list = data && typeof data === "object" ? (data as { decisions?: unknown }).decisions : undefined;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((id, index) => (typeof id === "string" ? [{ id, index }] : []));
+}
+
+/** DDV-SPEC-008: a superseded ADR that the change adds to a spec's decisions (ADR-shared-00010). A spec the base does
+ * not have, a renamed one included, or whose front matter does not parse on the base, lists nothing there. */
+function newSupersededCitations(base: Pick<Repository, "specs">, head: Repository): Finding[] {
+  const out: Finding[] = [];
+  const byId = adrsById(head);
+  for (const spec of head.specs) {
+    const front = spec.front;
+    if (!front) continue;
+    const before = new Set(decisionsOf(base.specs.find((s) => s.path === spec.path)).map((d) => d.id));
+    for (const { id, index } of decisionsOf(spec)) {
+      if (byId.get(id)?.status !== "superseded" || before.has(id)) continue;
+      out.push(finding("DDV-SPEC-008", "error", spec.path, positionOf(front, ["decisions", index]),
+        `${id} is superseded, and this change adds it to the spec's decisions.`,
+        "Cite the ADR in force instead (dd-dev ADR-shared-00010)."));
+    }
+  }
+  return out;
+}
+
+/** DDV-BHV-008 to -012: behaviours compared between the merge base and the head (ADR-shared-00035); DDV-SPEC-008:
+ * superseded ADRs a change adds to a spec (ADR-shared-00010). */
 export function baseHeadRules(base: Pick<Repository, "specs">, head: Repository, change: Change[]): Finding[] {
   const out: Finding[] = [];
   const before = behaviourModel(base).byId;
@@ -67,5 +95,6 @@ export function baseHeadRules(base: Pick<Repository, "specs">, head: Repository,
     out.push(finding("DDV-BHV-012", "error", old.file, LINE1, `${id} is defined on the base but no longer on the head.`,
       "Keep the block; retire the behaviour instead of deleting it (dd-dev ADR-shared-00035)."));
   }
+  out.push(...newSupersededCitations(base, head));
   return out;
 }

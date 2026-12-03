@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
-const RULE = /DDV-[A-Z]+-\d{3}/g;
 
 function section(text: string, heading: string): string {
   const start = text.indexOf(`${heading}\n`);
@@ -30,7 +29,8 @@ function sourceIds(): Set<string> {
 describe("rule IDs stay in step (validator spec, acceptance 6)", () => {
   const spec = readFileSync(join(ROOT, "docs", "specs", "validator", "spec.md"), "utf8");
   const rules = tableIds(section(spec, "### Rules"));
-  const retired = new Set(section(spec, "### Retired rules").match(RULE) ?? []);
+  // The first column of the Retired rules table; the rest of the section may name the rules that replaced them.
+  const retired = tableIds(section(spec, "### Retired rules"));
 
   test("every rule the code reports is in the spec's Rules table", () => {
     expect([...sourceIds()].filter((id) => !rules.has(id)).sort()).toEqual([]);
@@ -38,6 +38,10 @@ describe("rule IDs stay in step (validator spec, acceptance 6)", () => {
   test("every rule in the spec's Rules table is reported by the code", () => {
     const source = sourceIds();
     expect([...rules].filter((id) => !source.has(id)).sort()).toEqual([]);
+  });
+  test("every rule heading under Retired rules is in its table", () => {
+    const headings = [...section(spec, "### Retired rules").matchAll(/^#### (DDV-[A-Z]+-\d{3}):/gm)].map((m) => m[1]!);
+    expect(headings.filter((id) => !retired.has(id))).toEqual([]);
   });
   test("a retired ID is neither in the Rules table nor in the code", () => {
     const source = sourceIds();

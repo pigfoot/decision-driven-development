@@ -16,6 +16,14 @@ function adr(n: number, status: string, supersededBy: string | null): string {
     .replace("superseded-by: null", `superseded-by: ${supersededBy ?? "null"}`);
 }
 
+/** "file:line:column" of a rule's findings, so a test sees which `decisions` entry a finding points at. */
+function where(rule: string): string[] {
+  return repo.findings().filter((f) => f.rule === rule).map((f) => `${f.file}:${f.line}:${f.column}`);
+}
+
+/** Line 4, column of the entry `id` in the spec's `decisions` list. */
+const entry = (id: string): string => `${SPEC}:4:${repo.read(SPEC).split("\n")[3]!.indexOf(id) + 1}`;
+
 /** Findings of one rule, as "RULE severity file:line". */
 function of(rule: string): string[] {
   return brief(repo.findings().filter((f) => f.rule === rule));
@@ -340,6 +348,18 @@ describe("DDV-REF-001 and DDV-REF-002 mentions", () => {
     repo.write("docs/adrs/rejected/shared-00005-first.md", adr(5, "rejected", null).replace("Text.", "Was meant to replace ADR-shared-00004."));
     expect(of("DDV-REF-002").filter((f) => f.includes("docs/adrs/superseded/") || f.includes("docs/adrs/rejected/"))).toEqual([]);
   });
+  test("BHV-validator-230: REF-002 names the ADR at the end of a supersede chain", () => {
+    repo = makeRepo();
+    const [first, second, third] = [adr(1, "superseded", "ADR-shared-00002"), adr(2, "superseded", "ADR-shared-00003"), adr(3, "accepted", null)];
+    repo.remove(ADR1);
+    repo.remove(ADR2);
+    repo.write("docs/adrs/superseded/shared-00001-first.md", first);
+    repo.write("docs/adrs/superseded/shared-00002-first.md", second);
+    repo.write("docs/adrs/shared-00003-first.md", third);
+    repo.writeIndex();
+    const atDecisions = repo.findings().filter((f) => f.rule === "DDV-REF-002" && f.file === SPEC && f.line === 4);
+    expect(atDecisions.map((f) => f.message)).toEqual(["ADR-shared-00001 is superseded; the ADR in force is ADR-shared-00003."]);
+  });
   test("BHV-validator-099: mention of a superseded ADR", () => {
     repo = makeRepo();
     const text = repo.read(ADR1).replace("status: accepted", "status: superseded").replace("superseded-by: null", "superseded-by: ADR-shared-00002");
@@ -360,10 +380,29 @@ describe("DDV-SPEC rules", () => {
     repo.edit(SPEC, "decisions: [ADR-shared-00001]", "decisions: [shared-1]");
     expect(of("DDV-SPEC-001")).toEqual([`DDV-SPEC-001 error ${SPEC}:4`]);
   });
-  test("BHV-validator-104: SPEC-002 cites an ADR that is not accepted", () => {
+  test("BHV-validator-231: SPEC-007 cites an ADR that is proposed", () => {
     repo = makeRepo();
     repo.edit(ADR1, "status: accepted", "status: proposed");
-    expect(of("DDV-SPEC-002")).toEqual([`DDV-SPEC-002 error ${SPEC}:4`]);
+    repo.edit(SPEC, "decisions: [ADR-shared-00001]", "decisions: [ADR-shared-00002, ADR-shared-00001]");
+    expect(of("DDV-SPEC-007")).toEqual([`DDV-SPEC-007 error ${SPEC}:4`]);
+    expect(where("DDV-SPEC-007")).toEqual([entry("ADR-shared-00001")]);
+  });
+  test("BHV-validator-232: SPEC-007 cites an ADR that is rejected", () => {
+    repo = makeRepo();
+    const text = repo.read(ADR1).replace("status: accepted", "status: rejected");
+    repo.remove(ADR1);
+    repo.write("docs/adrs/rejected/shared-00001-first.md", text);
+    repo.edit(SPEC, "decisions: [ADR-shared-00001]", "decisions: [ADR-shared-00002, ADR-shared-00001]");
+    expect(of("DDV-SPEC-007")).toEqual([`DDV-SPEC-007 error ${SPEC}:4`]);
+    expect(where("DDV-SPEC-007")).toEqual([entry("ADR-shared-00001")]);
+  });
+  test("BHV-validator-233: SPEC-007 accepts a cited ADR that is superseded; REF-002 warns", () => {
+    repo = makeRepo();
+    const text = repo.read(ADR1).replace("status: accepted", "status: superseded").replace("superseded-by: null", "superseded-by: ADR-shared-00002");
+    repo.remove(ADR1);
+    repo.write("docs/adrs/superseded/shared-00001-first.md", text);
+    expect(of("DDV-SPEC-007")).toEqual([]);
+    expect(of("DDV-REF-002")).toContain(`DDV-REF-002 warning ${SPEC}:4`);
   });
   test("BHV-validator-105: SPEC-003 design.md not linked", () => {
     repo = makeRepo();
@@ -479,12 +518,12 @@ describe("edge cases", () => {
     repo.edit(ADR1, "status: accepted", "status: [accepted");
     expect(of("DDV-IDX-001")).toEqual([]);
   });
-  test("BHV-validator-166: a YAML error in a spec stops DDV-SPEC-002 and DDV-SPEC-006", () => {
+  test("BHV-validator-166: a YAML error in a spec stops DDV-SPEC-007 and DDV-SPEC-006", () => {
     repo = makeRepo();
     repo.edit(ADR1, "status: accepted", "status: proposed");
     repo.edit(SPEC, "- Format: ADR-shared-00001.", "- Format: ADR-shared-00001 and ADR-shared-00002.");
     repo.edit(SPEC, 'owner: "@alice"', 'owner: ["@alice"');
-    expect([...of("DDV-SPEC-002"), ...of("DDV-SPEC-006")]).toEqual([]);
+    expect([...of("DDV-SPEC-007"), ...of("DDV-SPEC-006")]).toEqual([]);
   });
   test("BHV-validator-171: + bullets are not recognised", () => {
     repo = makeRepo();

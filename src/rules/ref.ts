@@ -1,7 +1,21 @@
 import { INDEX_FILE, REJECTED_DIR, type Repository, SUPERSEDED_DIR } from "../load.ts";
 import { ADR_ID_IN_TEXT } from "../schema/ids.ts";
 import type { Finding } from "../types.ts";
-import { adrsById, finding, maskInlineCode } from "./common.ts";
+import { type AdrInfo, adrsById, finding, maskInlineCode } from "./common.ts";
+
+/** The accepted ADR at the end of a chain of `superseded-by` links, or undefined when the chain loops, names a
+ * missing ADR or ends at an ADR that is not accepted; DDV-ADR-010 reports those chains (ADR-shared-00010). */
+export function adrInForce(byId: Map<string, AdrInfo>, start: AdrInfo): string | undefined {
+  const seen = new Set<AdrInfo>();
+  let current: AdrInfo | undefined = start;
+  while (current && !seen.has(current)) {
+    seen.add(current);
+    if (current.status === "accepted") return current.id;
+    if (current.status !== "superseded" || !current.supersededBy) return undefined;
+    current = byId.get(current.supersededBy);
+  }
+  return undefined;
+}
 
 /** DDV-REF-001 and DDV-REF-002: ADR mentions outside code must resolve; mentions of superseded ADRs warn,
  * except in the index and in archived ADRs, which are never edited again (ADR-shared-00008). */
@@ -26,7 +40,9 @@ export function refRules(repo: Repository): Finding[] {
         const archived = file.path.startsWith(`${SUPERSEDED_DIR}/`) || file.path.startsWith(`${REJECTED_DIR}/`);
         const exempt = archived || file.path === target.file.path || file.path === successor?.file.path || file.path === INDEX_FILE;
         if (!exempt) {
-          out.push(finding("DDV-REF-002", "warning", file.path, at, `${id} is superseded${target.supersededBy ? ` by ${target.supersededBy}` : ""}.`,
+          const inForce = adrInForce(byId, target);
+          out.push(finding("DDV-REF-002", "warning", file.path, at,
+            inForce ? `${id} is superseded; the ADR in force is ${inForce}.` : `${id} is superseded, and its supersede chain does not end at an accepted ADR.`,
             "Cite the ADR in force instead."));
         }
       }

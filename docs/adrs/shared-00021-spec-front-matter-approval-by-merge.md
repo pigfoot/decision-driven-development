@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -13,8 +13,8 @@ superseded-by: null
 
 ## Context and Problem Statement
 
-The workflow gate (ADR-shared-00010) says a spec may cite only accepted ADRs, and behaviour changes must cite a
-spec. The validator therefore needs to read which ADRs a spec builds on, and needs a rule for when a spec counts
+The workflow gate (ADR-shared-00010) says a spec cites an ADR only once it is accepted, and behaviour changes must
+cite a spec. The validator therefore needs to read which ADRs a spec builds on, and needs a rule for when a spec counts
 as approved. The first spec (`docs/specs/validator/spec.md`) introduced a front-matter format; this records it.
 
 ## Decision Drivers
@@ -36,22 +36,22 @@ PR merges", because the validator reads the cited ADRs from one list, and approv
 (the base branch is the record), with no status to keep in step.
 
 `decisions` lists ADR IDs only, without versions (ADR-shared-00006). Every ADR mentioned outside code in the spec's
-`## Choices` section (ADR-shared-00024) is listed in `decisions`, so the gate "cites only accepted ADRs" also
-covers the choices the spec rests on. Other ADR mentions in the text, outside Choices, are allowed and are checked
-only for existence (validator rule DDV-REF-001).
+`## Choices` section (ADR-shared-00024) is listed in `decisions`, so the gate "cites an ADR only once it is
+accepted" also covers the choices the spec rests on. Other ADR mentions in the text, outside Choices, are allowed and
+are checked only for existence (validator rule DDV-REF-001).
 
 ### Consequences
 
 * Good, because a spec on the base branch is approved by definition, and an open PR is a draft.
-* Good, because the gate "cites only accepted ADRs" is a simple list check.
+* Good, because the gate "cites an ADR only once it is accepted" is a simple list check.
 * Bad, because a spec cannot be merged for discussion without counting as approved; discussion happens in the PR.
 * Bad, because the Choices section cannot mention a proposed or rejected ADR in passing; such remarks move out
   of Choices.
 
 ### Confirmation
 
-Validator rules DDV-SPEC-001, DDV-SPEC-002 and DDV-SPEC-006, which reports an ADR cited in Choices but missing
-from `decisions` (`docs/specs/validator/spec.md`).
+Validator rules DDV-SPEC-001, DDV-SPEC-007, DDV-SPEC-008 and DDV-SPEC-006, which reports an ADR cited in Choices but
+missing from `decisions` (`docs/specs/validator/spec.md`).
 
 ## Pros and Cons of the Options
 
@@ -81,3 +81,6 @@ Teams regularly need to merge specs before they are approved.
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, clarifying: the gate is worded as in ADR-shared-00010 revision 2, and the Confirmation names
+  DDV-SPEC-007 and DDV-SPEC-008, which replaced DDV-SPEC-002; the rule is unchanged. Proposed by Claude; accepted by
+  @pigfoot on 2026-12-04.

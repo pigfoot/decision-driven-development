@@ -67,7 +67,7 @@ Claude Code での実行結果を短くしたもので、会話は英語の原�
 | 誰が承認するか | コードを書く前にあなたが計画をレビューする | エージェントには承認できない。ADR は人が承認するまで `proposed` のままで、誰が承認したかを記録する |
 | build 中に見つかった、誰も決めていない選択 | 作業しながら成果物を更新する。厳密なフェーズゲートはない | build ステップが止まり、あなたが決めるための ADR を下書きする |
 | 古い選択と矛盾する後日の要望 | 新しい change を作る。以前の理由は archive の中にある | エージェントが現行の ADR を読み、置き換えを提案する（同じ ADR を改訂するか、新しい ADR で supersede する） |
-| ツールが検査するもの | `openspec validate`：成果物の形式。ゲートは警告のみ | `dd-dev validate`：spec が承認済みの ADR だけを参照していること、すべての `active` な behaviour がテストから参照されていること、`--base` 付きなら変更された behaviour が `planned` に戻ること |
+| ツールが検査するもの | `openspec validate`：成果物の形式。ゲートは警告のみ | `dd-dev validate`：spec が ADR を承認後にのみ参照していること、すべての `active` な behaviour がテストから参照されていること、`--base` 付きなら変更された behaviour が `planned` に戻ること |
 
 <details>
 <summary><strong>ADR と spec はどのようなものですか？</strong></summary>
@@ -159,7 +159,7 @@ Bun なら `bunx @decision-driven/dd-dev` でも同じように動きます。`i
 | --- | --- | --- | --- |
 | Explore（任意） | `ddd-explore` | `docs/designs/<topic>/` の brief | 言及しているすべての ADR と behaviour の ID が存在すること |
 | Decide | `ddd-decide` | `docs/adrs/` の ADR。あなたが決めるまで `proposed` | MADR の節、却下したすべての選択肢に理由があること、ID が重複しないこと |
-| Specify | `ddd-spec` | `docs/specs/<capability>/spec.md`。新しい behaviour は `planned` | spec が承認済みの ADR だけを参照していること。`--base` 付きなら新規と変更済みの behaviour が `planned` であること |
+| Specify | `ddd-spec` | `docs/specs/<capability>/spec.md`。新しい behaviour は `planned` | spec が ADR を承認後にのみ参照していること。`--base` 付きなら新規と変更済みの behaviour が `planned` であること |
 | Build | `ddd-build` | behaviour の ID を参照し、まず失敗することを確かめるテスト、その後にコード。behaviour は `active` に | すべての `active` な behaviour がテストから参照されていること。`--base` 付きなら文面が変わっていないこと |
 | Review | `ddd-review` | `file:line` と根拠の一文を付けた指摘 | validator による追加の検査はなし。change を書いたのと同じセッションで実行すると skill は停止する |
 
@@ -192,8 +192,8 @@ validator は設定なしで、Rust、Go、Java、Python、Kotlin、Swift、Java
 
 **[Spec Kit](https://github.com/github/spec-kit) と [OpenSpec](https://github.com/Fission-AI/OpenSpec)**：何を作るかを
 構造化します。決定は feature ごとの research ノート（Spec Kit）や、change ごとの design ノートに書かれ、change と
-ともに archive されます（OpenSpec）。dd-dev は決定ごとに 1 つの ADR を持ち、変更はその ADR 自体を改訂し、spec は承認済みの
-ADR だけを参照できます。OpenSpec を使っているチーム向けに OpenSpec スキーマも計画しています。
+ともに archive されます（OpenSpec）。dd-dev は決定ごとに 1 つの ADR を持ち、変更はその ADR 自体を改訂し、spec は ADR を
+承認後にのみ参照できます。OpenSpec を使っているチーム向けに OpenSpec スキーマも計画しています。
 
 **[adrkit](https://github.com/mbeacom/adrkit)**：機械可読な ADR と、適用される決定を列挙する PR コメントを提供しますが、
 spec は扱いません。dd-dev は決定を spec に、spec をそれを証明するテストに結び付けます。

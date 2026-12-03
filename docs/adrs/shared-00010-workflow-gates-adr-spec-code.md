@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "docs/adrs/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
 ---
 
@@ -53,11 +53,10 @@ and reports both as warnings.
 
 ### Confirmation
 
-Validator rule DDV-SPEC-002 (a spec cites only accepted ADRs) reports every citation of an ADR that is not accepted as
-an error, and DDV-REF-002 warns at each mention of a superseded ADR. Not yet, specified in the validator spec and then
-built (ADR-shared-00035): a successor of DDV-SPEC-002 that no longer reports a superseded citation the base already
-had, and a DDV-REF-002 message that names the ADR at the end of the supersede chain; failing a behaviour change that
-cites no spec and carries no `no-spec:trivial` label.
+Validator rules DDV-SPEC-007 (a spec cites no proposed or rejected ADR) and, with `--base`, DDV-SPEC-008 (a change adds
+no superseded ADR to a spec), which replaced DDV-SPEC-002; DDV-REF-002 warns at each mention of a superseded ADR and
+names the ADR at the end of the supersede chain. Not yet: failing a behaviour change that cites no spec and carries no
+`no-spec:trivial` label.
 
 ## Pros and Cons of the Options
 
@@ -96,3 +95,5 @@ superseded.
 * r2, 2026-12-03, substantive: a citation of a superseded ADR that the base already had is a warning, not an error; a
   driver, two consequences, the Confirmation and Revisit when updated; the title now states the order the gate keeps. Proposed by Claude; accepted by @pigfoot on
   2026-12-03.
+* r3, 2026-12-04, clarifying: the Confirmation names DDV-SPEC-007 and DDV-SPEC-008, now built; the rule is unchanged.
+  Proposed by Claude; accepted by @pigfoot on 2026-12-04.

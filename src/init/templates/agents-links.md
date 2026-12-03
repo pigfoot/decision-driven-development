@@ -47,8 +47,8 @@ pull request template, filled in and passed with `gh pr create --body-file -`.
    never reused, also not after its ADR is rejected or superseded. ([why][r4])
 5. An ADR's scope is the name of the capability folder under `docs/specs/` that the decision applies to, or `shared`
    when it applies to more than one capability or to the whole repository. ([why][r5])
-6. A spec cites only accepted ADRs, listed in its `decisions`; a pull request that changes behaviour names the spec it
-   builds, as `spec:<capability>`. ([why][r6])
+6. A spec cites an ADR only once it is accepted, and lists it in its `decisions`; a pull request that changes behaviour
+   names the spec it builds, as `spec:<capability>`. ([why][r6])
 7. To change a decision while its chosen option and its problem stay, revise its ADR in place: raise `revision` and add
    a line under Revisions. When either changes, write a new ADR; in the change that accepts it, mark the old ADR
    `superseded` and move it to `docs/adrs/superseded/`. ([why][r7])

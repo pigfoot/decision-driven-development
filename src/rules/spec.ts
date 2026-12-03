@@ -56,7 +56,7 @@ export function specRules(repo: Repository): Finding[] {
           }
         }
       }
-      // DDV-SPEC-002
+      // DDV-SPEC-007: accepted, or superseded after the spec cited it (DDV-SPEC-008 checks that with --base)
       const data = front.data;
       const decisions = data && typeof data === "object" ? (data as { decisions?: unknown }).decisions : undefined;
       if (Array.isArray(decisions)) {
@@ -64,9 +64,9 @@ export function specRules(repo: Repository): Finding[] {
         decisions.forEach((id, i) => {
           if (typeof id !== "string") return;
           const adr = byId.get(id);
-          if (adr && adr.status !== "accepted") {
-            out.push(finding("DDV-SPEC-002", "error", file.path, positionOf(front, ["decisions", i]),
-              `${id} is ${adr.status ?? "without a status"}; a spec may cite only accepted ADRs.`,
+          if (adr && adr.status !== "accepted" && adr.status !== "superseded") {
+            out.push(finding("DDV-SPEC-007", "error", file.path, positionOf(front, ["decisions", i]),
+              `${id} is ${adr.status ?? "without a status"}; a spec may cite only an accepted ADR, or one superseded after the spec cited it.`,
               "Wait for the ADR to be accepted, or remove it from decisions (dd-dev ADR-shared-00010)."));
           }
         });
