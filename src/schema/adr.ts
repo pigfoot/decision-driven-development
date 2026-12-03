@@ -16,6 +16,17 @@ export const AdrFrontMatter = z.strictObject({
   "superseded-by": z.string().nullable(),
   consulted: z.array(z.string()).optional(),
   informed: z.array(z.string()).optional(),
+  /** The ADRs whose question this one answers (ADR-shared-00053); DDV-REF-001 checks that each exists. */
+  "follows-from": z
+    .array(z.string().regex(ADR_ID, "must be an ADR ID of the form ADR-<scope>-<NNNNN>"))
+    .min(1)
+    .superRefine((ids, ctx) => {
+      ids.forEach((id, i) => {
+        if (ADR_ID.test(id) && ids.indexOf(id) !== i) ctx.addIssue({ code: "custom", message: `repeats ${id}`, path: [i] });
+      });
+    })
+    .meta({ uniqueItems: true })
+    .optional(),
 });
 
 export type AdrFrontMatter = z.infer<typeof AdrFrontMatter>;

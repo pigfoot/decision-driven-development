@@ -39,6 +39,10 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
    * Decision Drivers; every real option in Considered Options; for every rejected option, its pros and at least
      one "Bad, because" line.
    * More Information: who proposed the decision and each part, and what you added without being asked.
+   * `follows-from: [<ADR>]` in the front matter only when this ADR answers a question that an accepted ADR, its
+     origin, left open; leave the key out otherwise. Never edit the origin to record it. The entries may change while
+     the ADR is proposed, never after it is accepted. A supersede does not use the key: it names the old ADR in its
+     Context.
 6. **Ask the user** to decide, one question at a time, with your recommendation and its reasons. Never set
    `accepted` or `rejected` yourself. When the user decides, set the status, add the people
    who decided to `decision-makers`, and record in More Information who decided what. The Revisions line names them
@@ -50,6 +54,9 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
    * The chosen option or the problem changes: write a new ADR, `proposed`, that names the old one in its Context.
      In the change where the user accepts the new one, set the old one's `status: superseded` and `superseded-by`,
      and move it to `docs/adrs/superseded/`; marking it earlier fails the validator.
+   * A question about an accepted ADR that has options of its own is a new decision, not a revision: when it needs
+     an ADR, a follow-up ADR with `follows-from`, in its own pull request; otherwise a `spec-level:` choice in the spec.
+     When the user cannot decide a follow-up at once, its pull request may merge with it still proposed.
    * A change to the rule of an accepted ADR, by a revision that changes the rule or by a supersede, lists in its pull
      request the specs and documents that cite the ADR. Draft the text of one issue that tracks moving them and put it
      in `.dd-dev/HANDOFF.md`, for the person who authored the pull request to open after merge. The specs move in
@@ -64,10 +71,10 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
 
 ## End
 
-1. Write `.dd-dev/HANDOFF.md`: the ADRs written or changed and their status, who decided what, open questions, and the
-   next step (`ddd-spec`). No secrets. `init` ignores it through `.dd-dev/.gitignore`; check with
-   `git check-ignore -v .dd-dev/HANDOFF.md`, and if it is not ignored, ask the user to restore `.dd-dev/.gitignore` or
-   to add the line `.dd-dev/HANDOFF.md` to `.git/info/exclude` (this clone only) or to a `.gitignore` (for everyone); in
-   Codex's sandbox the user adds it, because an agent there cannot write `.git/`.
+1. Write `.dd-dev/HANDOFF.md`: the ADRs written or changed and their status, who decided what, open questions and
+   where each went, and the next step (`ddd-spec`). No secrets. `init` ignores it through `.dd-dev/.gitignore`; check
+   with `git check-ignore -v .dd-dev/HANDOFF.md`, and if it is not ignored, ask the user to restore
+   `.dd-dev/.gitignore` or to add the line `.dd-dev/HANDOFF.md` to `.git/info/exclude` (this clone only) or to a
+   `.gitignore` (for everyone); in Codex's sandbox the user adds it, because an agent there cannot write `.git/`.
 2. Tell the user what was decided, by whom, what is still proposed, and the next step. Open a pull request only when
    the user asks.

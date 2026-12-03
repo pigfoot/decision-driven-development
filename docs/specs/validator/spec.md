@@ -548,6 +548,7 @@ table is an index of those headings (ADR-shared-00036).
 | DDV-SPEC-006 | error | [Choices citations are in decisions](#ddv-spec-006-choices-citations-are-in-decisions) |
 | DDV-SPEC-007 | error | [Cited ADRs are accepted or superseded](#ddv-spec-007-cited-adrs-are-accepted-or-superseded) |
 | DDV-SPEC-008 | error | [No new citation of a superseded ADR](#ddv-spec-008-no-new-citation-of-a-superseded-adr) |
+| DDV-SPEC-009 | warning | [A changed spec cites no ADR with a proposed follow-up](#ddv-spec-009-a-changed-spec-cites-no-adr-with-a-proposed-follow-up) |
 | DDV-BHV-001 | error | [Behaviour headings](#ddv-bhv-001-behaviour-headings) |
 | DDV-BHV-002 | error | [Status, Given, When and Then](#ddv-bhv-002-status-given-when-and-then) |
 | DDV-BHV-003 | error | [Unique behaviour IDs](#ddv-bhv-003-unique-behaviour-ids) |
@@ -638,12 +639,11 @@ and trailing spaces on its `---` lines are allowed.
 
 Front matter matches the schema: required `id`, `title`, `status` (proposed, accepted, rejected, superseded), `scope`,
 `applies-to` (list of strings), `decision-makers` (list), `revision` (integer ≥ 1), `superseded-by` (string or null;
-its target is checked by DDV-ADR-010); optional `consulted`, `informed`; no unknown keys. Empty front matter fails
-this rule.
+its target is checked by DDV-ADR-010); optional `consulted`, `informed` and `follows-from`; no unknown keys. Empty
+front matter fails this rule.
 
-Planned (ADR-shared-00053): the optional key `follows-from`, a non-empty list of distinct strings, each of the form
-`ADR-<scope>-<NNNNN>` that DDV-ADR-003 checks for `id`. An entry that has that form but names no ADR is reported by
-DDV-REF-001.
+`follows-from` (ADR-shared-00053) is a non-empty list of distinct strings, each of the form `ADR-<scope>-<NNNNN>` that
+DDV-ADR-003 checks for `id`. An entry that has that form but names no ADR is reported by DDV-REF-001.
 
 ##### BHV-validator-007: Report a missing required key
 
@@ -677,7 +677,7 @@ DDV-REF-001.
 
 ##### BHV-validator-241: Accept a follows-from list that names an ADR
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
   `follows-from: [ADR-shared-00001]`
 - When: `dd-dev validate` runs on the repository
@@ -685,21 +685,21 @@ DDV-REF-001.
 
 ##### BHV-validator-242: Report an empty follows-from list
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has `follows-from: []`
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-ADR-002 as an error at the value of `follows-from`
 
 ##### BHV-validator-243: Report a follows-from entry that is not an ADR ID
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has `follows-from: [shared-00001]`
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-ADR-002 as an error at that entry of `follows-from`
 
 ##### BHV-validator-244: Report a repeated follows-from entry
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
   `follows-from: [ADR-shared-00001, ADR-shared-00001]`
 - When: `dd-dev validate` runs on the repository
@@ -1233,7 +1233,7 @@ Every `ADR-<scope>-<NNNNN>` mentioned outside code, front matter included, resol
 
 ##### BHV-validator-245: Report a follows-from entry that names no ADR
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
   `follows-from: [ADR-shared-00099]`, which does not exist
 - When: `dd-dev validate` runs on the repository
@@ -1535,7 +1535,7 @@ follow-up is accepted or rejected. Without `--base` the rule does not run.
 
 ##### BHV-validator-246: Warn at a modified spec that cites an ADR with a proposed follow-up
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, both with a proposed ADR-shared-00003 that has `follows-from: [ADR-shared-00001]`,
   where the head changes the H1 of `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in `decisions`, to
   `# Sample capability`, and the change is that file
@@ -1544,7 +1544,7 @@ follow-up is accepted or rejected. Without `--base` the rule does not run.
 
 ##### BHV-validator-247: Warn at an added spec that cites an ADR with a proposed follow-up
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, both with a proposed ADR-shared-00003 that has `follows-from: [ADR-shared-00001]`,
   where the head adds the spec `docs/specs/other/spec.md`, which lists ADR-shared-00001 in `decisions`, and the change
   is that file
@@ -1554,7 +1554,7 @@ follow-up is accepted or rejected. Without `--base` the rule does not run.
 
 ##### BHV-validator-248: Name every proposed follow-up in one finding
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, both with proposed ADRs ADR-shared-00003 and ADR-shared-00004 that each have
   `follows-from: [ADR-shared-00001]`, where the head changes the H1 of `docs/specs/sample/spec.md`, which lists
   ADR-shared-00001 in `decisions`, to `# Sample capability`, and the change is that file
@@ -1564,7 +1564,7 @@ follow-up is accepted or rejected. Without `--base` the rule does not run.
 
 ##### BHV-validator-249: Skip a spec the change leaves alone
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, where the head adds a proposed ADR-shared-00003 that has
   `follows-from: [ADR-shared-00001]`, while `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in `decisions`,
   is unchanged, and the change is that ADR and the regenerated `docs/adrs/index.md`
@@ -1573,7 +1573,7 @@ follow-up is accepted or rejected. Without `--base` the rule does not run.
 
 ##### BHV-validator-250: Accept a changed spec once the follow-up is accepted
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, where the base has a proposed ADR-shared-00003 that has
   `follows-from: [ADR-shared-00001]`, and the head sets it to `status: accepted` and changes the H1 of
   `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in `decisions`, to `# Sample capability`, and the change is
@@ -1583,7 +1583,7 @@ follow-up is accepted or rejected. Without `--base` the rule does not run.
 
 ##### BHV-validator-251: Accept a changed spec once the follow-up is rejected
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, where the base has a proposed ADR-shared-00003 that has
   `follows-from: [ADR-shared-00001]`, and the head sets it to `status: rejected`, moves it to `docs/adrs/rejected/` and
   changes the H1 of `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in `decisions`, to `# Sample capability`,
@@ -1593,7 +1593,7 @@ follow-up is accepted or rejected. Without `--base` the rule does not run.
 
 ##### BHV-validator-252: Skip a changed spec whose front matter does not parse
 
-- Status: planned
+- Status: active
 - Given: a base that passes `dd-dev validate` and has a proposed ADR-shared-00003 that has
   `follows-from: [ADR-shared-00001]`, and a head where `docs/specs/sample/spec.md`, which lists ADR-shared-00001 in
   `decisions`, has a YAML syntax error in its front matter, and the change is that file
@@ -1602,7 +1602,7 @@ follow-up is accepted or rejected. Without `--base` the rule does not run.
 
 ##### BHV-validator-253: Do not run without --base
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that it has a proposed ADR-shared-00003 that has
   `follows-from: [ADR-shared-00001]`, while `docs/specs/sample/spec.md` lists ADR-shared-00001 in `decisions`
 - When: `dd-dev validate` runs on the repository

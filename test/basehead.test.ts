@@ -236,3 +236,91 @@ describe("DDV-SPEC-008 no new citation of a superseded ADR", () => {
     expect(run([...change, ...SPEC_ONLY], "DDV-SPEC-008")).toEqual([]);
   });
 });
+
+describe("DDV-SPEC-009 a changed spec cites no ADR with a proposed follow-up", () => {
+  /** A proposed ADR-shared-0000<n> in `repo` that follows from ADR-shared-00001, with the index regenerated. */
+  function followUp(repo: Repo, n: number, status = "proposed"): string {
+    const path = `docs/adrs/shared-0000${n}-follow-up.md`;
+    repo.write(path, repo.read("docs/adrs/shared-00002-second.md")
+      .replaceAll("ADR-shared-00002", `ADR-shared-0000${n}`)
+      .replace(/title: "[^"]*"/, `title: "Follow up ${n}"`)
+      .replace(/^# ADR-shared-0000\d: .*$/m, `# ADR-shared-0000${n}: Follow up ${n}`)
+      .replace("status: accepted", `status: ${status}`)
+      .replace("superseded-by: null\n", "superseded-by: null\nfollows-from: [ADR-shared-00001]\n"));
+    repo.writeIndex();
+    return path;
+  }
+  const retitle = (): void => head.edit(SPEC, "\n# Sample\n", "\n# Sample capability\n");
+  const messages = (change: Change[]): string[] =>
+    baseHeadRules(loadRepository(base.root), loadRepository(head.root), change).filter((f) => f.rule === "DDV-SPEC-009").map((f) => f.message);
+
+  test("BHV-validator-246: a modified spec that cites an ADR with a proposed follow-up", () => {
+    setup();
+    followUp(base, 3);
+    followUp(head, 3);
+    retitle();
+    expect(headErrors()).toEqual([]);
+    expect(at(SPEC_ONLY, "DDV-SPEC-009")).toEqual([entry(SPEC, "ADR-shared-00001")]);
+    expect(messages(SPEC_ONLY)[0]).toContain("ADR-shared-00003");
+    expect(run(SPEC_ONLY, "DDV-SPEC-009")).toEqual([`DDV-SPEC-009 warning ${SPEC}:4`]);
+  });
+  test("BHV-validator-247: an added spec that cites an ADR with a proposed follow-up", () => {
+    setup();
+    followUp(base, 3);
+    followUp(head, 3);
+    const other = "docs/specs/other/spec.md";
+    head.write(other, '---\ntitle: "Other"\nowner: "@alice"\ndecisions: [ADR-shared-00001]\n---\n\n# Other\n\n## Choices\n\n- Format: ADR-shared-00001.\n');
+    const change: Change[] = [{ status: "A", path: other }];
+    expect(headErrors()).toEqual([]);
+    expect(at(change, "DDV-SPEC-009")).toEqual([entry(other, "ADR-shared-00001")]);
+    expect(messages(change)[0]).toContain("ADR-shared-00003");
+    expect(run(change, "DDV-SPEC-009")).toEqual([`DDV-SPEC-009 warning ${other}:4`]);
+  });
+  test("BHV-validator-248: every proposed follow-up is named in one finding", () => {
+    setup();
+    for (const r of [base, head]) {
+      followUp(r, 4);
+      followUp(r, 3);
+    }
+    retitle();
+    expect(headErrors()).toEqual([]);
+    expect(at(SPEC_ONLY, "DDV-SPEC-009")).toEqual([entry(SPEC, "ADR-shared-00001")]);
+    expect(messages(SPEC_ONLY)[0]).toMatch(/ADR-shared-00003.*ADR-shared-00004/);
+    expect(run(SPEC_ONLY, "DDV-SPEC-009")).toEqual([`DDV-SPEC-009 warning ${SPEC}:4`]);
+  });
+  test("BHV-validator-250: a changed spec once the follow-up is accepted", () => {
+    setup();
+    followUp(base, 3);
+    const path = followUp(head, 3, "accepted");
+    retitle();
+    expect(headErrors()).toEqual([]);
+    expect(run([{ status: "M", path }, { status: "M", path: "docs/adrs/index.md" }, ...SPEC_ONLY], "DDV-SPEC-009")).toEqual([]);
+  });
+  test("BHV-validator-251: a changed spec once the follow-up is rejected", () => {
+    setup();
+    const path = followUp(base, 3);
+    const moved = followUp(head, 3, "rejected");
+    const rejected = moved.replace("docs/adrs/", "docs/adrs/rejected/");
+    head.write(rejected, head.read(moved));
+    head.remove(moved);
+    head.writeIndex();
+    retitle();
+    expect(headErrors()).toEqual([]);
+    const change: Change[] = [{ status: "D", path }, { status: "A", path: rejected }, { status: "M", path: "docs/adrs/index.md" }, ...SPEC_ONLY];
+    expect(run(change, "DDV-SPEC-009")).toEqual([]);
+  });
+  test("BHV-validator-252: a changed spec whose front matter does not parse is skipped", () => {
+    setup();
+    followUp(base, 3);
+    followUp(head, 3);
+    retitle();
+    expect(run(SPEC_ONLY, "DDV-SPEC-009")).toEqual([`DDV-SPEC-009 warning ${SPEC}:4`]);
+    head.edit(SPEC, 'owner: "@alice"', 'owner: ["@alice"');
+    expect(run(SPEC_ONLY, "DDV-SPEC-009")).toEqual([]);
+  });
+  test("BHV-validator-253: the rule does not run without --base", () => {
+    setup();
+    followUp(head, 3);
+    expect(head.findings().filter((f) => f.rule === "DDV-SPEC-009")).toEqual([]);
+  });
+});

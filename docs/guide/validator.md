@@ -107,7 +107,7 @@ Settings live in one optional file, `.dd-dev/config.yaml`
 | Rule | Checks |
 | --- | --- |
 | DDV-ADR-001 | The ADR starts with front matter that parses as YAML, without duplicate keys |
-| DDV-ADR-002 | Front matter matches the schema (required fields, status values, no unknown keys) |
+| DDV-ADR-002 | Front matter matches the schema (required fields, status values, `follows-from` entries, no unknown keys) |
 | DDV-ADR-003 | ID format, scope, file name and title heading agree; no stray Markdown files in `docs/adrs/` or its subfolders |
 | DDV-ADR-004 | IDs are unique |
 | DDV-ADR-005 | Sections are present and in order |
@@ -128,6 +128,7 @@ Settings live in one optional file, `.dd-dev/config.yaml`
 | DDV-SPEC-006 | Every ADR mentioned in the Choices section is listed in `decisions` |
 | DDV-SPEC-007 | A spec cites only accepted or superseded ADRs, never proposed or rejected ones |
 | DDV-SPEC-008 | With `--base`: a change does not add a superseded ADR to a spec's `decisions` |
+| DDV-SPEC-009 | (warning) With `--base`: a spec the change adds or modifies cites no ADR that a proposed ADR names in `follows-from` |
 | DDV-BHV-001 | Behaviour headings read `<ID>: <title>`, name their own capability and sit under `## Behaviour` |
 | DDV-BHV-002 | A behaviour has the bullets Status, Given, When and Then, in order, with a valid status |
 | DDV-BHV-003 | Behaviour IDs are unique in a spec |

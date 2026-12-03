@@ -74,7 +74,7 @@ function schema(file: MarkdownFile, out: Finding[]): void {
     if (issue.code === "unrecognized_keys") {
       for (const key of issue.keys) {
         out.push(finding("DDV-ADR-002", "error", file.path, keyPosition(front, key), `Unknown front-matter key "${key}".`,
-          "Allowed keys: id, title, status, scope, applies-to, decision-makers, revision, superseded-by, consulted, informed."));
+          "Allowed keys: id, title, status, scope, applies-to, decision-makers, revision, superseded-by, consulted, informed, follows-from."));
       }
       continue;
     }
