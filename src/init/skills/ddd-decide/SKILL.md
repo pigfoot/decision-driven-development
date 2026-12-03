@@ -50,6 +50,10 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
    * The chosen option or the problem changes: write a new ADR, `proposed`, that names the old one in its Context.
      In the change where the user accepts the new one, set the old one's `status: superseded` and `superseded-by`,
      and move it to `docs/adrs/superseded/`; marking it earlier fails the validator.
+   * A change to the rule of an accepted ADR, by a revision that changes the rule or by a supersede, lists in its pull
+     request the specs and documents that cite the ADR. Draft the text of one issue that tracks moving them and put it
+     in `.dd-dev/HANDOFF.md`, for the person who authored the pull request to open after merge. The specs move in
+     their own `ddd-spec` step.
 8. Run `npx @decision-driven/dd-dev@{{version}} index --write`, then
    `npx @decision-driven/dd-dev@{{version}} validate`, and fix every error.
 

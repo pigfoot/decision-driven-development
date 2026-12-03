@@ -42,12 +42,16 @@ problem changes", because the body then always states the decision in force, whi
   earlier fails the validator, which needs a supersede chain to end at an accepted ADR.
 * Statuses: `proposed`, `accepted`, `rejected`, `superseded`. An ADR counts as accepted when it has
   `status: accepted` on the base branch.
+* A change that alters the rule, a revision that changes it or a supersede, lists in its pull request the specs and
+  documents that cite the ADR. After merge, one issue tracks moving them, opened by the person who authored the
+  change; an agent may draft it.
 
 ### Consequences
 
 * Good, because one file per decision states what is in force.
 * Bad, because accepted text changes; readers use git history to see what applied earlier.
 * Bad, because where a refinement ends and a replacement begins is partly a judgement call.
+* Bad, because the issue that tracks the specs still to move can be left open.
 
 ### Confirmation
 

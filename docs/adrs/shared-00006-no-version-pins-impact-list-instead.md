@@ -1,24 +1,27 @@
 ---
 id: ADR-shared-00006
-title: "Cite ADRs by ID without version pins; handle drift with an impact list, guard tests and one issue per revision"
+title: "Cite ADRs by ID without version pins; handle drift with an impact list, guard tests and one issue per change of decision"
 status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
-# ADR-shared-00006: Cite ADRs by ID without version pins; handle drift with an impact list, guard tests and one issue per revision
+# ADR-shared-00006: Cite ADRs by ID without version pins; handle drift with an impact list, guard tests and one issue per change of decision
 
 ## Context and Problem Statement
 
-When a decision is revised, specs, tests and code built on the old text can drift. Pinning specs to ADR revisions (`ADR-x@r2`) blocks unrelated work and slows development.
+When a decision is revised or superseded, specs, tests and code built on the old text can drift. Pinning specs to ADR revisions (`ADR-x@r2`) blocks unrelated work and slows development.
 
 ## Decision Drivers
 
 * Unrelated PRs must not be slowed (author's speed goal).
 * Drift must be caught where code that breaks the new rule exists.
+* A spec changes only in its own step, so a spec that lags behind a newer decision needs a defined way to catch up
+  (ADR-shared-00010, ADR-shared-00035; the goal of the
+  [mid-flow decisions brief](../designs/mid-flow-decisions/brief.md)).
 
 ## Considered Options
 
@@ -31,18 +34,32 @@ When a decision is revised, specs, tests and code built on the old text can drif
 
 Chosen option: "No pins; impact list and guard tests in the revision PR, one tracked issue per revision after merge", because only the revision PR carries extra work and no other PR is blocked, which serves the goal of faster delivery.
 
-The impact list is generated from direct citations, specs that cite the ADR, `applies-to` globs and earlier commits that cite the ADR. After merge it is recomputed and one GitHub issue is opened, owned by the revision author. When an ADR and a spec conflict, the ADR in force wins.
+The impact list is generated from direct citations, specs that cite the ADR, `applies-to` globs and earlier commits that cite the ADR. After merge it is recomputed and one GitHub issue is opened, owned by the revision author. The chosen option keeps its r1 wording; since r2 the issue also covers supersedes, as below.
+
+A supersede gets the impact list and the issue, not guard-test changes. The pull request that accepts the superseding
+ADR carries the impact list of the superseded one (every change to a decision produces an impact list,
+ADR-shared-00005); after merge, one issue tracks moving the specs that still cite it, owned by the person who authored
+that pull request (an agent drafts the issue, a person opens it).
+
+When an ADR and a spec conflict, the ADR in force wins: it sets the direction of the migration, which a spec pull
+request makes. While a spec cites a superseded ADR, the build step follows the spec's active behaviours until that
+pull request merges, because tests cite behaviours (ADR-shared-00033) and building from the ADR would skip the spec
+(ADR-shared-00010). When the build step meets the warning that a spec in the area it changes cites a superseded ADR,
+it stops and asks a person whether to move the spec first.
 
 ### Consequences
 
 * Good, because ordinary PRs are not slowed.
 * Good, because old code that breaks a testable decision fails CI inside the revision PR.
+* Good, because the specs that cite a superseded ADR are tracked by one issue.
+* Good, because nothing is built from a decision that its spec has not caught up with.
 * Bad, because code that cites nothing and is not covered by a guard test can drift unnoticed.
-* Bad, because issues opened per revision can be left open.
+* Bad, because issues opened per revision or supersede can be left open.
+* Bad, because work in an area whose spec lags waits for a person's answer.
 
 ### Confirmation
 
-None yet. Intended: a substantive revision PR must include the generated impact list and change the guard tests named in the ADR's Confirmation section, or mark the decision not testable.
+None yet. Intended: a substantive revision PR, and a PR that accepts a superseding ADR, must include the generated impact list; a substantive revision PR also changes the guard tests named in the ADR's Confirmation section, or marks the decision not testable. A spec that still cites a superseded ADR is visible through DDV-REF-002 (ADR-shared-00010); the `ddd-build` skill says to stop on it, which is not checked.
 
 ## Pros and Cons of the Options
 
@@ -65,10 +82,23 @@ None yet. Intended: a substantive revision PR must include the generated impact 
 
 Decided by the author in the explore session (2026-11-28). Background: [concept brief](../designs/dd-dev/concepts_brief.md).
 
+Revision 2 (substantive, 2026-12-04): @pigfoot decided in the [mid-flow decisions explore
+step](../designs/mid-flow-decisions/brief.md) (2026-12-03), on Claude's recommendation, that the issue also covers
+supersedes and is opened by the supersede pull request's author, and that the build step follows a lagging spec's
+active behaviours and asks before going on; "the ADR in force wins" is reworded to say it sets the direction of the
+migration. Added by Claude, not asked for: the impact list on a supersede pull request (from ADR-shared-00005), the new
+driver, the new Consequences, the Confirmation text and the new Revisit-when trigger. What else a supersede pull
+request may change is still open (the brief's next steps).
+
 ## Revisit when
 
-Drift found after release traces back to revisions whose issues stayed open.
+Drift found after release traces back to revisions or supersedes whose issues stayed open, or the build step often
+stops on specs that lag.
 
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, substantive: a supersede pull request carries the impact list and the issue after merge also covers
+  supersedes; "the ADR in force wins" sets the direction of the migration; while a spec cites a superseded ADR, the
+  build step follows the spec's active behaviours and asks; title, Context, a driver, consequences, Confirmation and
+  Revisit when updated. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
