@@ -220,4 +220,19 @@ describe("DDV-SPEC-008 no new citation of a superseded ADR", () => {
     expect(headErrors()).toEqual([]);
     expect(at([...change, { status: "D", path: SPEC }, { status: "A", path: renamed }], "DDV-SPEC-008")).toEqual([entry(renamed, "ADR-shared-00001")]);
   });
+  test("BHV-validator-239: every superseded citation is new when the base spec does not parse", () => {
+    setup();
+    base.edit(SPEC, 'owner: "@alice"', 'owner: ["@alice"');
+    const change = supersedeInHead(1);
+    expect(headErrors()).toEqual([]);
+    expect(at([...change, ...SPEC_ONLY], "DDV-SPEC-008")).toEqual([entry(SPEC, "ADR-shared-00001")]);
+  });
+  test("BHV-validator-240: a head spec whose front matter does not parse is skipped", () => {
+    setup();
+    const change = supersedeInHead(2);
+    head.edit(SPEC, "decisions: [ADR-shared-00001]", "decisions: [ADR-shared-00001, ADR-shared-00002]");
+    expect(run([...change, ...SPEC_ONLY], "DDV-SPEC-008")).toEqual([`DDV-SPEC-008 error ${SPEC}:4`]);
+    head.edit(SPEC, 'owner: "@alice"', 'owner: ["@alice"');
+    expect(run([...change, ...SPEC_ONLY], "DDV-SPEC-008")).toEqual([]);
+  });
 });

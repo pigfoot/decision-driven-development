@@ -1237,7 +1237,7 @@ reports the chain.
 
 ##### BHV-validator-238: Name no ADR in force when the chain does not end at an accepted ADR
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
   and moved to `docs/adrs/superseded/`, ADR-shared-00002 has `status: proposed`, and the spec still lists
   ADR-shared-00001 in `decisions`
@@ -1462,7 +1462,7 @@ base spec whose front matter has a YAML error.
 
 ##### BHV-validator-239: Count every superseded citation as new when the base spec does not parse
 
-- Status: planned
+- Status: active
 - Given: a base whose spec `docs/specs/sample/spec.md` lists ADR-shared-00001 in `decisions` and has a YAML syntax
   error in its front matter, and a head that passes `dd-dev validate`, where the head fixes that front matter,
   supersedes ADR-shared-00001 by a new accepted ADR and moves it to `docs/adrs/superseded/`, and the change is those
@@ -1472,7 +1472,7 @@ base spec whose front matter has a YAML error.
 
 ##### BHV-validator-240: Skip a head spec whose front matter does not parse
 
-- Status: planned
+- Status: active
 - Given: a base that passes `dd-dev validate`, and a head where ADR-shared-00002 is superseded by a new accepted ADR and
   moved to `docs/adrs/superseded/`, the spec `docs/specs/sample/spec.md` adds ADR-shared-00002 to `decisions` but has a
   YAML syntax error in its front matter, and the change is those files and the regenerated `docs/adrs/index.md`
