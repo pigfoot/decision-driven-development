@@ -360,6 +360,19 @@ describe("DDV-REF-001 and DDV-REF-002 mentions", () => {
     const atDecisions = repo.findings().filter((f) => f.rule === "DDV-REF-002" && f.file === SPEC && f.line === 4);
     expect(atDecisions.map((f) => f.message)).toEqual(["ADR-shared-00001 is superseded; the ADR in force is ADR-shared-00003."]);
   });
+  test("BHV-validator-238: REF-002 names no ADR in force when the chain ends at a proposed ADR", () => {
+    repo = makeRepo();
+    const [first, second] = [adr(1, "superseded", "ADR-shared-00002"), repo.read(ADR2).replace("status: accepted", "status: proposed")];
+    const moved = "docs/adrs/superseded/shared-00001-first.md";
+    repo.remove(ADR1);
+    repo.write(moved, first);
+    repo.write(ADR2, second);
+    repo.writeIndex();
+    const atDecisions = repo.findings().filter((f) => f.rule === "DDV-REF-002" && f.file === SPEC && f.line === 4);
+    expect(atDecisions.map((f) => f.message)).toEqual(["ADR-shared-00001 is superseded, and its supersede chain does not end at an accepted ADR."]);
+    const line = first.split("\n").findIndex((l) => l.startsWith("superseded-by:")) + 1;
+    expect(of("DDV-ADR-010")).toContain(`DDV-ADR-010 error ${moved}:${line}`);
+  });
   test("BHV-validator-099: mention of a superseded ADR", () => {
     repo = makeRepo();
     const text = repo.read(ADR1).replace("status: accepted", "status: superseded").replace("superseded-by: null", "superseded-by: ADR-shared-00002");
