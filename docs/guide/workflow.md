@@ -129,7 +129,7 @@ is planned, and until then the skills and the review check it.
 | Situation | What to do | Example |
 | --- | --- | --- |
 | Same problem, same chosen option, refined | **Revise** the ADR in place: `revision` + 1 and one line under `## Revisions` | An ADR chose "one cache time of 24 hours for all responses"; after release, login pages need a shorter time, added as an exception |
-| The chosen option or the problem changes | **Supersede**: write a new ADR with a new ID, set the old one to `superseded`, move it to `docs/adrs/superseded/` | The same team later moves to cache times set by response type, the option it first rejected |
+| The chosen option or the problem changes | **Supersede**: write a new ADR with a new ID, set the old one to `superseded`, move it to `docs/adrs/superseded/`; the pull request lists the specs that cite the old ADR, and after merge one issue tracks moving them, while building follows their current behaviours ([ADR-shared-00006](../adrs/shared-00006-no-version-pins-impact-list-instead.md)) | The same team later moves to cache times set by response type, the option it first rejected |
 
 Revisions come in three classes ([ADR-shared-00007](../adrs/shared-00007-three-revision-classes.md)):
 

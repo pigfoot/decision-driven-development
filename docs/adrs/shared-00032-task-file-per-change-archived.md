@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/tasks/**", "src/**", "docs/specs/validator/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -15,9 +15,9 @@ superseded-by: null
 
 Once a spec exists, someone has to plan and track the work that builds it. No ADR says where that plan lives. The
 concept brief promises that a change to a decision "leaves a tracked task for what it does not fix" (ADR-shared-00006
-settles that case with one GitHub issue per revision) and states that `docs/tasks/` is not used in phase 1. Each
-skill ends with a handoff file (ADR-shared-00016), but no ADR says where it lives or whether it is committed; in this
-repository it is `.agents/HANDOFF.md`, one person's session notes, ignored by git (AGENTS.md rule 8).
+settles that case with one GitHub issue per revision or supersede) and states that `docs/tasks/` is not used in
+phase 1. Each skill ends with a handoff file (ADR-shared-00016), but no ADR says where it lives or whether it is
+committed; in this repository it is `.agents/HANDOFF.md`, one person's session notes, ignored by git (AGENTS.md rule 8).
 
 The spec-driven tools all keep a task list per feature or change, and differ in what happens when the work is done
 ([spike, section 1](../spikes/2026-11-29-tasks-and-behaviour-tracing.md#1-task-lists-in-spec-driven-tools)):
@@ -162,3 +162,5 @@ the decision now.
 
 * r1, 2026-11-29, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-29, in the explore session, before
   the files were committed.
+* r2, 2026-12-04, editorial: the Context says the issue of ADR-shared-00006 also covers supersedes, after its
+  revision 2. Proposed by Claude; accepted by @pigfoot on 2026-12-04.

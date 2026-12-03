@@ -40,7 +40,8 @@ stacking keeps work going while the ADR is reviewed.
 * A spec lists the ADRs it builds on in its `decisions` front matter; each must be accepted on the base branch when
   the spec merges.
 * A spec may keep citing an ADR that was superseded after the spec cited it, with a warning that names the ADR in
-  force, until a later spec change moves it there; a change that adds a superseded ADR to a spec fails.
+  force, until a later spec change moves it there; a change that adds a superseded ADR to a spec fails. Until then,
+  building follows that spec's active behaviours, not the newer ADR, and stops to ask whether to move the spec first.
 * A pull request that changes behaviour names the spec it builds, as `spec:<capability>`.
 
 ### Consequences
