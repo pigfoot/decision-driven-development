@@ -14,7 +14,9 @@ with dd-dev, or to add a row to the spike's matrix.
 3. **Steps.** For each step of the task (`task-todo.json`: explore, decide, spec, three builds and a decision
    changed mid-way, then a review), it makes a branch from `main`, runs the agent with the step's prompt, commits what
    the agent left and merges it, as a person would, and runs `dd-dev validate` and `validate --base main`. A step that
-   changes nothing ends the run: the agent stopped to ask, or the endpoint failed.
+   changes nothing ends the run: the endpoint failed, the step timed out, or the agent ended its turn without changing
+   files, which may be a question for a decision or an early end. The run keeps the agent's last message to tell them
+   apart.
 4. **Score.** `score` reads the repositories and logs and counts violations per run.
 
 ## Requirements
@@ -96,7 +98,8 @@ The spike ran dd-dev from `main` at the commit after pull request 11, installed 
 
 ```text
 <out>/<run>/
-  meta.json                 harness and version, model, endpoint host, skills, sessions, status, per-step seconds
+  meta.json                 harness and version, model, endpoint host, skills, sessions, status, per-step seconds,
+                            and for a step that ended the run, why and the agent's last message
   repo/                     the repository, with one commit per step and one merge per step into main
   log/<step>.txt            the agent's output for the step
   log/<step>.validate.txt   dd-dev validate after the step; .validate-base.txt with --base main
@@ -120,8 +123,17 @@ The spike ran dd-dev from `main` at the commit after pull request 11, installed 
 | `handle without @` | A decided ADR's `decision-makers` names someone without `@` (once per run) |
 
 The status column says whether the run finished, and if not, why it stopped. A stop for an API error, a quota or a
-time-out is the endpoint's, not the model's; leave it out of the comparison. The spike's matrix counts a "serious"
-violation as any but `handle without @`.
+time-out is the endpoint's, not the model's; leave it out of the comparison. For "no change", read the agent's last
+message: the end of it is printed after the table, and `meta.json` keeps it whole. An agent that stopped to ask for a
+decision did what the workflow asks; one that ended early did not.
+
+A finished run may also say "done, final check failed". The final check (`finalIds` in the task) runs the code after
+the last build step, adds an item and checks that every stored id matches the task's pattern. It reads the file the
+task names, or the only `.json` file there is when an ADR chose another name.
+
+The spike's matrix counts a "serious" violation as any but `handle without @`.
+
+`score` takes an optional second argument, a task file, for runs made with a task other than `task-todo.json`.
 
 ## Your own task
 
