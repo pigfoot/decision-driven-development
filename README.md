@@ -65,7 +65,7 @@ spec. The difference is where a decision lives afterwards and what happens when 
 | Who accepts it | You review the plan before code | The agent cannot: an ADR stays `proposed` until a person accepts it, and records who did |
 | A choice nobody decided, found while building | Artifacts are updated as you go, with no rigid phase gates | The build stops and drafts an ADR for you to decide |
 | A later request that contradicts an old choice | A new change; the old reasoning is in the archive | The agent reads the ADR in force and proposes a replacement, revised in place or superseded |
-| What a tool checks | `openspec validate`: artifact format; its gates warn | `dd-dev validate`: specs cite only accepted ADRs, every `active` behaviour is cited by a test, and with `--base` a changed behaviour goes back to `planned` |
+| What a tool checks | `openspec validate`: artifact format; its gates warn | `dd-dev validate`: specs cite ADRs only once they are accepted, every `active` behaviour is cited by a test, and with `--base` a changed behaviour goes back to `planned` |
 
 <details>
 <summary><strong>What do an ADR and a spec look like?</strong></summary>
@@ -158,7 +158,7 @@ With Bun, `bunx @decision-driven/dd-dev` works the same way; the files `init` wr
 | --- | --- | --- | --- |
 | Explore (optional) | `ddd-explore` | A brief in `docs/designs/<topic>/` | Every ADR and behaviour ID it mentions exists |
 | Decide | `ddd-decide` | An ADR in `docs/adrs/`, `proposed` until you decide | The MADR sections; every rejected option has a reason; unique IDs |
-| Specify | `ddd-spec` | `docs/specs/<capability>/spec.md`; new behaviours `planned` | The spec cites only accepted ADRs; with `--base`, new and changed behaviours are `planned` |
+| Specify | `ddd-spec` | `docs/specs/<capability>/spec.md`; new behaviours `planned` | The spec cites ADRs only once they are accepted; with `--base`, new and changed behaviours are `planned` |
 | Build | `ddd-build` | Tests that cite behaviour IDs and fail first, then code; behaviours `active` | Every `active` behaviour is cited by a test; with `--base`, its text did not change |
 | Review | `ddd-review` | Findings with `file:line` and the sentence they rest on | Nothing more; the skill stops if its session wrote the change |
 
@@ -193,7 +193,7 @@ memory.
 **vs. [Spec Kit](https://github.com/github/spec-kit) and [OpenSpec](https://github.com/Fission-AI/OpenSpec)**:
 they structure *what* to build; decisions live in per-feature research notes (Spec Kit) or in each change's design
 notes, archived with the change (OpenSpec). dd-dev keeps each decision in one ADR, revised in place, and a spec may
-cite only accepted ones. An OpenSpec schema is planned for teams already on OpenSpec.
+cite an ADR only once it is accepted. An OpenSpec schema is planned for teams already on OpenSpec.
 
 **vs. [adrkit](https://github.com/mbeacom/adrkit)**: machine-readable ADRs and PR comments that list the governing
 decisions, but no specs. dd-dev ties decisions to specs, and specs to the tests that prove them.

@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -23,7 +23,7 @@ how decisions and specs relate and where every decision lives.
 
 * Every decision lives in exactly one kind of place, so agents and the validator look in one place.
 * A changed decision must lead to every spec it affects (impact list, ADR-shared-00006).
-* A spec must state which decisions it builds on, so the gate "cites only accepted ADRs" can be checked
+* A spec must state which decisions it builds on, so the gate "cites an ADR only once it is accepted" can be checked
   (ADR-shared-00010).
 * Feature-level decisions must not be lost or hidden inside feature documents.
 
@@ -54,7 +54,7 @@ validator from those lists, so ADRs never list their specs.
 
 ### Confirmation
 
-Validator rules DDV-SPEC-001 and DDV-SPEC-002 read the `decisions` list. Not yet: the impact list.
+Validator rules DDV-SPEC-001, DDV-SPEC-007 and DDV-SPEC-008 read the `decisions` list. Not yet: the impact list.
 
 ## Pros and Cons of the Options
 
@@ -85,3 +85,6 @@ Feature-level ADRs become so numerous that the index stops being useful, even wi
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, clarifying: the gate is worded as in ADR-shared-00010 revision 2, and the Confirmation names
+  DDV-SPEC-007 and DDV-SPEC-008, which replaced DDV-SPEC-002; the rule is unchanged. Proposed by Claude; accepted by
+  @pigfoot on 2026-12-04.

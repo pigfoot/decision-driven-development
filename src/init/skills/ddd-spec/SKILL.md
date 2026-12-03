@@ -30,8 +30,10 @@ one), `ddd-build` and `ddd-review`.
 3. **One spec per capability**, `docs/specs/<capability>/spec.md`, started from `.dd-dev/templates/spec.md` and
    edited in place as the capability grows.
 4. **Cite only accepted ADRs.** The ADRs must be accepted on the base branch, not only in this branch. List them in
-   `decisions`. Every ADR mentioned in the `## Choices` section is in `decisions`; each Choices bullet cites the ADR it
-   rests on, or starts with `spec-level:` and says why the choice stays inside the spec.
+   `decisions`. A spec may keep citing an ADR that was superseded after the spec cited it, with a DDV-REF-002 warning
+   that names the ADR in force, until a spec change moves it there; never add a superseded ADR. Every ADR mentioned in
+   the `## Choices` section is in `decisions`; each Choices bullet cites the ADR it rests on, or starts with
+   `spec-level:` and says why the choice stays inside the spec.
 5. **Rules and behaviours.** State each requirement that holds for every case as a rule, in a heading under
    `## Behaviour`, and give it examples: behaviours with an ID `BHV-<capability>-NNN`, a status, and Given, When and
    Then. Write Given, When and Then in terms of what can be set up, done and observed at the capability's interface,

@@ -35,8 +35,8 @@ gh actions-lock          # after changing any `uses:` in .github/workflows (ADR-
 
 ## Workflow
 
-explore → decide (ADR) → spec → build (tests first) → review. A spec cites only accepted ADRs; a behaviour change
-cites a spec ([ADR-shared-00010](docs/adrs/shared-00010-workflow-gates-adr-spec-code.md)). A behaviour's text changes
+explore → decide (ADR) → spec → build (tests first) → review. A spec cites an ADR only once it is accepted; a behaviour
+change cites a spec ([ADR-shared-00010](docs/adrs/shared-00010-workflow-gates-adr-spec-code.md)). A behaviour's text changes
 only in a spec PR, and it becomes `active` in a later PR with the tests that cite it
 ([ADR-shared-00035](docs/adrs/shared-00035-behaviour-changes-in-two-steps.md)).
 

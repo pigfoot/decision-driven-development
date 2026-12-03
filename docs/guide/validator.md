@@ -15,7 +15,7 @@ themselves, such as the CI workflow, `AGENTS.md`, the skills or `CODEOWNERS`
 | --- | --- | --- | --- |
 | Install | Nothing | Node 24 or later, or Bun; git 2.41.0 or later when the repository has `.git` | A GitHub Actions workflow from [the CI guide](ci.md); it sets up Node 24 and fetches the merge commit with a depth of 2 |
 | Rules followed | As far as the model follows its instructions; smaller models drop instructions ([ADR-shared-00009](../adrs/shared-00009-enforce-rules-with-ci-validator.md)) | Checked when someone runs it | Checked on every pull request, by the version pinned on the base branch; with a ruleset that requires the check, a failing check blocks the merge |
-| What is checked | Nothing deterministic | ADR format and IDs, specs citing accepted ADRs, behaviours and their test citations, task files, the index; with `--base`, also the base/head rules (a new behaviour starts `planned`, changed text goes back to `planned`, ...) | The same, on every pull request |
+| What is checked | Nothing deterministic | ADR format and IDs, specs citing ADRs only once they are accepted, behaviours and their test citations, task files, the index; with `--base`, also the base/head rules (a new behaviour starts `planned`, changed text goes back to `planned`, ...) | The same, on every pull request |
 | Can be skipped | Yes | Yes, by not running it | Setup A: not by editing or deleting its workflows in the pull request. Setup B: by editing the workflow in the pull request. Both: by anyone with write access who forges the check, in the pull request or from another branch, or by changing the ruleset ([what neither stops](ci.md#what-neither-setup-stops)) |
 | Needs your tests to run | No | No: it reads files only, with no network and no test run | No |
 | Findings | None | One line per finding, `file:line`, with the fix | The same, in the `dd-dev` check's summary (setup A) or the job log (setup B) |
@@ -120,13 +120,14 @@ Settings live in one optional file, `.dd-dev/config.yaml`
 | DDV-ADR-012 | (warning) The scope is `shared` or names a capability under `docs/specs/` |
 | DDV-ADR-013 | Every `applies-to` entry is a glob git's `:(glob)` pathspec accepts, without the forms that match nothing, everything, or slowly |
 | DDV-REF-001 | Every ADR ID mentioned outside code exists |
-| DDV-REF-002 | (warning) A superseded ADR is mentioned (archived ADRs are exempt) |
+| DDV-REF-002 | (warning) A superseded ADR is mentioned; the finding names the ADR in force (archived ADRs are exempt) |
 | DDV-SPEC-001 | Spec front matter matches the schema |
-| DDV-SPEC-002 | A spec cites only accepted ADRs |
 | DDV-SPEC-003 | A spec links its `design.md` when one exists |
 | DDV-SPEC-004 | Specs live at `docs/specs/<capability>/spec.md`, and nowhere else |
 | DDV-SPEC-005 | A spec has a Choices section; every choice cites an ADR or is marked `spec-level:` with a reason |
 | DDV-SPEC-006 | Every ADR mentioned in the Choices section is listed in `decisions` |
+| DDV-SPEC-007 | A spec cites only accepted or superseded ADRs, never proposed or rejected ones |
+| DDV-SPEC-008 | With `--base`: a change does not add a superseded ADR to a spec's `decisions` |
 | DDV-BHV-001 | Behaviour headings read `<ID>: <title>`, name their own capability and sit under `## Behaviour` |
 | DDV-BHV-002 | A behaviour has the bullets Status, Given, When and Then, in order, with a valid status |
 | DDV-BHV-003 | Behaviour IDs are unique in a spec |

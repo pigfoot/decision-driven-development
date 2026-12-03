@@ -542,11 +542,12 @@ table is an index of those headings (ADR-shared-00036).
 | DDV-REF-001 | error | [ADR mentions resolve](#ddv-ref-001-adr-mentions-resolve) |
 | DDV-REF-002 | warning | [No mention of a superseded ADR](#ddv-ref-002-no-mention-of-a-superseded-adr) |
 | DDV-SPEC-001 | error | [Spec front matter](#ddv-spec-001-spec-front-matter) |
-| DDV-SPEC-002 | error | [Cited ADRs are accepted](#ddv-spec-002-cited-adrs-are-accepted) |
 | DDV-SPEC-003 | error | [Link to the design file](#ddv-spec-003-link-to-the-design-file) |
 | DDV-SPEC-004 | error | [Spec location](#ddv-spec-004-spec-location) |
 | DDV-SPEC-005 | error | [Choices section](#ddv-spec-005-choices-section) |
 | DDV-SPEC-006 | error | [Choices citations are in decisions](#ddv-spec-006-choices-citations-are-in-decisions) |
+| DDV-SPEC-007 | error | [Cited ADRs are accepted or superseded](#ddv-spec-007-cited-adrs-are-accepted-or-superseded) |
+| DDV-SPEC-008 | error | [No new citation of a superseded ADR](#ddv-spec-008-no-new-citation-of-a-superseded-adr) |
 | DDV-BHV-001 | error | [Behaviour headings](#ddv-bhv-001-behaviour-headings) |
 | DDV-BHV-002 | error | [Status, Given, When and Then](#ddv-bhv-002-status-given-when-and-then) |
 | DDV-BHV-003 | error | [Unique behaviour IDs](#ddv-bhv-003-unique-behaviour-ids) |
@@ -1203,10 +1204,10 @@ Every `ADR-<scope>-<NNNNN>` mentioned outside code, front matter included, resol
   successor, the index, and ADRs in `superseded/` and `rejected/` (never edited again)
 - Source: ADR-shared-00008, ADR-shared-00010
 
-No superseded ADR is mentioned. Planned (ADR-shared-00010, revision 2): the finding names the ADR in force, the one at
-the end of the chain of `superseded-by` links, so that a spec that still cites a superseded ADR is told which ADR to
-move to. When the chain loops, names a missing ADR or ends at an ADR that is not accepted, the finding names no ADR in
-force; DDV-ADR-010 reports the chain.
+No superseded ADR is mentioned. The finding names the ADR in force, the one at the end of the chain of
+`superseded-by` links, so that a spec that still cites a superseded ADR is told which ADR to move to. When the chain
+loops, names a missing ADR or ends at an ADR that is not accepted, the finding names no ADR in force; DDV-ADR-010
+reports the chain.
 
 ##### BHV-validator-099: Warn about mentions of a superseded ADR
 
@@ -1227,7 +1228,7 @@ force; DDV-ADR-010 reports the chain.
 
 ##### BHV-validator-230: Name the ADR at the end of a supersede chain
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002,
   which is in turn superseded by a new accepted ADR-shared-00003, both superseded ADRs moved to
   `docs/adrs/superseded/`, while the spec still lists ADR-shared-00001 in `decisions`
@@ -1263,28 +1264,6 @@ Front matter parses and matches the schema: required `title`, `owner`, `decision
   directly by a `---` line
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-SPEC-001 as an error at line 1 of the spec
-
-#### DDV-SPEC-002: Cited ADRs are accepted
-
-- Severity: error
-- Applies to: spec files
-- Source: ADR-shared-00010
-
-Every ADR in `decisions` has `status: accepted` in the files being checked; reading it from the base branch is planned
-(see Scope).
-
-Planned: ADR-shared-00010 (revision 2) no longer fails a spec that cites an ADR superseded after the spec cited it.
-DDV-SPEC-007 and DDV-SPEC-008 below replace this rule when they are built; this rule is then retired. Its behaviour
-BHV-validator-104 is retired now, because a behaviour may leave `active` only in a change to documents
-(ADR-shared-00035); BHV-validator-231 replaces it.
-
-##### BHV-validator-104: Report a cited ADR that is not accepted
-
-- Status: retired: replaced by BHV-validator-231 of DDV-SPEC-007, ADR-shared-00010 revision 2
-- Given: a repository that passes `dd-dev validate`, changed so that an ADR that a spec lists in `decisions` has
-  `status: proposed`
-- When: `dd-dev validate` runs on the repository
-- Then: it reports DDV-SPEC-002 as an error at the line of `decisions`
 
 #### DDV-SPEC-003: Link to the design file
 
@@ -1401,7 +1380,7 @@ planned (see Scope).
 
 ##### BHV-validator-231: Report a cited ADR that is proposed
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that an ADR that a spec lists in `decisions` has
   `status: proposed`
 - When: `dd-dev validate` runs on the repository
@@ -1409,7 +1388,7 @@ planned (see Scope).
 
 ##### BHV-validator-232: Report a cited ADR that is rejected
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that an ADR that a spec lists in `decisions` has
   `status: rejected` and is moved to `docs/adrs/rejected/`
 - When: `dd-dev validate` runs on the repository
@@ -1417,7 +1396,7 @@ planned (see Scope).
 
 ##### BHV-validator-233: Accept a cited ADR that is superseded
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001, which the spec lists in
   `decisions`, is superseded by ADR-shared-00002 and moved to `docs/adrs/superseded/`
 - When: `dd-dev validate` runs on the repository
@@ -1436,7 +1415,7 @@ base spec whose front matter has a YAML error.
 
 ##### BHV-validator-234: Report a superseded ADR that the change adds to a spec
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, where the head supersedes ADR-shared-00002 by a new
   accepted ADR, moves it to `docs/adrs/superseded/` and adds it to the `decisions` of `docs/specs/sample/spec.md`, and
   the change is those files and the regenerated `docs/adrs/index.md`
@@ -1445,7 +1424,7 @@ base spec whose front matter has a YAML error.
 
 ##### BHV-validator-235: Accept a superseded citation the base already had
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, where the spec `docs/specs/sample/spec.md` lists
   ADR-shared-00001 in `decisions` on both, and the head supersedes ADR-shared-00001 by a new accepted ADR and moves it
   to `docs/adrs/superseded/`, and the change is those files and the regenerated `docs/adrs/index.md`
@@ -1454,7 +1433,7 @@ base spec whose front matter has a YAML error.
 
 ##### BHV-validator-236: Count every superseded citation of a new spec as new
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, where the head supersedes ADR-shared-00001 by a new
   accepted ADR, moves it to `docs/adrs/superseded/` and adds the spec `docs/specs/other/spec.md` that lists
   ADR-shared-00001 in `decisions`, and the change is those files and the regenerated `docs/adrs/index.md`
@@ -1463,7 +1442,7 @@ base spec whose front matter has a YAML error.
 
 ##### BHV-validator-237: Count a renamed spec as new
 
-- Status: planned
+- Status: active
 - Given: a base and a head that both pass `dd-dev validate`, where `docs/specs/sample/spec.md` lists ADR-shared-00001
   in `decisions` on the base, and the head moves that spec to `docs/specs/renamed/spec.md`, supersedes
   ADR-shared-00001 by a new accepted ADR and moves it to `docs/adrs/superseded/`, and the change is those files and the
@@ -2403,8 +2382,32 @@ nothing is fetched, the head's config is not checked, and this warning says so a
 
 ### Retired rules
 
-None. A rule whose check, severity or applies-to changes gets a new ID and its old ID is listed here with what replaced
-it; IDs are never reused (ADR-validator-00002).
+A rule whose check, severity or applies-to changes gets a new ID and its old ID is listed here with what replaced it;
+IDs are never reused (ADR-validator-00002).
+
+| Retired rule | Replaced by |
+| --- | --- |
+| DDV-SPEC-002 | DDV-SPEC-007 and DDV-SPEC-008 (ADR-shared-00010, revision 2) |
+
+#### DDV-SPEC-002: Cited ADRs are accepted (retired)
+
+- Severity: error
+- Applies to: spec files
+- Source: ADR-shared-00010
+
+Every ADR in `decisions` has `status: accepted` in the files being checked; reading it from the base branch is planned
+(see Scope).
+
+Retired: ADR-shared-00010 (revision 2) no longer fails a spec that cites an ADR superseded after the spec cited it;
+DDV-SPEC-007 and DDV-SPEC-008 replace this rule. Its behaviour stays here so that its ID is not reused.
+
+##### BHV-validator-104: Report a cited ADR that is not accepted
+
+- Status: retired: replaced by BHV-validator-231 of DDV-SPEC-007, ADR-shared-00010 revision 2
+- Given: a repository that passes `dd-dev validate`, changed so that an ADR that a spec lists in `decisions` has
+  `status: proposed`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-SPEC-002 as an error at the line of `decisions`
 
 ### Edge cases
 
@@ -2412,7 +2415,7 @@ it; IDs are never reused (ADR-validator-00002).
 - Missing, unclosed or empty front matter in a spec is reported under DDV-SPEC-001 (for ADRs, see DDV-ADR-001 and
   DDV-ADR-002).
 - A YAML error in an ADR stops the other DDV-ADR rules for that file, and the ADR counts as absent for the
-  reference, spec and index rules, so citing it reports DDV-REF-001, and DDV-IDX-001 is not checked until it is fixed. A YAML error in a spec stops DDV-SPEC-002 (DDV-SPEC-007 and DDV-SPEC-008 once built) and
+  reference, spec and index rules, so citing it reports DDV-REF-001, and DDV-IDX-001 is not checked until it is fixed. A YAML error in a spec stops DDV-SPEC-007, DDV-SPEC-008 and
   DDV-SPEC-006. Other files are still checked.
 - Mentions inside inline code spans or fenced code blocks are examples and are ignored by DDV-REF-001, DDV-REF-002,
   DDV-SPEC-005 and DDV-SPEC-006; plain-text mentions are checked.
@@ -2479,7 +2482,7 @@ it; IDs are never reused (ADR-validator-00002).
 
 ##### BHV-validator-166: Skip the decision checks of a spec with a YAML error
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that a spec lists a proposed ADR in `decisions`, cites
   an ADR missing from `decisions` in Choices, and has a YAML syntax error in its front matter
 - When: `dd-dev validate` runs on the repository

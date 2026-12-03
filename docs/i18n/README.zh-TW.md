@@ -63,7 +63,7 @@ AI:  Two months ago you said "I don't want to run a server." Does that still hol
 | 誰來接受 | 你在寫程式前 review 計畫 | Agent 不能接受：ADR 會維持 `proposed` 直到有人接受，並記錄是誰接受的 |
 | Build 時發現沒人決定過的選擇 | 邊做邊更新 artifact，沒有嚴格的階段關卡 | Build 停下來，起草 ADR 讓你決定 |
 | 後來的需求和舊選擇衝突 | 開新的 change；舊的理由在 archive 裡 | Agent 讀取現行的 ADR，提議取代方案：原地修訂或 supersede |
-| 工具檢查什麼 | `openspec validate`：artifact 格式；關卡只會警告 | `dd-dev validate`：spec 只引用已接受的 ADR、每個 `active` behaviour 都有測試引用，加上 `--base` 時，改過的 behaviour 必須退回 `planned` |
+| 工具檢查什麼 | `openspec validate`：artifact 格式；關卡只會警告 | `dd-dev validate`：spec 只在 ADR 接受之後才引用它、每個 `active` behaviour 都有測試引用，加上 `--base` 時，改過的 behaviour 必須退回 `planned` |
 
 <details>
 <summary><strong>ADR 和 spec 長什麼樣子？</strong></summary>
@@ -156,7 +156,7 @@ npx @decision-driven/dd-dev validate    # on a branch, add --base main to also c
 | --- | --- | --- | --- |
 | Explore（選用） | `ddd-explore` | `docs/designs/<topic>/` 裡的 brief | 它提到的每個 ADR 和 behaviour ID 都存在 |
 | Decide | `ddd-decide` | `docs/adrs/` 裡的 ADR，在你決定前維持 `proposed` | MADR 章節；每個被否決的選項都有理由；ID 不重複 |
-| Specify | `ddd-spec` | `docs/specs/<capability>/spec.md`；新的 behaviour 是 `planned` | Spec 只引用已接受的 ADR；加上 `--base` 時，新增和修改過的 behaviour 是 `planned` |
+| Specify | `ddd-spec` | `docs/specs/<capability>/spec.md`；新的 behaviour 是 `planned` | Spec 只在 ADR 接受之後才引用它；加上 `--base` 時，新增和修改過的 behaviour 是 `planned` |
 | Build | `ddd-build` | 先寫會失敗的測試並引用 behaviour ID，再寫程式；behaviour 變成 `active` | 每個 `active` behaviour 都有測試引用；加上 `--base` 時，它的文字沒有被改 |
 | Review | `ddd-review` | 附 `file:line` 和所依據句子的 findings | 沒有額外檢查；如果這個 change 是同一個 session 寫的，skill 會停下來 |
 
@@ -186,7 +186,7 @@ Validator 不用任何設定，就能在 Rust、Go、Java、Python、Kotlin、Sw
 
 **和 [Spec Kit](https://github.com/github/spec-kit)、[OpenSpec](https://github.com/Fission-AI/OpenSpec) 比較**：它們
 把「要做什麼」結構化；決策寫在每個 feature 的 research 筆記（Spec Kit），或每次 change 的 design 筆記裡，隨 change
-一起 archive（OpenSpec）。dd-dev 把每個決策放在一份 ADR 裡原地修訂，spec 只能引用已接受的 ADR。我們也計畫提供
+一起 archive（OpenSpec）。dd-dev 把每個決策放在一份 ADR 裡原地修訂，spec 只能在 ADR 接受之後引用它。我們也計畫提供
 OpenSpec schema，給已經在用 OpenSpec 的團隊。
 
 **和 [adrkit](https://github.com/mbeacom/adrkit) 比較**：它提供機器可讀的 ADR，以及列出適用決策的 PR 留言，但沒有

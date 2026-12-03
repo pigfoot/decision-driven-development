@@ -27,7 +27,7 @@ explore ──▶ decide (ADR) ──▶ specify (spec) ──▶ build (tests f
 | --- | --- | --- | --- |
 | Explore (optional, for large or shared work) | `ddd-explore` | A brief in `docs/designs/<topic>/` | none |
 | Decide | `ddd-decide` | An ADR in `docs/adrs/` | ADR format, unique ID |
-| Specify | `ddd-spec` | A spec in `docs/specs/<capability>/spec.md`, with its behaviours `planned` | cites only accepted ADRs; behaviour text changes only here |
+| Specify | `ddd-spec` | A spec in `docs/specs/<capability>/spec.md`, with its behaviours `planned` | cites ADRs only once they are accepted; behaviour text changes only here |
 | Build | `ddd-build` | Tests that cite behaviour IDs, then code; the behaviours become `active`; spikes in `docs/spikes/` for unknowns | every `active` behaviour is cited by a test; later, a behaviour change must cite a spec |
 | Review | `ddd-review` | Findings with `file:line` and the ADR or spec sentence they rest on | runs in a session that did not write the change |
 
