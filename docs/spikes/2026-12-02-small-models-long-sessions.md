@@ -1,6 +1,6 @@
 # Spike: small models, long sessions and skills
 
-- Date: 2026-12-02
+- Date: 2026-12-02; probe 8 added 2026-12-03
 - Question: ADR-shared-00016 gives Flash-tier models a lite profile, which runs one skill per session, because such
   models "lose earlier instructions in long sessions". Before building it
   ([init-answers brief](../designs/init-answers/brief.md)): (1) does a small model follow the `ddd-*` skills worse in
@@ -53,6 +53,11 @@ runs per model and group, with the skills, on Codex.
 With two runs per cell, these probes cannot tell the groups apart. One serious failure, accepting ADRs nobody decided,
 happened in a long session [T]; failures happened in short sessions too [T].
 
+Probe 2's runs were scored again on 2026-12-03 with the violation counts of probes 3 to 7 (`probe.ts score`). Violations
+per run, DeepSeek then GLM: group A 1, 0, 1, 2; group B 0, 2, 3, 1. Runs with a serious violation: 3 of 4 in group A,
+2 of 4 in group B [T]. The long sessions were no worse in these runs; with four runs per group and prompts older than
+those of probes 3 to 7, that is not evidence either way [I].
+
 ## Probes 3 to 7: with and without the skills
 
 One session per step, the probe 2 task with its ambiguities fixed. "With": `init`'s output, each prompt starting "Use
@@ -102,44 +107,129 @@ without the skills twice drafted an ADR in a spec or build step and then, correc
 One Claude Code GLM run without the skills made the spec change in the decide step, so the spec step had nothing left
 to do [T].
 
+Finishing is not the same as ending with the decided result. In two gemini-4-neon runs with the skills, one on each
+harness, `build-3` changed only the tests: the items kept numeric ids and 10 and 12 tests failed, with no validator
+error [T]. The violation counts above do not include this.
+
 The gateway that served gemini-4-neon failed four Codex runs with "Requests ending with a model turn are not
 supported" and stopped three Claude Code runs when its daily quota ran out; these are infrastructure, not the model
 [T].
 
+## Probe 8: more cells, and long sessions for frontier models (2026-12-03)
+
+Same task (`task-todo.json`), same dd-dev tarball (built from `c6abf17`), Codex CLI 0.173.0 and Claude Code 2.1.335,
+scored with `probe.ts score`. New cells ran one session per step through OpenRouter: Claude Sonnet 5.5 on both
+harnesses, Codex with DeepSeek v4.1 flash, Codex with gemini-4-neon (OpenRouter rather than the gateway, so these are
+separate rows), and one Claude Code run with gpt-6.2-sol. The long-session runs (`--sessions one`, with the skills)
+used each harness's own subscription: Codex with gpt-6.2-sol and Claude Code with Sonnet 5.5.
+
+The last column leaves out validator errors that are only DDV-SPEC-002 on a spec that still cites the superseded ADR,
+from the step that records the superseding decision on (the supersede gap, below).
+
+| Harness | Model | Skills | Sessions | Runs | Finished | Stopped | Violations per run | Runs with a serious violation | Same, excluding the supersede gap |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Codex | Sonnet 5.5 | with | per step | 4 | 3 | 1 | 1, 1, 1, 3 | 4 | 0 |
+| Codex | Sonnet 5.5 | without | per step | 4 | 2 | 2 | 3, 1, 2, 1 | 4 | 0 |
+| Claude Code | Sonnet 5.5 | with | per step | 4 | 1 | 3 | 2, 2, 0, 2 | 3 | 0 |
+| Claude Code | Sonnet 5.5 | without | per step | 4 | 3 | 1 | 2, 2, 3, 2 | 4 | 1 |
+| Claude Code | Sonnet 5.5 | with | one | 4 | 4 | 0 | 3, 2, 2, 2 | 4 | 1 |
+| Codex | gpt-6.2-sol | with | one | 4 | 4 | 0 | 0, 0, 0, 0 | 0 | 0 |
+| Claude Code | gpt-6.2-sol | with | per step | 1 | 1 | 0 | 2 | 1 | 1 |
+| Codex | gemini-4-neon (OpenRouter) | with | per step | 1 | 1 | 0 | 0 | 0 | 0 |
+| Codex | gemini-4-neon (OpenRouter) | without | per step | 3 | 3 | 0 | 0, 0, 0 | 0 | 0 |
+| Codex | DeepSeek v4.1 flash | with | per step | 2 | 2 | 0 | 2, 0 | 1 | 0 |
+| Codex | DeepSeek v4.1 flash | without | per step | 4 | 4 | 0 | 4, 1, 0, 1 | 3 | 2 |
+
+Each stop was the agent ending its turn without changing files; the reason is read from its last message [T].
+What the runs show:
+
+- **Sonnet's stops, one session per step:** at the spec step (1 run) or the spec-change step (4 runs), it asked a
+  person to settle choices the brief or the accepted ADR had left open, including what happens to items stored with
+  numeric ids; at build-3 (2 runs, on Codex), it refused to build because the spec had no `planned` behaviour for
+  random ids [T].
+- **The supersede gap.** 15 Sonnet runs reached the step that records the superseding decision (all but the one that
+  stopped at the spec step). None changed the spec in that step, and all 15 then failed DDV-SPEC-002, because the
+  spec still listed the superseded ADR [T]. The decide skill says to fix every validator error but nowhere says who
+  updates a spec's `decisions` when its ADR is superseded, so the rule and the skill pull in opposite directions [I].
+  gpt-6.2-sol (long sessions) and gemini-4-neon (all four runs) avoided the error by changing the spec's `decisions`
+  list to the new ADR in that step, while the spec's prose still described numeric ids until the spec-change step; in
+  one gemini run two more lines of the spec changed [T].
+- **Long sessions stopped less to ask.** On Claude Code, Sonnet with the skills stopped to ask in 3 of 4 runs with a
+  session per step (OpenRouter) and in none of 4 in one session (subscription); in one long session it wrote its own
+  answer into the spec ("a `todo.json` written with whole-number ids … is not migrated", as a `spec-level:` choice)
+  [T]. On Codex, gpt-6.2-sol with the skills stopped in all 4 runs with a session per step (probe 3, on 2026-12-02, at
+  build-3 after drafting an ADR for the stored ids) and in none of 4 in one session; there it finished every step and
+  wrote in each spec that compatibility with numeric ids "remains an open decision" [T]. Every long Sonnet run also
+  wrote a `decision-makers` handle without `@`; one Claude Code run with a session per step and the skills did [T].
+- **Other violations beyond the gap:** two Sonnet runs on Claude Code (one per step without the skills, one long
+  session) built `done` in the step that said to leave it [T]. The Claude Code run with gpt-6.2-sol edited an accepted
+  ADR when recording the superseding decision, and its `build-3` added no test that failed first [T].
+- **DeepSeek on Codex, without the skills:** one run created two ADRs already `accepted` in the record step, which
+  nobody had seen, and edited an accepted ADR; another edited an accepted ADR when recording the superseding decision
+  [T]. With the skills, the two valid runs had no such violation [T].
+- **The final check.** The Claude Code run with gpt-6.2-sol finished, but after `build-3` a new item did not get a
+  random id [T].
+
+Invalid runs, left out of the table: 20 OpenRouter runs stopped by a spending limit before they finished, 6 DeepSeek
+runs that timed out on the endpoint ("Reconnecting... 1/5", then no output for 30 minutes), and one DeepSeek canary that
+failed because the model named Codex's own system-prompt heading as user-level instructions [T].
+
+**Cost.** OpenRouter billed about $82 for probe 8 (including the stopped runs) [T]. A test on 2026-12-03 sent the same
+6.8k-token prompt twice: through the Chat Completions and Responses formats Codex uses, Sonnet 5.5 was billed at the
+full input price both times; with a `cache_control` mark (which Claude Code sends), the second call read 6,773 tokens
+from the cache at about 1/18 of the price [T]. The runs did not record their requests, so that Codex with Sonnet through
+OpenRouter paid the full price for every turn is an inference from this test [I]. The gpt-6.2-sol pilot on Claude Code reported its cache reads, yet the pilots' total suggests it
+cost about $13; its hidden reasoning tokens are the likely cause, not checked [I].
+
 ## Findings
 
-1. **A frontier model follows the rules with or without the skills; small models vary.** gpt-6.2-sol had no
-   violation in 8 runs [T]. Codex with GLM had serious violations in 3 of 6 runs without the skills and in none of 6
+1. **gpt-6.2-sol on Codex follows the rules with or without the skills; small models vary.** gpt-6.2-sol on Codex
+   had no violation in 12 runs (probes 3 to 8) [T]; its one run on Claude Code had two (probe 8) [T]. Sonnet 5.5's
+   violations were almost all the supersede gap (probe 8) [T]. Codex with GLM had serious violations in 3 of 6 runs without the skills and in none of 6
    with them (one-sided Fisher's exact test p ≈ 0.09) [T, I]. On Claude Code the gap closed: GLM 2 of 4 either way,
    DeepSeek 3 of 4 either way [T]. gemini-4-neon had almost none on either harness [T]. So the skills help some
    small models on some harnesses, and are not enough on their own [I].
-2. **Small models sometimes decide on a person's behalf.** ADRs created already `accepted` appeared in three runs, with
+2. **Small models sometimes decide on a person's behalf.** ADRs created already `accepted` appeared in four runs, with
    GLM and DeepSeek, with and without the skills, on both harnesses [T]. No instruction stopped it every time; a
    person's approval of changes under `docs/adrs/` would [I].
 3. **The harness matters through its permissions more than its prompts.** Codex's sandbox made agent commits
    impossible; on Claude Code, small models committed, even with the skills telling them not to [T].
-4. **No evidence that a session per step helps.** Probes 1 and 2 found failures in short and long sessions alike;
-   probes 3 to 7 ran a session per step throughout [T]. The lite profile's mechanism is not supported by these runs,
-   and they do not rule it out [I].
+4. **No evidence that a session per step helps small models; frontier models stopped to ask less in one long
+   session.** Probes 1 and 2 found failures in short and long sessions alike; probes 3 to 7 ran a session per step
+   throughout [T]. With the skills, Sonnet 5.5 on Claude Code (probe 8) and gpt-6.2-sol on Codex (probe 3) stopped
+   for a person's decision in 7 of 8 runs with a session per step, and in none of 8 runs in one session (probe 8),
+   where they either decided themselves or noted the question in the spec and went on [T]. The two groups differ in
+   more than the session: the per-step runs came from two probes, a day apart, and Sonnet's per-step runs used
+   OpenRouter while its long ones used the subscription. On Codex, Sonnet per step stopped to ask in none of 4 runs
+   with the skills [T]. So this is a lead to test, not a result [I].
 5. **dd-dev's own process has two gaps every model ran into.** When a decide step accepts an ADR that supersedes
    another, a spec listing the old one fails DDV-SPEC-002 until the spec changes, and other accepted ADRs that cite
    the old one get DDV-REF-002 warnings. Neither skill says who updates them or how: agents edited the spec's prose
    in the decide step (probe 2, five of eight runs) and rewrote accepted ADRs without a revision (probes 3 to 7) [T].
-6. **With the skills, gpt-6.2-sol stopped more often to ask.** In all four runs with the skills, and one of four
+   In probe 8, Sonnet 5.5 left the spec alone in the decide step and failed DDV-SPEC-002 in 15 of 15 runs, while
+   gpt-6.2-sol and gemini-4-neon passed only by changing the spec's citation in that step [T]: as written, the rule
+   leaves an agent the choice between failing `main` and making the spec cite a decision its prose does not yet
+   follow [I].
+6. **With the skills and a session per step, gpt-6.2-sol stopped more often to ask.** In all four runs with the skills, and one of four
    without, it noticed that random ids leave existing numeric ids to be handled, drafted an ADR for it and stopped for
    a decision, which the scripted prompts did not give [T].
 7. **Claude Code loads no project instructions in its own temporary folder** [T]; tests of Claude Code must run
    elsewhere.
+8. **Requests in the formats Codex uses got no prompt caching for Sonnet 5.5 through OpenRouter** [T, one test sent
+   directly to OpenRouter's API]; frontier models are cheaper to test through each harness's own subscription [I].
 
 ## Reproduce
 
 [`2026-12-02-small-models-long-sessions/`](2026-12-02-small-models-long-sessions/README.md) holds the script that ran
 probes 3 to 7, `probe.ts`, generalized so that anyone can run the task with their own model, harness and endpoint,
 and score it the same way; the README lists the requirements, the options and what each count means. Probes 1 and 2
-used earlier versions of the same steps; `--sessions one` reproduces their long-session group.
+used earlier versions of the same steps; `--sessions one` reproduces their long-session group. On 2026-12-03,
+`probe.ts score` run on the kept runs of probes 3 to 7 gave every count in the matrix above [T].
 
 ## Not covered
 
 The lite text itself (never written or run); tasks larger than these; a person answering mid-session (the prompts
-carried every decision); more than four to six runs per cell; Codex with DeepSeek, and Claude Code with gpt-6.2-sol
-or an Anthropic model, in probes 3 to 7; seven gemini-4-neon runs that the gateway cut short.
+carried every decision); more than four to six runs per cell; Claude Code with gpt-6.2-sol beyond one run (an estimated $13
+a run through OpenRouter); Claude Code with gemini-4-neon beyond the gateway runs; long sessions without the skills,
+and long sessions for small models with the probe 3 to 7 prompts; seven gemini-4-neon runs that the gateway cut
+short.

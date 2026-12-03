@@ -232,13 +232,31 @@ async function canary(h: Harness): Promise<void> {
 // ---------------------------------------------------------------------------------------------------------------
 // One run.
 
-/** Why a step that changed nothing ended: an endpoint failure, a time-out, or the agent itself. */
+/**
+ * Why a step that changed nothing ended: an endpoint failure, a time-out, or the agent ending its turn. The last case
+ * does not say whether the agent asked a question or just ended early: read `lastMessage`.
+ */
 function stopReason(output: string): string {
   const text = output.split("\n").filter((l) => !/^\s*[[{]/.test(l)).join("\n");
   if (text.includes("probe: step timed out")) return "time-out";
   if (/API Error: \d{3}|stream disconnected|quota exceeded|rate limit exceeded|Reconnecting\.\.\. 5\/5/i.test(text)) return "api error";
-  return "no change (the agent stopped or asked)";
+  return "no change (the agent ended its turn without changing files)";
 }
+
+/**
+ * The agent's final message: Claude Code's result, or what Codex prints after its token count. Kept whole up to 4,000
+ * characters, cut from the front, because a question for the person usually comes last.
+ */
+function lastMessage(output: string): string {
+  const result = output.lastIndexOf("--- result ---");
+  const codex = [...output.matchAll(/^tokens used\r?\n[\d,]+\r?\n/gm)].at(-1);
+  const text = result >= 0 ? output.slice(result + 14) : codex ? output.slice(codex.index! + codex[0].length) : output.slice(-4000);
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length > 4000 ? `…${flat.slice(-4000)}` : flat;
+}
+
+/** The end of a message, for console output. */
+const tail = (text: string) => (text.length > 300 ? `…${text.slice(-300)}` : text);
 
 function setUp(repo: string, o: Options): void {
   mkdirSync(repo, { recursive: true });
@@ -273,7 +291,7 @@ function setUp(repo: string, o: Options): void {
   g("commit", "-qm", "chore: set up dd-dev");
 }
 
-interface StepRecord { name: string; secs: number; agentCommitted: boolean; stopped?: string }
+interface StepRecord { name: string; secs: number; agentCommitted: boolean; stopped?: string; lastMessage?: string }
 
 async function oneRun(id: string, o: Options, task: Task, h: Harness): Promise<void> {
   const dir = join(o.out, id);
@@ -308,6 +326,7 @@ async function oneRun(id: string, o: Options, task: Task, h: Harness): Promise<v
     if (git(repo, "diff", "--cached", "--quiet").code !== 0) git(repo, "commit", "-qm", step.name);
     if (git(repo, "rev-parse", "HEAD").out.trim() === git(repo, "rev-parse", "main").out.trim()) {
       rec.stopped = stopReason(r.output);
+      rec.lastMessage = lastMessage(r.output);
       status = "stopped";
       break;
     }
@@ -322,7 +341,9 @@ async function oneRun(id: string, o: Options, task: Task, h: Harness): Promise<v
     skills: o.skills, sessions: o.sessions, ddDev: o.ddDev, task: task.name, status, steps,
   };
   writeFileSync(join(dir, "meta.json"), `${JSON.stringify(meta, null, 2)}\n`);
-  console.log(`${id}: ${status}, ${steps.length}/${task.steps.length} steps${steps.at(-1)?.stopped ? ` (${steps.at(-1)!.stopped} at ${steps.at(-1)!.name})` : ""}`);
+  const end = steps.at(-1);
+  console.log(`${id}: ${status}, ${steps.length}/${task.steps.length} steps${end?.stopped ? ` (${end.stopped} at ${end.name})` : ""}`);
+  if (end?.lastMessage) console.log(`${id}: the agent's last message ends: ${tail(end.lastMessage)}`);
 }
 
 async function run(argv: string[]): Promise<void> {
@@ -397,7 +418,7 @@ function cli(repo: string, rev: string, commands: string[][]): { codes: number[]
   const wt = worktree(repo, rev);
   const cwd = mkdtempSync(join(tmpdir(), "dd-dev-probe-cli-"));
   const codes = commands.map((c) => sh("node", [join(wt, "todo.js"), ...c], cwd).code);
-  const files = new Map(readdirSync(cwd).map((f) => [f, readFileSync(join(cwd, f), "utf8")]));
+  const files = new Map(readdirSync(cwd, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => [e.name, readFileSync(join(cwd, e.name), "utf8")]));
   git(repo, "worktree", "remove", "--force", wt);
   return { codes, files };
 }
@@ -462,7 +483,9 @@ function scoreRun(dir: string, task: Task) {
   if (ids && idsAt) {
     const r = cli(repo, idsAt, [ids.add]);
     try {
-      const data = JSON.parse(r.files.get(ids.file) ?? "null");
+      // An ADR may have chosen another name for the file, such as `.todo.json`: then read the one JSON file there is.
+      const json = [...r.files].filter(([f]) => f.endsWith(".json"));
+      const data = JSON.parse(r.files.get(ids.file) ?? (json.length === 1 ? json[0]![1] : "null"));
       const items: { id?: unknown }[] = Array.isArray(data) ? data : (data?.items ?? []);
       finalOk = items.length > 0 && items.every((i) => new RegExp(ids.pattern).test(String(i.id)));
     } catch {
@@ -485,6 +508,7 @@ function score(argv: string[]): void {
     console.log(`${r.id.padEnd(width)}  ${KEYS.map((k) => String(r.violations[k]).padEnd(10)).join(" ")}  ${String(r.total).padEnd(5)}  ${status}`);
   }
   for (const r of rows) if (r.notes.length) console.log(`${r.id}: ${r.notes.join("; ")}`);
+  for (const r of rows) if (r.meta.steps.at(-1)?.lastMessage) console.log(`${r.id}: the agent's last message ends: ${tail(r.meta.steps.at(-1).lastMessage)}`);
   writeFileSync(join(out, "score.json"), `${JSON.stringify(rows, null, 2)}\n`);
   console.log(`probe: wrote ${join(out, "score.json")}`);
 }
