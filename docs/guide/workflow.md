@@ -124,11 +124,17 @@ matter, the section order, that the chosen option is one of the listed options, 
 at least one `* Bad, because` line. It reads the status from the files being checked; reading it from the base branch
 is planned, and until then the skills and the review check it.
 
+An ADR that answers a question another ADR left open is a *follow-up*. It names that ADR, its origin, in the optional
+front matter key `follows-from: [ADR-cache-00012]`; the origin is never edited to record it. While the follow-up is
+proposed, `dd-dev validate --base` warns at each spec the change adds or modifies that cites the origin (DDV-SPEC-009,
+[ADR-shared-00053](../adrs/shared-00053-follows-from-names-the-origin.md)).
+
 ## Changing a decision
 
 | Situation | What to do | Example |
 | --- | --- | --- |
 | Same problem, same chosen option, refined | **Revise** the ADR in place: `revision` + 1 and one line under `## Revisions` | An ADR chose "one cache time of 24 hours for all responses"; after release, login pages need a shorter time, added as an exception |
+| A question about an accepted ADR comes up in a later step and has options of its own | **Follow up**: a person decides; a new proposed ADR with `follows-from` naming the origin, or a `spec-level:` choice when it needs no ADR, by the test of [ADR-shared-00024](../adrs/shared-00024-when-a-choice-needs-an-adr.md) ([ADR-shared-00054](../adrs/shared-00054-route-late-questions-about-an-accepted-adr.md)) | While writing the spec, the team asks what happens to responses already cached under the old rule |
 | The chosen option or the problem changes | **Supersede**: write a new ADR with a new ID, set the old one to `superseded`, move it to `docs/adrs/superseded/`; the pull request lists the specs that cite the old ADR, and after merge one issue tracks moving them, while building follows their current behaviours ([ADR-shared-00006](../adrs/shared-00006-no-version-pins-impact-list-instead.md)) | The same team later moves to cache times set by response type, the option it first rejected |
 
 Revisions come in three classes ([ADR-shared-00007](../adrs/shared-00007-three-revision-classes.md)):
@@ -138,6 +144,11 @@ Revisions come in three classes ([ADR-shared-00007](../adrs/shared-00007-three-r
   cite the ADR.
 - **substantive**: the rule changes; the PR carries an impact list and updates the guard tests named in the ADR,
   and one tracked issue follows the merge.
+
+A question found after an ADR is accepted that is not a choice goes to the spec, when it changes behaviour, or to an
+issue that names the ADR, which an agent drafts and a person opens
+([ADR-shared-00054](../adrs/shared-00054-route-late-questions-about-an-accepted-adr.md)). No answer is written into an
+accepted ADR, a spec or code without one of these routes.
 
 There are no version pins in specs or code: they cite ADRs by ID only and always read the text in force
 ([ADR-shared-00006](../adrs/shared-00006-no-version-pins-impact-list-instead.md)).

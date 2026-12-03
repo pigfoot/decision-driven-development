@@ -32,6 +32,9 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
    * a choice in the change that needs an ADR and has none;
    * code that contradicts an accepted ADR, or changes a decision outside its own ADR;
    * a behaviour change that cites no spec;
+   * an answer to a question about an accepted ADR written into that ADR, a spec or code without a revision, a
+     supersede, a follow-up ADR with `follows-from`, or a `spec-level:` choice that says who decided it;
+   * a `follows-from` entry changed in an accepted ADR, or an ADR edited to list the ADRs that follow from it;
    * a behaviour made `active` whose test does not test its Given, When and Then, or did not fail without the
      change;
    * every error and warning the validator reports.

@@ -162,6 +162,20 @@ describe("what git decides", () => {
 
 describe("dd-dev validate --base on the command line", () => {
   const run = (...args: string[]) => spawnSync("bun", [CLI, ...args], { encoding: "utf8" });
+  test("BHV-validator-249: a change that only adds a proposed follow-up passes --strict", () => {
+    const g = fixtureRepo();
+    g.write("docs/adrs/shared-00003-follow-up.md", readFileSync(join(g.dir, "docs/adrs/shared-00002-second.md"), "utf8")
+      .replaceAll("ADR-shared-00002", "ADR-shared-00003")
+      .replace(/title: "[^"]*"/, 'title: "Follow up"')
+      .replace(/^# ADR-shared-00003: .*$/m, "# ADR-shared-00003: Follow up")
+      .replace("status: accepted", "status: proposed")
+      .replace("superseded-by: null\n", "superseded-by: null\nfollows-from: [ADR-shared-00001]\n"));
+    g.write("docs/adrs/index.md", generateIndex(loadRepository(g.dir)));
+    expect(validate(g.dir, { base: "main" }).findings.filter((f) => f.rule === "DDV-SPEC-009")).toEqual([]);
+    const r = run("validate", "--base", "main", "--strict", g.dir);
+    expect(r.stdout + r.stderr).not.toContain("DDV-");
+    expect(r.status).toBe(0);
+  });
   test("BHV-validator-036, BHV-validator-037: exit 0 with --base on a clean repository, exit 2 without a ref", () => {
     const g = fixtureRepo();
     expect(run("validate", "--base", "main", g.dir).status).toBe(0);

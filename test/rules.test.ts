@@ -94,6 +94,38 @@ describe("DDV-ADR-002 front matter schema", () => {
   });
 });
 
+describe("DDV-ADR-002 follows-from (ADR-shared-00053)", () => {
+  /** Give ADR2 the follows-from value `value`, and return the line it is on with its number. */
+  function followsFrom(value: string): { line: number; text: string } {
+    repo.edit(ADR2, "superseded-by: null\n", `superseded-by: null\nfollows-from: ${value}\n`);
+    const lines = repo.read(ADR2).split("\n");
+    const i = lines.findIndex((l) => l.startsWith("follows-from:"));
+    return { line: i + 1, text: lines[i]! };
+  }
+  const where = (rule: string): string[] => repo.findings().filter((f) => f.rule === rule).map((f) => `${f.file}:${f.line}:${f.column}`);
+
+  test("BHV-validator-241: a follows-from list that names an ADR", () => {
+    repo = makeRepo();
+    followsFrom("[ADR-shared-00001]");
+    expect(brief(repo.findings())).toEqual([]);
+  });
+  test("BHV-validator-242: an empty follows-from list", () => {
+    repo = makeRepo();
+    const { line, text } = followsFrom("[]");
+    expect(where("DDV-ADR-002")).toEqual([`${ADR2}:${line}:${text.indexOf("[") + 1}`]);
+  });
+  test("BHV-validator-243: a follows-from entry that is not an ADR ID", () => {
+    repo = makeRepo();
+    const { line, text } = followsFrom("[shared-00001]");
+    expect(where("DDV-ADR-002")).toEqual([`${ADR2}:${line}:${text.indexOf("shared-00001") + 1}`]);
+  });
+  test("BHV-validator-244: a repeated follows-from entry", () => {
+    repo = makeRepo();
+    const { line, text } = followsFrom("[ADR-shared-00001, ADR-shared-00001]");
+    expect(where("DDV-ADR-002")).toEqual([`${ADR2}:${line}:${text.lastIndexOf("ADR-shared-00001") + 1}`]);
+  });
+});
+
 describe("DDV-ADR-003 ID, scope, file name and title", () => {
   test("BHV-validator-011: malformed ID", () => {
     repo = makeRepo();
@@ -335,6 +367,12 @@ describe("DDV-REF-001 and DDV-REF-002 mentions", () => {
     repo = makeRepo();
     repo.write("AGENTS.md", "# AGENTS.md\n\nSee ADR-shared-00099.\n");
     expect(of("DDV-REF-001")).toEqual(["DDV-REF-001 error AGENTS.md:3"]);
+  });
+  test("BHV-validator-245: a follows-from entry that names no ADR", () => {
+    repo = makeRepo();
+    repo.edit(ADR2, "superseded-by: null\n", "superseded-by: null\nfollows-from: [ADR-shared-00099]\n");
+    expect(of("DDV-REF-001")).toEqual([`DDV-REF-001 error ${ADR2}:10`]);
+    expect(of("DDV-ADR-002")).toEqual([]);
   });
   test("BHV-validator-167: mentions inside code are ignored", () => {
     repo = makeRepo();

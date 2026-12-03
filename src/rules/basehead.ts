@@ -38,8 +38,38 @@ function newSupersededCitations(base: Pick<Repository, "specs">, head: Repositor
   return out;
 }
 
+/** DDV-SPEC-009: a spec the change adds or modifies cites an ADR that a proposed ADR names in `follows-from`
+ * (ADR-shared-00053). Everything is read from the head; the change only says which specs to check. */
+function openFollowUps(head: Repository, change: Change[]): Finding[] {
+  const out: Finding[] = [];
+  const followUps = new Map<string, string[]>();
+  for (const adr of adrsById(head).values()) {
+    if (adr.status !== "proposed" || !adr.id) continue;
+    const origins = (adr.file.front!.data as Record<string, unknown>)["follows-from"];
+    if (!Array.isArray(origins)) continue;
+    for (const origin of new Set(origins.filter((o): o is string => typeof o === "string"))) {
+      followUps.set(origin, [...(followUps.get(origin) ?? []), adr.id]);
+    }
+  }
+  if (followUps.size === 0) return out;
+  const changed = new Set(change.filter((c) => c.status !== "D").map((c) => c.path));
+  for (const spec of head.specs) {
+    if (!changed.has(spec.path) || !spec.front) continue;
+    for (const { id, index } of decisionsOf(spec)) {
+      const open = followUps.get(id);
+      if (!open) continue;
+      const names = [...open].sort().join(", ");
+      const what = open.length === 1 ? `a proposed follow-up, ${names}` : `proposed follow-ups: ${names}`;
+      out.push(finding("DDV-SPEC-009", "warning", spec.path, positionOf(spec.front, ["decisions", index]),
+        `${id} has ${what}.`,
+        `Ask a person whether to wait until each is accepted or rejected; meanwhile do not answer its question in this spec (dd-dev ADR-shared-00053).`));
+    }
+  }
+  return out;
+}
+
 /** DDV-BHV-008 to -012: behaviours compared between the merge base and the head (ADR-shared-00035); DDV-SPEC-008:
- * superseded ADRs a change adds to a spec (ADR-shared-00010). */
+ * superseded ADRs a change adds to a spec (ADR-shared-00010); DDV-SPEC-009: open follow-ups (ADR-shared-00053). */
 export function baseHeadRules(base: Pick<Repository, "specs">, head: Repository, change: Change[]): Finding[] {
   const out: Finding[] = [];
   const before = behaviourModel(base).byId;
@@ -96,5 +126,6 @@ export function baseHeadRules(base: Pick<Repository, "specs">, head: Repository,
       "Keep the block; retire the behaviour instead of deleting it (dd-dev ADR-shared-00035)."));
   }
   out.push(...newSupersededCitations(base, head));
+  out.push(...openFollowUps(head, change));
   return out;
 }
