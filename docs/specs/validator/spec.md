@@ -1235,6 +1235,16 @@ reports the chain.
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-REF-002 as a warning at that entry of `decisions`, naming ADR-shared-00003 as the ADR in force
 
+##### BHV-validator-238: Name no ADR in force when the chain does not end at an accepted ADR
+
+- Status: planned
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
+  and moved to `docs/adrs/superseded/`, ADR-shared-00002 has `status: proposed`, and the spec still lists
+  ADR-shared-00001 in `decisions`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-REF-002 as a warning at that entry of `decisions`, naming no ADR in force, and DDV-ADR-010 as an
+  error at the line of `superseded-by` in ADR-shared-00001
+
 #### DDV-SPEC-001: Spec front matter
 
 - Severity: error
@@ -1449,6 +1459,25 @@ base spec whose front matter has a YAML error.
   regenerated `docs/adrs/index.md`
 - When: `dd-dev validate --base` compares the head with the base
 - Then: it reports DDV-SPEC-008 as an error at that entry of `decisions` in `docs/specs/renamed/spec.md`
+
+##### BHV-validator-239: Count every superseded citation as new when the base spec does not parse
+
+- Status: planned
+- Given: a base whose spec `docs/specs/sample/spec.md` lists ADR-shared-00001 in `decisions` and has a YAML syntax
+  error in its front matter, and a head that passes `dd-dev validate`, where the head fixes that front matter,
+  supersedes ADR-shared-00001 by a new accepted ADR and moves it to `docs/adrs/superseded/`, and the change is those
+  files and the regenerated `docs/adrs/index.md`
+- When: `dd-dev validate --base` compares the head with the base
+- Then: it reports DDV-SPEC-008 as an error at that entry of `decisions`
+
+##### BHV-validator-240: Skip a head spec whose front matter does not parse
+
+- Status: planned
+- Given: a base that passes `dd-dev validate`, and a head where ADR-shared-00002 is superseded by a new accepted ADR and
+  moved to `docs/adrs/superseded/`, the spec `docs/specs/sample/spec.md` adds ADR-shared-00002 to `decisions` but has a
+  YAML syntax error in its front matter, and the change is those files and the regenerated `docs/adrs/index.md`
+- When: `dd-dev validate --base` compares the head with the base
+- Then: it reports no DDV-SPEC-008 finding
 
 #### DDV-BHV-001: Behaviour headings
 
