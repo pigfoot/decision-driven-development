@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**", "schema/**", "src/**", "test/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
 depends-on: [ADR-shared-00004, ADR-shared-00006, ADR-shared-00007, ADR-shared-00008, ADR-shared-00021, ADR-shared-00053, ADR-shared-00054]
 ---
@@ -166,16 +166,11 @@ workflow guide; its wording is not part of this decision.
 
 ### Confirmation
 
-None yet. Intended:
-
-* DDV-ADR-002 accepts the key and checks the form of its entries; DDV-REF-001 checks that each entry names an existing
-  ADR.
-* A new rule reports an ADR mentioned in decision text and missing from `depends-on`, as DDV-SPEC-006 does for specs.
-* New rules replace DDV-REF-002: one warns at a superseded `depends-on` entry and at a superseded `follows-from` entry
-  of a proposed ADR, and one keeps the warning outside ADRs.
-
-The behaviours are written in the validator spec and built in their own pull requests (ADR-shared-00035). That a
-person decided each revision of a dependent ADR is checked by review.
+DDV-ADR-002 checks the key and the form of its entries, and DDV-REF-001 that each entry names an ADR. DDV-ADR-014
+reports an ADR mentioned in decision text and missing from `depends-on`. DDV-REF-003 warns at a superseded ADR outside
+ADRs, and DDV-REF-004 at a superseded `depends-on` entry and at a proposed ADR's superseded `follows-from` entry; they
+replace the retired DDV-REF-002. Each has behaviours in the validator spec. That a person decided each revision of a
+dependent ADR is checked by review.
 
 ## Pros and Cons of the Options
 
@@ -313,3 +308,5 @@ dependent ADRs). The text naming DDV-REF-002 stays true until the build pull req
 * r1, 2026-12-04, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
 * r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
   the premises decided by @pigfoot on 2026-12-04.
+* r3, 2026-12-04, clarifying: the Confirmation names the rules now built; the rule is unchanged. Proposed by
+  Claude; accepted by @pigfoot on 2026-12-04.

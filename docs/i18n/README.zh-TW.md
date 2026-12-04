@@ -10,15 +10,15 @@
 
 [English](../../README.md) · 繁體中文 · [日本語](README.ja.md)
 
-> 本文翻譯自英文 [README](../../README.md)（0.0.1 版）。內容有出入時，以英文版為準。
+> 本文翻譯自英文 [README](../../README.md)（0.0.2 版）。內容有出入時，以英文版為準。
 
 `dd-dev` 是一套 **Decision-Driven Development**（DDD，不是 Domain-Driven Design）的工具，給程式碼由 AI agent
 撰寫的團隊使用。每個決策都是一份 ADR（Architecture Decision Record），保留被否決的選項和否決的理由。Spec 只能建立在
 已接受的 ADR 上，程式碼建立在 spec 上，由 validator 檢查這些關聯，而不是寄望 prompt 讓 agent 自己守住。
 
-> **狀態：0.0.1，早期版本。** validator、ADR index 產生器和 `dd-dev init` 都能用，測試在 Linux、macOS 和 Windows
+> **狀態：0.0.2，早期版本。** validator、ADR index 產生器和 `dd-dev init` 都能用，測試在 Linux、macOS 和 Windows
 > 上執行。五個工作流程 skill 已在 macOS 上的 Claude Code 和 Codex 端對端跑過。在 CI 裡執行 validator 的兩種
-> GitHub Actions 設定放在 [CI 指南](../guide/ci.md)。`dd-dev upgrade` 已經完成，會隨下一版發佈；CI 裡的 AI review job 還沒有做。請見[路線圖](#路線圖)。
+> GitHub Actions 設定放在 [CI 指南](../guide/ci.md)。`dd-dev upgrade` 可以把用較早版本設定的 repository 升級到新版；CI 裡的 AI review job 還沒有做。請見[路線圖](#路線圖)。
 
 ## 實際示範
 
@@ -218,8 +218,9 @@ spec。dd-dev 把決策連到 spec，再把 spec 連到證明它的測試。
 | Validator：靜態檢查、ADR index、對照 base 的 behaviour 規則（`--base`） | 完成 |
 | `dd-dev init`：`AGENTS.md`、template、proposed 狀態的流程 ADR、五個 skill | 完成，第一版 |
 | Validator：其他 base/head 規則（revision 遞增與分類、影響清單、gate path） | 規劃中，寫在 [validator spec](../specs/validator/spec.md) |
-| `dd-dev upgrade`：取代 skills，改過的檔案保留並在旁邊附上變動 | 完成，隨下一版發佈（[指南](../guide/getting-started.md#upgrade)） |
-| `dd-dev init`：pull request template，由 skills 填寫 | 完成，隨下一版發佈（[指南](../guide/getting-started.md#what-init-writes)） |
+| `dd-dev upgrade`：取代 skills，改過的檔案保留並在旁邊附上變動 | 完成（[指南](../guide/getting-started.md#upgrade)） |
+| `dd-dev init`：pull request template，由 skills 填寫 | 完成（[指南](../guide/getting-started.md#what-init-writes)） |
+| ADR 之間的連結：follow-up 用 `follows-from`，決策依賴的 ADR 用 `depends-on`；依賴的 ADR 被 supersede 時發出 warning | 完成（[工作流程](../guide/workflow.md)） |
 | `init` 的其餘部分（`CODEOWNERS`、config、lite profile） | 已設計 |
 | 給採用者的 CI workflow | GitHub Actions 已完成：[CI 指南](../guide/ci.md)裡有兩種可複製的設定 |
 | CI 裡的 AI review job，verdict 綁定它讀過的 ADR 內容 | 已設計（[ADR-shared-00013](../adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)） |

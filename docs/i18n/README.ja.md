@@ -10,17 +10,17 @@
 
 [English](../../README.md) · [繁體中文](README.zh-TW.md) · 日本語
 
-> この文書は英語版 [README](../../README.md)（0.0.1）の翻訳です。内容が異なる場合は英語版が優先されます。
+> この文書は英語版 [README](../../README.md)（0.0.2）の翻訳です。内容が異なる場合は英語版が優先されます。
 
 `dd-dev` は **Decision-Driven Development**（DDD。Domain-Driven Design ではありません）のためのツールキットで、
 AI エージェントがコードを書くチームを対象としています。すべての決定は ADR（Architecture Decision Record）として
 記録され、却下した選択肢とその理由も残ります。spec は承認済みの ADR だけに基づいて書き、コードは spec に基づいて書きます。
 プロンプト任せにせず、validator がこれらのつながりを検査します。
 
-> **ステータス：0.0.1、初期段階。** validator、ADR index の生成、`dd-dev init` は動作し、テストは Linux、macOS、
+> **ステータス：0.0.2、初期段階。** validator、ADR index の生成、`dd-dev init` は動作し、テストは Linux、macOS、
 > Windows で実行しています。5 つのワークフロー skill は、macOS 上の Claude Code と Codex で最初から最後まで通しで実行しました。
 > CI で validator を実行する 2 つの GitHub Actions 設定は [CI ガイド](../guide/ci.md)にあります。`dd-dev upgrade` は
-> 完成しており、次のリリースに含まれます。CI 上の AI レビュージョブはまだありません。
+> 以前のリリースで設定したリポジトリを新しいリリースに更新します。CI 上の AI レビュージョブはまだありません。
 > [ロードマップ](#ロードマップ)を参照してください。
 
 ## 実際の動き
@@ -224,8 +224,9 @@ spec は扱いません。dd-dev は決定を spec に、spec をそれを証明
 | validator：静的検査、ADR index、base と比べる behaviour のルール（`--base`） | 完了 |
 | `dd-dev init`：`AGENTS.md`、テンプレート、`proposed` 状態のプロセス ADR、5 つの skill | 完了（初版） |
 | validator：その他の base/head ルール（revision の増加と分類、影響リスト、gate path） | 計画中。[validator spec](../specs/validator/spec.md) に記載 |
-| `dd-dev upgrade`：skill を置き換え、編集済みのファイルは残して変更点を横に置く | 完了、次のリリースに含まれる（[ガイド](../guide/getting-started.md#upgrade)） |
-| `dd-dev init`：PR テンプレート（skill が記入する） | 完了、次のリリースに含まれる（[ガイド](../guide/getting-started.md#what-init-writes)） |
+| `dd-dev upgrade`：skill を置き換え、編集済みのファイルは残して変更点を横に置く | 完了（[ガイド](../guide/getting-started.md#upgrade)） |
+| `dd-dev init`：PR テンプレート（skill が記入する） | 完了（[ガイド](../guide/getting-started.md#what-init-writes)） |
+| ADR 間のリンク：follow-up には `follows-from`、決定が依存する ADR には `depends-on`。依存先が supersede されると warning | 完了（[ワークフロー](../guide/workflow.md)） |
 | `init` の残り（`CODEOWNERS`、設定、lite profile） | 設計済み |
 | 導入者向けの CI ワークフロー | GitHub Actions は完了：[CI ガイド](../guide/ci.md)にコピーして使える 2 つの設定 |
 | CI 上の AI レビュージョブ。判定は読んだ ADR の文面に結び付ける | 設計済み（[ADR-shared-00013](../adrs/shared-00013-verdict-bound-to-adr-blob-ids.md)） |

@@ -1,6 +1,6 @@
 {
   "name": "@decision-driven/dd-dev",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Decision-Driven Development (DDD) toolkit: ADRs, specs and a validator for teams whose code is written by AI agents",
   "license": "Apache-2.0",
   "repository": {
