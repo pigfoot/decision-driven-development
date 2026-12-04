@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["src/**", "test/**", "docs/specs/init/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-init-00001, ADR-init-00002, ADR-init-00004, ADR-init-00006, ADR-init-00007, ADR-init-00008, ADR-shared-00047]
 ---
 
 # ADR-init-00005: Get the pinned version's files by running its init in a temporary folder at upgrade time, and count a team file as unedited when it equals them
@@ -132,3 +133,5 @@ when drafting.
 ## Revisions
 
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

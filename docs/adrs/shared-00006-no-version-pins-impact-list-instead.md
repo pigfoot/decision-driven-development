@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 3
+revision: 4
 superseded-by: null
+depends-on: [ADR-shared-00005, ADR-shared-00010, ADR-shared-00033, ADR-shared-00035, ADR-shared-00055]
 ---
 
 # ADR-shared-00006: Cite ADRs by ID without version pins; handle drift with an impact list, guard tests and one issue per change of decision
@@ -61,7 +62,7 @@ it stops and asks a person whether to move the spec first.
 
 ### Confirmation
 
-None yet. Intended: a substantive revision PR, and a PR that accepts a superseding ADR, must include the generated impact list; a substantive revision PR also changes the guard tests named in the ADR's Confirmation section, or marks the decision not testable. A spec that still cites a superseded ADR is visible through DDV-REF-002 (ADR-shared-00010); the `ddd-build` skill says to stop on it, which is not checked.
+None yet. Intended: a substantive revision PR, and a PR that accepts a superseding ADR, must include the generated impact list; a substantive revision PR also changes the guard tests named in the ADR's Confirmation section, or marks the decision not testable. A spec that still cites a superseded ADR is visible through DDV-REF-003 (ADR-shared-00010), and an ADR that lists one in `depends-on` through DDV-REF-004 (ADR-shared-00055); the `ddd-build` skill says to stop on it, which is not checked.
 
 ## Pros and Cons of the Options
 
@@ -112,3 +113,6 @@ stops on specs that lag.
 * r3, 2026-12-04, substantive: direct citations in the impact list include the ADRs that list the ADR in `depends-on`
   (ADR-shared-00055), and the issue after a supersede also tracks those ADRs; a consequence updated. Proposed by
   Claude; accepted by @pigfoot on 2026-12-04.
+* r4, 2026-12-04, clarifying: names DDV-REF-003 and DDV-REF-004, which replace the retired DDV-REF-002, and
+  adds `depends-on` (ADR-shared-00055); the rule is unchanged. Entries from the decision text and premises decided by
+  @pigfoot on 2026-12-04.

@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "src/**", "test/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-shared-00009, ADR-shared-00010, ADR-shared-00014, ADR-shared-00022, ADR-shared-00034, ADR-shared-00035, ADR-shared-00041, ADR-shared-00051]
 ---
 
 # ADR-shared-00033: State a capability's behaviours in its spec as Given/When/Then blocks with an ID and status, cited by tests
@@ -182,3 +183,5 @@ the decision now.
   the files were committed.
 * r2, 2026-12-01, clarifying: the config's test globs add to and remove from the defaults, as ADR-shared-00051
   decides. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

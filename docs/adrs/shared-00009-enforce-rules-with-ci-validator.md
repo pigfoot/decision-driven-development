@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: [".github/**", "docs/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-shared-00049]
 ---
 
 # ADR-shared-00009: Enforce the workflow rules with a validator that runs in CI from the base branch
@@ -84,3 +85,4 @@ Teams cannot run CI on their repository host.
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
 * r2, 2026-12-01, clarifying: the Decision Outcome names ADR-shared-00049 and states that the checks catch mistakes,
   not a forged check by someone with write access; a consequence and the Confirmation updated. Decided by @pigfoot.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

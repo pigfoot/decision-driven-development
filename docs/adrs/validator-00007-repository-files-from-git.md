@@ -5,8 +5,9 @@ status: accepted
 scope: validator
 applies-to: ["src/**", "test/**", "docs/specs/validator/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00033, ADR-shared-00035, ADR-validator-00003, ADR-validator-00005, ADR-validator-00006]
 ---
 
 # ADR-validator-00007: Take a repository's files from git ls-files when its root has .git, and every file otherwise
@@ -114,3 +115,5 @@ the decision now.
 
 * r1, 2026-11-29, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-29, before the files were
   committed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

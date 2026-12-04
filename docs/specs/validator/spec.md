@@ -539,8 +539,10 @@ table is an index of those headings (ADR-shared-00036).
 | DDV-ADR-011 | warning | [One decision per ADR](#ddv-adr-011-one-decision-per-adr) |
 | DDV-ADR-012 | warning | [Scope names a capability](#ddv-adr-012-scope-names-a-capability) |
 | DDV-ADR-013 | error | [Valid applies-to entries](#ddv-adr-013-valid-applies-to-entries) |
+| DDV-ADR-014 | error | [Decision text mentions are in depends-on](#ddv-adr-014-decision-text-mentions-are-in-depends-on) |
 | DDV-REF-001 | error | [ADR mentions resolve](#ddv-ref-001-adr-mentions-resolve) |
-| DDV-REF-002 | warning | [No mention of a superseded ADR](#ddv-ref-002-no-mention-of-a-superseded-adr) |
+| DDV-REF-003 | warning | [No mention of a superseded ADR outside ADRs](#ddv-ref-003-no-mention-of-a-superseded-adr-outside-adrs) |
+| DDV-REF-004 | warning | [No superseded ADR in depends-on, or in a proposed ADR's follows-from](#ddv-ref-004-no-superseded-adr-in-depends-on-or-in-a-proposed-adrs-follows-from) |
 | DDV-SPEC-001 | error | [Spec front matter](#ddv-spec-001-spec-front-matter) |
 | DDV-SPEC-003 | error | [Link to the design file](#ddv-spec-003-link-to-the-design-file) |
 | DDV-SPEC-004 | error | [Spec location](#ddv-spec-004-spec-location) |
@@ -639,13 +641,13 @@ and trailing spaces on its `---` lines are allowed.
 
 Front matter matches the schema: required `id`, `title`, `status` (proposed, accepted, rejected, superseded), `scope`,
 `applies-to` (list of strings), `decision-makers` (list), `revision` (integer ≥ 1), `superseded-by` (string or null;
-its target is checked by DDV-ADR-010); optional `consulted`, `informed` and `follows-from`; no unknown keys. Empty
-front matter fails this rule.
+its target is checked by DDV-ADR-010); optional `consulted`, `informed`, `follows-from` and `depends-on`; no unknown
+keys. Empty front matter fails this rule.
 
 `follows-from` (ADR-shared-00053) is a non-empty list of distinct strings, each of the form `ADR-<scope>-<NNNNN>` that
 DDV-ADR-003 checks for `id`. An entry that has that form but names no ADR is reported by DDV-REF-001.
 
-Planned (ADR-shared-00055): the optional key `depends-on`, of the same form as `follows-from`. An entry that has that
+`depends-on` (ADR-shared-00055) has the same form as `follows-from`. An entry that has that
 form but names no ADR is reported by DDV-REF-001.
 
 ##### BHV-validator-007: Report a missing required key
@@ -710,7 +712,7 @@ form but names no ADR is reported by DDV-REF-001.
 
 ##### BHV-validator-254: Accept a depends-on list that names an ADR
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
   `depends-on: [ADR-shared-00001]`
 - When: `dd-dev validate` runs on the repository
@@ -718,21 +720,21 @@ form but names no ADR is reported by DDV-REF-001.
 
 ##### BHV-validator-255: Report an empty depends-on list
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has `depends-on: []`
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-ADR-002 as an error at the value of `depends-on`
 
 ##### BHV-validator-256: Report a depends-on entry that is not an ADR ID
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has `depends-on: [shared-00001]`
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-ADR-002 as an error at that entry of `depends-on`
 
 ##### BHV-validator-257: Report a repeated depends-on entry
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
   `depends-on: [ADR-shared-00001, ADR-shared-00001]`
 - When: `dd-dev validate` runs on the repository
@@ -1246,17 +1248,17 @@ finding per invalid entry, naming the first problem in this order.
 - Applies to: ADR files, except those in `docs/adrs/superseded/` and `docs/adrs/rejected/` (never edited again)
 - Source: ADR-shared-00055
 
-Planned (ADR-shared-00055). The *decision text* of an ADR is its Decision Outcome section before the section's first
+The *decision text* of an ADR is its Decision Outcome section before the section's first
 sub-heading, the lines DDV-ADR-006 reads the chosen option from. Every existing ADR mentioned outside code in the
 decision text is listed in `depends-on`, except the ADR's own ID and its predecessors: the ADRs whose chain of
 `superseded-by` links reaches this ADR. A mention is a match of `ADR-<scope>-<NNNNN>`, as for DDV-REF-001; a shortened
-second ID, such as `-00017` after a full ID, is not a mention. The finding is at the line of each mention whose ADR is
-missing from `depends-on` and names that ADR. A mention of an ADR that does not exist is reported by DDV-REF-001
+second ID, such as `-00017` after a full ID, is not a mention. The finding is at the first mention, on each line, of an
+ADR missing from `depends-on`, and names that ADR. A mention of an ADR that does not exist is reported by DDV-REF-001
 alone.
 
 ##### BHV-validator-258: Report a decision-text mention missing from depends-on
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that the decision text of ADR-shared-00002 mentions
   ADR-shared-00001, and ADR-shared-00002 has no `depends-on`
 - When: `dd-dev validate` runs on the repository
@@ -1264,7 +1266,7 @@ alone.
 
 ##### BHV-validator-259: Accept a decision-text mention listed in depends-on
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that the decision text of ADR-shared-00002 mentions
   ADR-shared-00001, and ADR-shared-00002 has `depends-on: [ADR-shared-00001]`
 - When: `dd-dev validate` runs on the repository
@@ -1272,7 +1274,7 @@ alone.
 
 ##### BHV-validator-260: Do not require mentions outside the decision text
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 mentions ADR-shared-00001 in its
   Context and under its Consequences, not in its decision text, and has no `depends-on`
 - When: `dd-dev validate` runs on the repository
@@ -1280,7 +1282,7 @@ alone.
 
 ##### BHV-validator-261: Do not require a predecessor, however far back
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002,
   which is in turn superseded by a new accepted ADR-shared-00003, both superseded ADRs moved to
   `docs/adrs/superseded/`, and the decision text of ADR-shared-00003 mentions ADR-shared-00001 and ADR-shared-00002,
@@ -1290,7 +1292,7 @@ alone.
 
 ##### BHV-validator-262: Do not check archived ADRs
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that an ADR in `docs/adrs/superseded/` mentions an
   existing ADR in its decision text and has no `depends-on`
 - When: `dd-dev validate` runs on the repository
@@ -1298,7 +1300,7 @@ alone.
 
 ##### BHV-validator-263: Ignore the ADR's own ID, mentions in code and shortened IDs
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that the decision text of ADR-shared-00002 has
   `` `ADR-shared-00001` `` in inline code and the text `ADR-shared-00002, -00001`, and ADR-shared-00002 has no
   `depends-on`
@@ -1307,7 +1309,7 @@ alone.
 
 ##### BHV-validator-264: Require a mention of an ADR of any status
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00003 is rejected and moved to
   `docs/adrs/rejected/`, and the decision text of ADR-shared-00002 mentions ADR-shared-00003, which ADR-shared-00002
   does not list in `depends-on`
@@ -1348,65 +1350,11 @@ Every `ADR-<scope>-<NNNNN>` mentioned outside code, front matter included, resol
 
 ##### BHV-validator-265: Report a depends-on entry that names no ADR
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00002 has
   `depends-on: [ADR-shared-00099]`, which does not exist
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-REF-001 as an error at the line of `depends-on`, and no DDV-ADR-002 finding
-
-#### DDV-REF-002: No mention of a superseded ADR
-
-- Severity: warning
-- Applies to: `AGENTS.md` and Markdown under `docs/`, except `docs/tasks/archive/`, the superseded ADR itself, its
-  successor, the index, and ADRs in `superseded/` and `rejected/` (never edited again)
-- Source: ADR-shared-00008, ADR-shared-00010
-
-No superseded ADR is mentioned. The finding names the ADR in force, the one at the end of the chain of
-`superseded-by` links, so that a spec that still cites a superseded ADR is told which ADR to move to. When the chain
-loops, names a missing ADR or ends at an ADR that is not accepted, the finding names no ADR in force; DDV-ADR-010
-reports the chain.
-
-Planned (ADR-shared-00055): in ADRs, a superseded ADR warns only at a `depends-on` entry that does not name a
-predecessor and at a proposed ADR's `follows-from` entry. DDV-REF-003 and DDV-REF-004 below replace this rule when they are built; this rule is then
-retired, since its applies-to changes (ADR-validator-00002). Its behaviours are retired now, because a behaviour may
-leave `active` only in a change to documents (ADR-shared-00035); BHV-validator-266 to -268 and -273 replace
-them.
-
-##### BHV-validator-099: Warn about mentions of a superseded ADR
-
-- Status: retired: replaced by BHV-validator-266 of DDV-REF-003, ADR-shared-00055
-- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
-  and moved to `docs/adrs/superseded/`, while `AGENTS.md`, the spec and ADR-shared-00002 still mention it
-- When: `dd-dev validate` runs on the repository
-- Then: it reports DDV-REF-002 as a warning at each mention in `AGENTS.md` and in the spec, front matter included, and
-  at none in ADR-shared-00002
-
-##### BHV-validator-100: Do not warn inside archived ADRs
-
-- Status: retired: replaced by BHV-validator-273 of DDV-REF-004, ADR-shared-00055
-- Given: a repository that passes `dd-dev validate`, changed so that ADRs in `docs/adrs/superseded/` and
-  `docs/adrs/rejected/` mention a superseded ADR
-- When: `dd-dev validate` runs on the repository
-- Then: it reports no DDV-REF-002 warning in those ADRs
-
-##### BHV-validator-230: Name the ADR at the end of a supersede chain
-
-- Status: retired: replaced by BHV-validator-267 of DDV-REF-003, ADR-shared-00055
-- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002,
-  which is in turn superseded by a new accepted ADR-shared-00003, both superseded ADRs moved to
-  `docs/adrs/superseded/`, while the spec still lists ADR-shared-00001 in `decisions`
-- When: `dd-dev validate` runs on the repository
-- Then: it reports DDV-REF-002 as a warning at that entry of `decisions`, naming ADR-shared-00003 as the ADR in force
-
-##### BHV-validator-238: Name no ADR in force when the chain does not end at an accepted ADR
-
-- Status: retired: replaced by BHV-validator-268 of DDV-REF-003, ADR-shared-00055
-- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
-  and moved to `docs/adrs/superseded/`, ADR-shared-00002 has `status: proposed`, and the spec still lists
-  ADR-shared-00001 in `decisions`
-- When: `dd-dev validate` runs on the repository
-- Then: it reports DDV-REF-002 as a warning at that entry of `decisions`, naming no ADR in force, and DDV-ADR-010 as an
-  error at the line of `superseded-by` in ADR-shared-00001
 
 #### DDV-REF-003: No mention of a superseded ADR outside ADRs
 
@@ -1414,14 +1362,14 @@ them.
 - Applies to: `AGENTS.md` and Markdown under `docs/`, except `docs/tasks/archive/`, the index and ADR files
 - Source: ADR-shared-00008, ADR-shared-00010, ADR-shared-00055
 
-Planned (ADR-shared-00055). No superseded ADR is mentioned. The finding names the ADR in force, the one at the end of
+No superseded ADR is mentioned. The finding names the ADR in force, the one at the end of
 the chain of `superseded-by` links, so that a spec that still cites a superseded ADR is told which ADR to move to.
 When the chain loops, names a missing ADR or ends at an ADR that is not accepted, the finding names no ADR in force;
 DDV-ADR-010 reports the chain. Mentions in ADRs are DDV-REF-004's.
 
 ##### BHV-validator-266: Warn about mentions of a superseded ADR outside ADRs
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
   and moved to `docs/adrs/superseded/`, while `AGENTS.md`, the spec, the Context of ADR-shared-00002 and the Context
   of an accepted ADR-shared-00003 still mention it
@@ -1431,7 +1379,7 @@ DDV-ADR-010 reports the chain. Mentions in ADRs are DDV-REF-004's.
 
 ##### BHV-validator-267: Name the ADR at the end of a supersede chain
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002,
   which is in turn superseded by a new accepted ADR-shared-00003, both superseded ADRs moved to
   `docs/adrs/superseded/`, while the spec still lists ADR-shared-00001 in `decisions`
@@ -1440,7 +1388,7 @@ DDV-ADR-010 reports the chain. Mentions in ADRs are DDV-REF-004's.
 
 ##### BHV-validator-268: Name no ADR in force when the chain does not end at an accepted ADR
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
   and moved to `docs/adrs/superseded/`, ADR-shared-00002 has `status: proposed`, and the spec still lists
   ADR-shared-00001 in `decisions`
@@ -1454,7 +1402,7 @@ DDV-ADR-010 reports the chain. Mentions in ADRs are DDV-REF-004's.
 - Applies to: ADR files, except those in `docs/adrs/superseded/` and `docs/adrs/rejected/` (never edited again)
 - Source: ADR-shared-00053, ADR-shared-00055
 
-Planned (ADR-shared-00055). No entry of `depends-on` names a superseded ADR, except a predecessor of the ADR (an ADR
+No entry of `depends-on` names a superseded ADR, except a predecessor of the ADR (an ADR
 whose chain of `superseded-by` links reaches it), and no entry of `follows-from` of an ADR with `status: proposed`
 names a superseded ADR. The entries of an accepted ADR's `follows-from`, and every other mention in an ADR, are not
 checked: they record history or a reason. The finding is at the entry and names the ADR in force, as DDV-REF-003 does.
@@ -1464,7 +1412,7 @@ finding names no ADR in force and its hint says to fix the chain first; DDV-ADR-
 
 ##### BHV-validator-269: Warn at a depends-on entry that names a superseded ADR
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by a new accepted
   ADR-shared-00003 and moved to `docs/adrs/superseded/`, while ADR-shared-00002 has `depends-on: [ADR-shared-00001]`
 - When: `dd-dev validate` runs on the repository
@@ -1473,7 +1421,7 @@ finding names no ADR in force and its hint says to fix the chain first; DDV-ADR-
 
 ##### BHV-validator-270: Do not warn at a predecessor in depends-on
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
   and moved to `docs/adrs/superseded/`, while ADR-shared-00002 has `depends-on: [ADR-shared-00001]`
 - When: `dd-dev validate` runs on the repository
@@ -1481,7 +1429,7 @@ finding names no ADR in force and its hint says to fix the chain first; DDV-ADR-
 
 ##### BHV-validator-271: Warn at a proposed ADR's follows-from entry that names a superseded ADR
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by a new accepted
   ADR-shared-00003 and moved to `docs/adrs/superseded/`, while a proposed ADR-shared-00004 has
   `follows-from: [ADR-shared-00001]`
@@ -1490,7 +1438,7 @@ finding names no ADR in force and its hint says to fix the chain first; DDV-ADR-
 
 ##### BHV-validator-272: Do not warn at an accepted ADR's follows-from entry
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by a new accepted
   ADR-shared-00003 and moved to `docs/adrs/superseded/`, while an accepted ADR-shared-00004 has
   `follows-from: [ADR-shared-00001]`
@@ -1499,7 +1447,7 @@ finding names no ADR in force and its hint says to fix the chain first; DDV-ADR-
 
 ##### BHV-validator-273: Do not warn inside archived ADRs
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADRs in `docs/adrs/superseded/` and
   `docs/adrs/rejected/` list a superseded ADR in `depends-on` and mention it in their text
 - When: `dd-dev validate` runs on the repository
@@ -1507,7 +1455,7 @@ finding names no ADR in force and its hint says to fix the chain first; DDV-ADR-
 
 ##### BHV-validator-274: Name no ADR in force at a depends-on entry when the chain is broken
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00003
   and moved to `docs/adrs/superseded/`, ADR-shared-00003 has `status: proposed`, and ADR-shared-00002 has
   `depends-on: [ADR-shared-00001]`
@@ -1654,8 +1602,8 @@ Every ADR mentioned outside code anywhere in the `## Choices` section is listed 
 - Source: ADR-shared-00010
 
 Every ADR in `decisions` that exists has `status: accepted` or `status: superseded` in the files being checked. A
-superseded one is not an error here, because one checkout cannot tell when the spec cited it: DDV-REF-002 (planned:
-DDV-REF-003) warns about it, and with `--base` DDV-SPEC-008 reports it when the change adds it. Reading the status from the base branch is
+superseded one is not an error here, because one checkout cannot tell when the spec cited it: DDV-REF-003 warns about
+it, and with `--base` DDV-SPEC-008 reports it when the change adds it. Reading the status from the base branch is
 planned (see Scope).
 
 ##### BHV-validator-231: Report a cited ADR that is proposed
@@ -1676,7 +1624,7 @@ planned (see Scope).
 
 ##### BHV-validator-233: Accept a cited ADR that is superseded
 
-- Status: planned
+- Status: active
 - Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001, which the spec lists in
   `decisions`, is superseded by ADR-shared-00002 and moved to `docs/adrs/superseded/`
 - When: `dd-dev validate` runs on the repository
@@ -2774,6 +2722,7 @@ IDs are never reused (ADR-validator-00002).
 | Retired rule | Replaced by |
 | --- | --- |
 | DDV-SPEC-002 | DDV-SPEC-007 and DDV-SPEC-008 (ADR-shared-00010, revision 2) |
+| DDV-REF-002 | DDV-REF-003 and DDV-REF-004 (ADR-shared-00055) |
 
 #### DDV-SPEC-002: Cited ADRs are accepted (retired)
 
@@ -2795,6 +2744,58 @@ DDV-SPEC-007 and DDV-SPEC-008 replace this rule. Its behaviour stays here so tha
 - When: `dd-dev validate` runs on the repository
 - Then: it reports DDV-SPEC-002 as an error at the line of `decisions`
 
+#### DDV-REF-002: No mention of a superseded ADR (retired)
+
+- Severity: warning
+- Applies to: `AGENTS.md` and Markdown under `docs/`, except `docs/tasks/archive/`, the superseded ADR itself, its
+  successor, the index, and ADRs in `superseded/` and `rejected/` (never edited again)
+- Source: ADR-shared-00008, ADR-shared-00010
+
+No superseded ADR is mentioned. The finding names the ADR in force, the one at the end of the chain of
+`superseded-by` links, so that a spec that still cites a superseded ADR is told which ADR to move to. When the chain
+loops, names a missing ADR or ends at an ADR that is not accepted, the finding names no ADR in force; DDV-ADR-010
+reports the chain.
+
+Retired: ADR-shared-00055 keeps the warning outside ADRs (DDV-REF-003) and, in ADRs, gives it only at a `depends-on`
+entry that does not name a predecessor and at a proposed ADR's `follows-from` entry (DDV-REF-004); its applies-to
+changed, so it has new IDs (ADR-validator-00002). Its behaviours stay here so that their IDs are not reused.
+
+##### BHV-validator-099: Warn about mentions of a superseded ADR
+
+- Status: retired: replaced by BHV-validator-266 of DDV-REF-003, ADR-shared-00055
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
+  and moved to `docs/adrs/superseded/`, while `AGENTS.md`, the spec and ADR-shared-00002 still mention it
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-REF-002 as a warning at each mention in `AGENTS.md` and in the spec, front matter included, and
+  at none in ADR-shared-00002
+
+##### BHV-validator-100: Do not warn inside archived ADRs
+
+- Status: retired: replaced by BHV-validator-273 of DDV-REF-004, ADR-shared-00055
+- Given: a repository that passes `dd-dev validate`, changed so that ADRs in `docs/adrs/superseded/` and
+  `docs/adrs/rejected/` mention a superseded ADR
+- When: `dd-dev validate` runs on the repository
+- Then: it reports no DDV-REF-002 warning in those ADRs
+
+##### BHV-validator-230: Name the ADR at the end of a supersede chain
+
+- Status: retired: replaced by BHV-validator-267 of DDV-REF-003, ADR-shared-00055
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002,
+  which is in turn superseded by a new accepted ADR-shared-00003, both superseded ADRs moved to
+  `docs/adrs/superseded/`, while the spec still lists ADR-shared-00001 in `decisions`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-REF-002 as a warning at that entry of `decisions`, naming ADR-shared-00003 as the ADR in force
+
+##### BHV-validator-238: Name no ADR in force when the chain does not end at an accepted ADR
+
+- Status: retired: replaced by BHV-validator-268 of DDV-REF-003, ADR-shared-00055
+- Given: a repository that passes `dd-dev validate`, changed so that ADR-shared-00001 is superseded by ADR-shared-00002
+  and moved to `docs/adrs/superseded/`, ADR-shared-00002 has `status: proposed`, and the spec still lists
+  ADR-shared-00001 in `decisions`
+- When: `dd-dev validate` runs on the repository
+- Then: it reports DDV-REF-002 as a warning at that entry of `decisions`, naming no ADR in force, and DDV-ADR-010 as an
+  error at the line of `superseded-by` in ADR-shared-00001
+
 ### Edge cases
 
 - An empty `docs/adrs/` is valid (a new repository).
@@ -2803,8 +2804,8 @@ DDV-SPEC-007 and DDV-SPEC-008 replace this rule. Its behaviour stays here so tha
 - A YAML error in an ADR stops the other DDV-ADR rules for that file, and the ADR counts as absent for the
   reference, spec and index rules, so citing it reports DDV-REF-001, and DDV-IDX-001 is not checked until it is fixed. A YAML error in a spec stops DDV-SPEC-007, DDV-SPEC-008,
   DDV-SPEC-009 and DDV-SPEC-006. Other files are still checked.
-- Mentions inside inline code spans or fenced code blocks are examples and are ignored by DDV-REF-001, DDV-REF-002,
-  DDV-SPEC-005 and DDV-SPEC-006, and, when they are built, by DDV-ADR-014 and DDV-REF-003; plain-text mentions are checked.
+- Mentions inside inline code spans or fenced code blocks are examples and are ignored by DDV-REF-001, DDV-REF-003,
+  DDV-ADR-014, DDV-SPEC-005 and DDV-SPEC-006; plain-text mentions are checked.
 - Markdown is read line by line. Recognised: `#` headings at the start of a line; `*` and `-` bullets at the start
   of a line, joined with their indented continuation lines (an indented bullet is neither a bullet nor a
   continuation); paragraphs, whose lines are joined; inline code spans within one line; fenced code blocks opened
@@ -3021,8 +3022,8 @@ DDV-SPEC-007 and DDV-SPEC-008 replace this rule. Its behaviour stays here so tha
   that read one checkout and those that compare a base and a head are kept apart (ADR-validator-00006) and a rule has
   one severity. A spec citation counts as already there when the same spec file on the base lists the same ID; a
   renamed spec counts as new, since a rename is a deletion and an addition (ADR-validator-00006).
-- spec-level: DDV-REF-002 keeps its ID when its message names the ADR at the end of the chain, since message text is
-  not part of the output interface (ADR-validator-00003).
+- spec-level: DDV-REF-002 kept its ID when its message began to name the ADR at the end of the chain, since message
+  text is not part of the output interface (ADR-validator-00003); DDV-REF-003 and DDV-REF-004 give that message now.
 - The `follows-from` key, its form, the existence check by DDV-REF-001, DDV-ADR-002 keeping its ID, and a warning
   with `--base` at a changed spec that cites an ADR with a proposed follow-up: ADR-shared-00053. DDV-ADR-002 keeps its
   ID because no file that passed it fails it now: the key was rejected as unknown before.
@@ -3033,10 +3034,11 @@ DDV-SPEC-007 and DDV-SPEC-008 replace this rule. Its behaviour stays here so tha
   (predecessors exempt), and, in ADRs, a warning about a superseded ADR only at a `depends-on` entry and at a proposed
   ADR's `follows-from` entry: ADR-shared-00055. DDV-ADR-002 keeps its ID, as for `follows-from`.
 - spec-level: DDV-REF-002 is replaced by two rules, because its applies-to changes (ADR-validator-00002): DDV-REF-003
-  for the files DDV-REF-002 checks other than ADRs, with today's check and hint, and DDV-REF-004 for ADRs, whose hint asks for a person's
-  decision instead of a new ID. The missing-entry check is DDV-ADR-014, an error like DDV-SPEC-006, reported at each
-  mention as DDV-SPEC-006 is. A shortened second ID such as `-00017` is not a mention, as for DDV-REF-001; none of
-  this repository's ADRs uses one in decision text.
+  for the files DDV-REF-002 checks other than ADRs, with today's check and hint, and DDV-REF-004 for ADRs, whose hint
+  asks for a person's decision instead of a new ID. The missing-entry check is DDV-ADR-014, an error like DDV-SPEC-006,
+  reported at the first mention of each missing ADR on a line, at the mention's column as DDV-REF-001 reports. A
+  shortened second ID such as `-00017` is not a mention, as for DDV-REF-001; none of this repository's ADRs uses one in
+  decision text.
 - spec-level: DDV-SKILL-001 is a warning, not an error: a missing or edited copy leaves the other harness working, and
   it never blocks a team that has chosen not to use one harness.
 - Behaviour blocks, their status, test files and citations: ADR-shared-00033; behaviour IDs and their pattern:

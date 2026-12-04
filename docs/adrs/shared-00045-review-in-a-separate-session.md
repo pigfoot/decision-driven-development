@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00012, ADR-shared-00044]
 ---
 
 # ADR-shared-00045: Review a change in a session that did not write it, and report the findings to the user until the review job exists
@@ -94,3 +95,5 @@ stated as the skill's own judgement, with the user deciding when unclear, as the
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

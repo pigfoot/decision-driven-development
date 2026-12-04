@@ -126,6 +126,95 @@ describe("DDV-ADR-002 follows-from (ADR-shared-00053)", () => {
   });
 });
 
+describe("DDV-ADR-002 depends-on (ADR-shared-00055)", () => {
+  /** Give ADR2 the depends-on value `value`, and return the line it is on with its number. */
+  function dependsOn(value: string): { line: number; text: string } {
+    repo.edit(ADR2, "superseded-by: null\n", `superseded-by: null\ndepends-on: ${value}\n`);
+    const lines = repo.read(ADR2).split("\n");
+    const i = lines.findIndex((l) => l.startsWith("depends-on:"));
+    return { line: i + 1, text: lines[i]! };
+  }
+
+  test("BHV-validator-254: a depends-on list that names an ADR", () => {
+    repo = makeRepo();
+    dependsOn("[ADR-shared-00001]");
+    expect(brief(repo.findings())).toEqual([]);
+  });
+  test("BHV-validator-255: an empty depends-on list", () => {
+    repo = makeRepo();
+    const { line, text } = dependsOn("[]");
+    expect(where("DDV-ADR-002")).toEqual([`${ADR2}:${line}:${text.indexOf("[") + 1}`]);
+  });
+  test("BHV-validator-256: a depends-on entry that is not an ADR ID", () => {
+    repo = makeRepo();
+    const { line, text } = dependsOn("[shared-00001]");
+    expect(where("DDV-ADR-002")).toEqual([`${ADR2}:${line}:${text.indexOf("shared-00001") + 1}`]);
+  });
+  test("BHV-validator-257: a repeated depends-on entry", () => {
+    repo = makeRepo();
+    const { line, text } = dependsOn("[ADR-shared-00001, ADR-shared-00001]");
+    expect(where("DDV-ADR-002")).toEqual([`${ADR2}:${line}:${text.lastIndexOf("ADR-shared-00001") + 1}`]);
+  });
+});
+
+describe("DDV-ADR-014 decision text mentions are in depends-on (ADR-shared-00055)", () => {
+  const CHOSEN = 'Chosen option: "Option A", because reason.';
+  /** Make ADR2's decision text say `text` after its chosen option, and return the line of that text. */
+  function decisionText(file: string, text: string): number {
+    repo.edit(file, CHOSEN, `${CHOSEN}\n\n${text}`);
+    return repo.read(file).split("\n").indexOf(text) + 1;
+  }
+
+  test("BHV-validator-258: a decision-text mention missing from depends-on", () => {
+    repo = makeRepo();
+    const line = decisionText(ADR2, "As ADR-shared-00001 says.");
+    expect(where("DDV-ADR-014")).toEqual([`${ADR2}:${line}:4`]);
+    expect(repo.findings().find((f) => f.rule === "DDV-ADR-014")?.message).toContain("ADR-shared-00001");
+  });
+  test("BHV-validator-259: a decision-text mention listed in depends-on", () => {
+    repo = makeRepo();
+    decisionText(ADR2, "As ADR-shared-00001 says.");
+    repo.edit(ADR2, "superseded-by: null\n", "superseded-by: null\ndepends-on: [ADR-shared-00001]\n");
+    expect(brief(repo.findings())).toEqual([]);
+  });
+  test("BHV-validator-260: mentions outside the decision text are not required", () => {
+    repo = makeRepo();
+    repo.edit(ADR2, "* Good, because good.", "* Good, because ADR-shared-00001 is kept.");
+    expect(of("DDV-ADR-014")).toEqual([]);
+  });
+  test("BHV-validator-261: a predecessor, however far back, is not required", () => {
+    repo = makeRepo();
+    const [first, second, third] = [adr(1, "superseded", "ADR-shared-00002"), adr(2, "superseded", "ADR-shared-00003"), adr(3, "accepted", null)];
+    repo.remove(ADR1);
+    repo.remove(ADR2);
+    repo.write("docs/adrs/superseded/shared-00001-first.md", first);
+    repo.write("docs/adrs/superseded/shared-00002-first.md", second);
+    repo.write("docs/adrs/shared-00003-first.md", third);
+    decisionText("docs/adrs/shared-00003-first.md", "It replaces ADR-shared-00001 and ADR-shared-00002.");
+    repo.writeIndex();
+    expect(of("DDV-ADR-014")).toEqual([]);
+  });
+  test("BHV-validator-262: archived ADRs are not checked", () => {
+    repo = makeRepo();
+    const moved = "docs/adrs/superseded/shared-00003-first.md";
+    repo.write(moved, adr(3, "superseded", "ADR-shared-00002"));
+    decisionText(moved, "As ADR-shared-00001 says.");
+    expect(of("DDV-ADR-014")).toEqual([]);
+  });
+  test("BHV-validator-263: the ADR's own ID, mentions in code and shortened IDs are ignored", () => {
+    repo = makeRepo();
+    decisionText(ADR2, "See `ADR-shared-00001`, and ADR-shared-00002, -00001.");
+    expect(of("DDV-ADR-014")).toEqual([]);
+  });
+  test("BHV-validator-264: a mention of an ADR of any status is required", () => {
+    repo = makeRepo();
+    repo.write("docs/adrs/rejected/shared-00003-first.md", adr(3, "rejected", null));
+    const line = decisionText(ADR2, "Unlike ADR-shared-00003.");
+    expect(of("DDV-ADR-014")).toEqual([`DDV-ADR-014 error ${ADR2}:${line}`]);
+    expect(repo.findings().find((f) => f.rule === "DDV-ADR-014")?.message).toContain("ADR-shared-00003");
+  });
+});
+
 describe("DDV-ADR-003 ID, scope, file name and title", () => {
   test("BHV-validator-011: malformed ID", () => {
     repo = makeRepo();
@@ -362,7 +451,7 @@ describe("DDV-ADR-013 applies-to entries", () => {
   });
 });
 
-describe("DDV-REF-001 and DDV-REF-002 mentions", () => {
+describe("DDV-REF-001, DDV-REF-003 and DDV-REF-004 mentions", () => {
   test("BHV-validator-097: mention of a missing ADR", () => {
     repo = makeRepo();
     repo.write("AGENTS.md", "# AGENTS.md\n\nSee ADR-shared-00099.\n");
@@ -379,14 +468,22 @@ describe("DDV-REF-001 and DDV-REF-002 mentions", () => {
     repo.write("AGENTS.md", "# AGENTS.md\n\nUse `ADR-cache-00012`.\n\n```\nADR-cache-00013\n```\n");
     expect(of("DDV-REF-001")).toEqual([]);
   });
-  test("BHV-validator-100: archived ADRs do not warn about superseded ADRs they mention", () => {
+  test("BHV-validator-265: a depends-on entry that names no ADR", () => {
     repo = makeRepo();
-    repo.write("docs/adrs/superseded/shared-00003-first.md", adr(3, "superseded", "ADR-shared-00004"));
-    repo.write("docs/adrs/superseded/shared-00004-first.md", adr(4, "superseded", "ADR-shared-00002"));
-    repo.write("docs/adrs/rejected/shared-00005-first.md", adr(5, "rejected", null).replace("Text.", "Was meant to replace ADR-shared-00004."));
-    expect(of("DDV-REF-002").filter((f) => f.includes("docs/adrs/superseded/") || f.includes("docs/adrs/rejected/"))).toEqual([]);
+    repo.edit(ADR2, "superseded-by: null\n", "superseded-by: null\ndepends-on: [ADR-shared-00099]\n");
+    expect(of("DDV-REF-001")).toEqual([`DDV-REF-001 error ${ADR2}:10`]);
+    expect(of("DDV-ADR-002")).toEqual([]);
   });
-  test("BHV-validator-230: REF-002 names the ADR at the end of a supersede chain", () => {
+  test("BHV-validator-266: mentions of a superseded ADR warn outside ADRs only", () => {
+    repo = makeRepo();
+    const [first, third] = [adr(1, "superseded", "ADR-shared-00002"), adr(3, "accepted", null).replace("## Decision Drivers", "Builds on ADR-shared-00001.\n\n## Decision Drivers")];
+    repo.remove(ADR1);
+    repo.write("docs/adrs/superseded/shared-00001-first.md", first);
+    repo.write("docs/adrs/shared-00003-first.md", third);
+    repo.writeIndex();
+    expect(of("DDV-REF-003")).toEqual(["DDV-REF-003 warning AGENTS.md:3", `DDV-REF-003 warning ${SPEC}:4`, `DDV-REF-003 warning ${SPEC}:11`]);
+  });
+  test("BHV-validator-267: REF-003 names the ADR at the end of a supersede chain", () => {
     repo = makeRepo();
     const [first, second, third] = [adr(1, "superseded", "ADR-shared-00002"), adr(2, "superseded", "ADR-shared-00003"), adr(3, "accepted", null)];
     repo.remove(ADR1);
@@ -395,10 +492,10 @@ describe("DDV-REF-001 and DDV-REF-002 mentions", () => {
     repo.write("docs/adrs/superseded/shared-00002-first.md", second);
     repo.write("docs/adrs/shared-00003-first.md", third);
     repo.writeIndex();
-    const atDecisions = repo.findings().filter((f) => f.rule === "DDV-REF-002" && f.file === SPEC && f.line === 4);
+    const atDecisions = repo.findings().filter((f) => f.rule === "DDV-REF-003" && f.file === SPEC && f.line === 4);
     expect(atDecisions.map((f) => f.message)).toEqual(["ADR-shared-00001 is superseded; the ADR in force is ADR-shared-00003."]);
   });
-  test("BHV-validator-238: REF-002 names no ADR in force when the chain ends at a proposed ADR", () => {
+  test("BHV-validator-268: REF-003 names no ADR in force when the chain ends at a proposed ADR", () => {
     repo = makeRepo();
     const [first, second] = [adr(1, "superseded", "ADR-shared-00002"), repo.read(ADR2).replace("status: accepted", "status: proposed")];
     const moved = "docs/adrs/superseded/shared-00001-first.md";
@@ -406,17 +503,88 @@ describe("DDV-REF-001 and DDV-REF-002 mentions", () => {
     repo.write(moved, first);
     repo.write(ADR2, second);
     repo.writeIndex();
-    const atDecisions = repo.findings().filter((f) => f.rule === "DDV-REF-002" && f.file === SPEC && f.line === 4);
+    const atDecisions = repo.findings().filter((f) => f.rule === "DDV-REF-003" && f.file === SPEC && f.line === 4);
     expect(atDecisions.map((f) => f.message)).toEqual(["ADR-shared-00001 is superseded, and its supersede chain does not end at an accepted ADR."]);
     const line = first.split("\n").findIndex((l) => l.startsWith("superseded-by:")) + 1;
     expect(of("DDV-ADR-010")).toContain(`DDV-ADR-010 error ${moved}:${line}`);
   });
-  test("BHV-validator-099: mention of a superseded ADR", () => {
-    repo = makeRepo();
-    const text = repo.read(ADR1).replace("status: accepted", "status: superseded").replace("superseded-by: null", "superseded-by: ADR-shared-00002");
+
+  /** ADR-shared-00001 superseded by an accepted (or `status`) ADR-shared-00003, both in place. */
+  function supersedeFirstBy3(status = "accepted"): void {
+    const [first, third] = [adr(1, "superseded", "ADR-shared-00003"), adr(3, status, null)];
     repo.remove(ADR1);
-    repo.write("docs/adrs/superseded/shared-00001-first.md", text);
-    expect(of("DDV-REF-002")).toEqual(["DDV-REF-002 warning AGENTS.md:3", `DDV-REF-002 warning ${SPEC}:4`, `DDV-REF-002 warning ${SPEC}:11`]);
+    repo.write("docs/adrs/superseded/shared-00001-first.md", first);
+    repo.write("docs/adrs/shared-00003-first.md", third);
+    repo.writeIndex();
+  }
+  /** Add `key: [ADR-shared-00001]` to a file's front matter; return "file:line:column" of the entry. */
+  function listFirst(file: string, key: string): string {
+    repo.edit(file, "revision: 1\n", `revision: 1\n${key}: [ADR-shared-00001]\n`);
+    const lines = repo.read(file).split("\n");
+    const i = lines.findIndex((l) => l.startsWith(`${key}:`));
+    return `${file}:${i + 1}:${lines[i]!.indexOf("ADR-shared-00001") + 1}`;
+  }
+
+  test("BHV-validator-269: a depends-on entry that names a superseded ADR", () => {
+    repo = makeRepo();
+    supersedeFirstBy3();
+    const at = listFirst(ADR2, "depends-on");
+    expect(where("DDV-REF-004")).toEqual([at]);
+    expect(repo.findings().find((f) => f.rule === "DDV-REF-004")?.message).toContain("ADR-shared-00003");
+    expect(of("DDV-REF-003").filter((f) => f.includes(ADR2))).toEqual([]);
+  });
+  test("BHV-validator-270: a predecessor in depends-on does not warn", () => {
+    repo = makeRepo();
+    const first = adr(1, "superseded", "ADR-shared-00002");
+    repo.remove(ADR1);
+    repo.write("docs/adrs/superseded/shared-00001-first.md", first);
+    listFirst(ADR2, "depends-on");
+    expect(of("DDV-REF-004")).toEqual([]);
+  });
+  test("BHV-validator-271: a proposed ADR's follows-from entry that names a superseded ADR", () => {
+    repo = makeRepo();
+    const text = adr(4, "proposed", null);
+    supersedeFirstBy3();
+    const fourth = "docs/adrs/shared-00004-first.md";
+    repo.write(fourth, text);
+    repo.writeIndex();
+    const at = listFirst(fourth, "follows-from");
+    expect(where("DDV-REF-004")).toEqual([at]);
+    expect(repo.findings().find((f) => f.rule === "DDV-REF-004")?.message).toContain("ADR-shared-00003");
+  });
+  test("BHV-validator-272: an accepted ADR's follows-from entry does not warn", () => {
+    repo = makeRepo();
+    const text = adr(4, "accepted", null);
+    supersedeFirstBy3();
+    const fourth = "docs/adrs/shared-00004-first.md";
+    repo.write(fourth, text);
+    repo.writeIndex();
+    listFirst(fourth, "follows-from");
+    expect(of("DDV-REF-004")).toEqual([]);
+    expect(of("DDV-REF-003").filter((f) => f.includes(fourth))).toEqual([]);
+  });
+  test("BHV-validator-273: archived ADRs do not warn", () => {
+    repo = makeRepo();
+    const [four, five] = [adr(4, "superseded", "ADR-shared-00003").replace("Text.", "Rests on ADR-shared-00001."), adr(5, "rejected", null).replace("Text.", "Rests on ADR-shared-00001.")];
+    supersedeFirstBy3();
+    const archived = "docs/adrs/superseded/shared-00004-first.md";
+    const rejected = "docs/adrs/rejected/shared-00005-first.md";
+    repo.write(archived, four);
+    repo.write(rejected, five);
+    listFirst(archived, "depends-on");
+    listFirst(rejected, "depends-on");
+    const inArchive = (f: string) => f.includes("docs/adrs/superseded/") || f.includes("docs/adrs/rejected/");
+    expect([...of("DDV-REF-004"), ...of("DDV-REF-003")].filter(inArchive)).toEqual([]);
+  });
+  test("BHV-validator-274: a depends-on entry names no ADR in force when the chain is broken", () => {
+    repo = makeRepo();
+    supersedeFirstBy3("proposed");
+    const at = listFirst(ADR2, "depends-on");
+    expect(where("DDV-REF-004")).toEqual([at]);
+    expect(repo.findings().find((f) => f.rule === "DDV-REF-004")?.message).toContain("does not end at an accepted ADR");
+    const moved = "docs/adrs/superseded/shared-00001-first.md";
+    const line = repo.read(moved).split("\n").findIndex((l) => l.startsWith("superseded-by:")) + 1;
+    expect(of("DDV-ADR-010")).toContain(`DDV-ADR-010 error ${moved}:${line}`);
   });
 });
 
@@ -447,13 +615,13 @@ describe("DDV-SPEC rules", () => {
     expect(of("DDV-SPEC-007")).toEqual([`DDV-SPEC-007 error ${SPEC}:4`]);
     expect(where("DDV-SPEC-007")).toEqual([entry("ADR-shared-00001")]);
   });
-  test("BHV-validator-233: SPEC-007 accepts a cited ADR that is superseded; REF-002 warns", () => {
+  test("BHV-validator-233: SPEC-007 accepts a cited ADR that is superseded; REF-003 warns", () => {
     repo = makeRepo();
     const text = repo.read(ADR1).replace("status: accepted", "status: superseded").replace("superseded-by: null", "superseded-by: ADR-shared-00002");
     repo.remove(ADR1);
     repo.write("docs/adrs/superseded/shared-00001-first.md", text);
     expect(of("DDV-SPEC-007")).toEqual([]);
-    expect(of("DDV-REF-002")).toContain(`DDV-REF-002 warning ${SPEC}:4`);
+    expect(of("DDV-REF-003")).toContain(`DDV-REF-003 warning ${SPEC}:4`);
   });
   test("BHV-validator-105: SPEC-003 design.md not linked", () => {
     repo = makeRepo();

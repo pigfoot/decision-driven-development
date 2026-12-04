@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00006]
 ---
 
 # ADR-shared-00005: Change a decision only in the ADR that owns it
@@ -65,3 +66,4 @@ Cross-cutting changes become common enough that editing every owning ADR is impr
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

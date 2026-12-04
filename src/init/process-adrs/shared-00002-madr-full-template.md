@@ -44,9 +44,10 @@ choice, and the extra writing falls mostly on the agents that draft the ADRs.
   least one "Bad, because" line each; More Information (optional); Revisit when; Revisions.
 * Front matter: `id`, `title`, `status`, `scope`, `applies-to` (path globs of the files the decision governs, such
   as `["src/billing/**"]`; `["**"]` for the whole repository), `decision-makers`, `revision`, `superseded-by`;
-  `consulted`, `informed` and `follows-from` are optional; `follows-from` lists the ADRs whose open question this one
-  answers. MADR's own front matter (`date` and the like) is not used, so a plain MADR file needs this front matter
-  added.
+  `consulted`, `informed`, `follows-from` and `depends-on` are optional; `follows-from` lists the ADRs whose open
+  question this one answers, and `depends-on` the ADRs this decision rests on, including every ADR its Decision
+  Outcome mentions before its first sub-heading. MADR's own front matter (`date` and the like) is not used, so a
+  plain MADR file needs this front matter added.
 
 ### Consequences
 

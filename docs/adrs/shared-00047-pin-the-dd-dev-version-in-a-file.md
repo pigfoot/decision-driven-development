@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-init-00001, ADR-init-00002, ADR-init-00003, ADR-shared-00009]
 ---
 
 # ADR-shared-00047: Pin the dd-dev version an adopter runs in .dd-dev/version, which dd-dev manages
@@ -87,3 +88,5 @@ no ADR decided. Claude proposed the three options and recommended the file; @pig
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

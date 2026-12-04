@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**", "schema/**", "src/**", "test/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-shared-00024, ADR-shared-00055, ADR-validator-00006]
 ---
 
 # ADR-shared-00053: Name a follow-up ADR's origin in an optional follows-from front matter list, and warn when a change touches a spec that cites an ADR with a proposed follow-up
@@ -210,3 +211,5 @@ accepted by @pigfoot on 2026-12-04, together with ADR-shared-00055.
 * r2, 2026-12-04, substantive: an accepted follow-up's `follows-from` entries never warn, and a proposed follow-up's
   entry that names a superseded ADR warns, as ADR-shared-00055 decides for item 5 of the brief; the Bad consequence and
   the Revisit-when trigger about item 5 are removed. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

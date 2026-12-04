@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["docs/specs/**", "src/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00014, ADR-shared-00015]
 ---
 
 # ADR-init-00001: init states the process rules in AGENTS.md with links to dd-dev's reasons by default, or as proposed ADRs
@@ -152,3 +153,5 @@ dd-dev's own ADRs.
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["package.json", "src/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00019]
 ---
 
 # ADR-shared-00020: Validate front matter, verdict records and config with Zod 4
@@ -102,3 +103,5 @@ Bundle size or start-up time becomes a problem for adopters, or Zod releases a b
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

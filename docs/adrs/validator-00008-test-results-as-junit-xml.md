@@ -5,8 +5,9 @@ status: accepted
 scope: validator
 applies-to: ["src/**", "test/**", "docs/specs/validator/**", "package.json"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00028, ADR-shared-00037, ADR-shared-00038, ADR-shared-00039, ADR-validator-00001]
 ---
 
 # ADR-validator-00008: Read test results as JUnit XML from a --results folder with head, base-side and mutation reports
@@ -110,3 +111,5 @@ ADR.
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

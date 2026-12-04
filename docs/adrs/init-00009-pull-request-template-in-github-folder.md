@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["src/init/**", "test/**", "docs/specs/init/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-init-00002, ADR-init-00006, ADR-init-00008, ADR-init-00010, ADR-init-00012]
 ---
 
 # ADR-init-00009: Write the pull request template to .github/pull_request_template.md as a team file, unless the repository has one
@@ -103,3 +104,5 @@ into ADR-init-00012.
 ## Revisions
 
 * r1, 2026-12-02, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-02.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "src/**", "test/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00037]
 ---
 
 # ADR-shared-00039: Warn when a newly active behaviour's tests pass on the base side, unless a mutation patch makes them fail
@@ -101,3 +102,4 @@ contradiction error and keeping the patch with the tests were added by Claude wh
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["src/**", "test/**", "docs/specs/init/**", "docs/guide/**", "README.md", "docs/i18n/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-init-00005, ADR-shared-00028, ADR-shared-00047, ADR-validator-00003]
 ---
 
 # ADR-init-00004: Upgrade a repository with dd-dev upgrade, run as the version to upgrade to: npx @decision-driven/dd-dev@latest upgrade
@@ -108,3 +109,5 @@ running the pinned version.
 ## Revisions
 
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

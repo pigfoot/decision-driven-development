@@ -43,6 +43,11 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
      origin, left open; leave the key out otherwise. Never edit the origin to record it. The entries may change while
      the ADR is proposed, never after it is accepted. A supersede does not use the key: it names the old ADR in its
      Context.
+   * `depends-on: [<ADR>, ...]` in the front matter, listing every ADR this decision rests on. Every ADR you mention
+     in the decision text (Decision Outcome before its first sub-heading) must be listed; name the ADR it supersedes
+     in Context, not in the decision text. Mention there only ADRs the decision rests on, and give reasons and history
+     elsewhere. Also list a premise you state in Context when the decision would need review if that ADR were
+     replaced.
 6. **Ask the user** to decide, one question at a time, with your recommendation and its reasons. Never set
    `accepted` or `rejected` yourself. When the user decides, set the status, add the people
    who decided to `decision-makers`, and record in More Information who decided what. The Revisions line names them
@@ -58,9 +63,13 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
      an ADR, a follow-up ADR with `follows-from`, in its own pull request; otherwise a `spec-level:` choice in the spec.
      When the user cannot decide a follow-up at once, its pull request may merge with it still proposed.
    * A change to the rule of an accepted ADR, by a revision that changes the rule or by a supersede, lists in its pull
-     request the specs and documents that cite the ADR. Draft the text of one issue that tracks moving them and put it
-     in `.dd-dev/HANDOFF.md`, for the person who authored the pull request to open after merge. The specs move in
-     their own `ddd-spec` step.
+     request the specs and documents that cite the ADR, and the ADRs that list it in `depends-on`. Draft the text of
+     one issue that tracks moving them and put it in `.dd-dev/HANDOFF.md`, for the person who authored the pull
+     request to open after merge. The specs move in their own `ddd-spec` step.
+   * For each ADR that lists a superseded ADR in `depends-on` (DDV-REF-004), ask the user whether its decision still
+     holds with the ADR in force: if it does, a revision replaces the entry and any mention in its decision text; if
+     not, a revision that changes or removes the dependency, a supersede, or a follow-up ADR. Never replace the ID on
+     your own.
 8. Run `npx @decision-driven/dd-dev@{{version}} index --write`, then
    `npx @decision-driven/dd-dev@{{version}} validate`, and fix every error.
 

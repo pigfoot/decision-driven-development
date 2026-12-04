@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-shared-00006, ADR-shared-00010, ADR-shared-00021]
 ---
 
 # ADR-shared-00023: Keep decisions in ADRs and behaviour in specs, linked many-to-many through the spec's decisions list
@@ -88,3 +89,5 @@ Feature-level ADRs become so numerous that the index stops being useful, even wi
 * r2, 2026-12-04, clarifying: the gate is worded as in ADR-shared-00010 revision 2, and the Confirmation names
   DDV-SPEC-007 and DDV-SPEC-008, which replaced DDV-SPEC-002; the rule is unchanged. Proposed by Claude; accepted by
   @pigfoot on 2026-12-04.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

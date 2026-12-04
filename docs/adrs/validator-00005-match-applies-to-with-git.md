@@ -5,8 +5,9 @@ status: accepted
 scope: validator
 applies-to: ["package.json", "src/**", "test/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00009, ADR-shared-00019, ADR-shared-00031]
 ---
 
 # ADR-validator-00005: Match applies-to entries by running git with a :(glob) pathspec, hardened for untrusted entries
@@ -116,3 +117,5 @@ for accepted entries regresses.
 ## Revisions
 
 * r1, 2026-11-29, initial (proposed by Claude). Accepted by @pigfoot on 2026-11-29.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

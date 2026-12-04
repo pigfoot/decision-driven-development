@@ -66,6 +66,15 @@
         "pattern": "^ADR-([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\\d{5})$"
       },
       "uniqueItems": true
+    },
+    "depends-on": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ADR-([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\\d{5})$"
+      },
+      "uniqueItems": true
     }
   },
   "required": [

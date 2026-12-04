@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "src/**", "test/**", ".github/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00009, ADR-shared-00012, ADR-shared-00033, ADR-shared-00034, ADR-shared-00037, ADR-shared-00038, ADR-shared-00039]
 ---
 
 # ADR-shared-00035: Change a behaviour's text and prove it in separate PRs, checked by base/head rules first and a review agent later
@@ -145,3 +146,5 @@ the decision now.
 
 * r1, 2026-11-29, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-29, in the explore session, before
   the files were committed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

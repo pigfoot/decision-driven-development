@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-shared-00043, ADR-shared-00052, ADR-validator-00002, ADR-validator-00003]
 ---
 
 # ADR-shared-00048: Reject an invalid config: a tool failure when it applies, an error finding when a pull request introduces it
@@ -94,3 +95,5 @@ ADR-shared-00052; this revision was accepted with it.
 * r2, 2026-12-01, substantive: a pull request that changes the pinned version has its config checked against that
   version's published schema (ADR-shared-00052), which settles the open upgrade question. Proposed by Claude;
   accepted by @pigfoot on 2026-12-01.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

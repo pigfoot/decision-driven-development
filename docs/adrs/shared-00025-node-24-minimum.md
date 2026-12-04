@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["package.json", "src/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00019]
 ---
 
 # ADR-shared-00025: Support Node 24 and later
@@ -74,3 +75,5 @@ Node 24 leaves support (2028-04-30), or adopters ask for an older version.
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

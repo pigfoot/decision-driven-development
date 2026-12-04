@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-shared-00009, ADR-shared-00025, ADR-shared-00043, ADR-shared-00047, ADR-validator-00006]
 ---
 
 # ADR-shared-00049: Offer adopters two GitHub Actions setups that run the base's dd-dev: workflow_run, whose workflows a pull request cannot edit, and pull_request, whose workflow it can
@@ -162,3 +163,5 @@ its head commit, and stating which template was run.
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
 * r2, 2026-12-01, clarifying: the `.npmrc` isolation, inferred in r1, was tested locally. Proposed by Claude;
   accepted by @pigfoot on 2026-12-01.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

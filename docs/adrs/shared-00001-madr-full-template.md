@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**"]
 decision-makers: ["@pigfoot"]
-revision: 3
+revision: 4
 superseded-by: null
+depends-on: [ADR-shared-00053, ADR-shared-00055]
 ---
 
 # ADR-shared-00001: Record decisions with the MADR 4.0.0 full template, with Decision Drivers and Pros and Cons required
@@ -94,3 +95,4 @@ ADRs regularly exceed what reviewers read, or rejected-option reasons go stale o
   decides. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
 * r3, 2026-12-04, substantive: the optional front matter key `depends-on` is added to the list, as ADR-shared-00055
   decides. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r4, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

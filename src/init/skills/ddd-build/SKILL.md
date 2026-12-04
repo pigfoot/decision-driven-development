@@ -22,10 +22,12 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
 1. **Check the gate.** The behaviours to build are `planned` in the spec on the base branch: their text merged in an
    earlier pull request. If the spec changes are only in a branch or an open pull request, stop and tell the user that
    pull request must merge first. If the behaviours are not written at all, stop and use `ddd-spec`. Run
-   `npx @decision-driven/dd-dev@{{version}} validate --base <base branch>`: if DDV-REF-002 warns that a spec in the
+   `npx @decision-driven/dd-dev@{{version}} validate --base <base branch>`: if DDV-REF-003 warns that a spec in the
    area you change cites a superseded ADR, stop and ask the user whether to move the spec first with `ddd-spec`. If
-   they say go on, build what the spec says, not what the newer ADR says. Open each ADR listed under `## Proposed` in
-   `docs/adrs/index.md` and read its `follows-from`: if one names an ADR the spec cites, stop and ask the user whether
+   they say go on, build what the spec says, not what the newer ADR says. If DDV-REF-004 warns in an ADR that the
+   spec cites, stop and ask whether to wait for that ADR's revision; for any other ADR, do not edit it, tell the user
+   and name the issue that tracks the supersede, or draft its text in `.dd-dev/HANDOFF.md` when there is none. Open
+   each ADR listed under `## Proposed` in `docs/adrs/index.md` and read its `follows-from`: if one names an ADR the spec cites, stop and ask the user whether
    to wait until it is decided; if they say go on, the code does not answer its question.
 2. **Work on a branch.** The base branch is the one the pull request will merge into, `main` unless the user says
    otherwise. Start this step on a new branch from it, unless the user says otherwise. Commit, push and open a pull

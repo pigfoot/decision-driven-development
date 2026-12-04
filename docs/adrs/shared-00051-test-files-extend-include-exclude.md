@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/**", "schema/**", "docs/specs/validator/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00031, ADR-shared-00033, ADR-shared-00041, ADR-shared-00042, ADR-shared-00043, ADR-shared-00048, ADR-validator-00006, ADR-validator-00007, ADR-validator-00009]
 ---
 
 # ADR-shared-00051: Configure test files with test-files extend-include and extend-exclude globs, applied on top of the default rule
@@ -197,3 +198,5 @@ Sources, read on 2026-12-01: [TypeScript `tsconfig` reference](https://www.types
 ## Revisions
 
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

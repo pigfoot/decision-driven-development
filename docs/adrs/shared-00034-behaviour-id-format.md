@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "docs/tasks/**", "src/**", "test/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00003, ADR-shared-00022, ADR-shared-00033, ADR-shared-00035, ADR-validator-00006]
 ---
 
 # ADR-shared-00034: Identify behaviours as BHV-<capability>-NNN, numbered per capability and never reused
@@ -134,3 +135,4 @@ the decision now.
 
 * r1, 2026-11-29, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-29, in the explore session, before
   the files were committed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "docs/adrs/**"]
 decision-makers: ["@pigfoot"]
-revision: 3
+revision: 4
 superseded-by: null
 ---
 
@@ -35,7 +35,7 @@ Chosen option: "Hard gates checked by the validator, with spec PRs allowed to st
 A citation is judged by when it was made. A spec that cites an ADR which was accepted when cited and has since been
 superseded lags behind the newer decision; it was not written out of order. Whether an ADR is superseded is read from
 the checked files, so a pull request that supersedes an ADR and adds a citation of it is caught. With
-`dd-dev validate --base <ref>`, a citation of a superseded ADR that the base already had is not an error: DDV-REF-002
+`dd-dev validate --base <ref>`, a citation of a superseded ADR that the base already had is not an error: DDV-REF-003
 warns about it and names the ADR in force at the end of the supersede chain, until a spec pull request updates the
 spec's `decisions` to that ADR. A citation of a superseded ADR that the pull request adds, and any citation of a
 proposed or rejected ADR, stays an error, so every citation a pull request makes is still gated; only a citation that
@@ -54,8 +54,9 @@ and reports both as warnings.
 ### Confirmation
 
 Validator rules DDV-SPEC-007 (a spec cites no proposed or rejected ADR) and, with `--base`, DDV-SPEC-008 (a change adds
-no superseded ADR to a spec), which replaced DDV-SPEC-002; DDV-REF-002 warns at each mention of a superseded ADR and
-names the ADR at the end of the supersede chain. Not yet: failing a behaviour change that cites no spec and carries no
+no superseded ADR to a spec), which replaced DDV-SPEC-002; DDV-REF-003 warns at each mention of a superseded ADR outside
+ADRs, and DDV-REF-004 at an ADR's `depends-on` entry that names one, each naming the ADR at the end of the supersede
+chain. Not yet: failing a behaviour change that cites no spec and carries no
 `no-spec:trivial` label.
 
 ## Pros and Cons of the Options
@@ -97,3 +98,5 @@ superseded.
   2026-12-03.
 * r3, 2026-12-04, clarifying: the Confirmation names DDV-SPEC-007 and DDV-SPEC-008, now built; the rule is unchanged.
   Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r4, 2026-12-04, clarifying: names DDV-REF-003 and DDV-REF-004, which replace the retired DDV-REF-002
+  (ADR-shared-00055); the rule is unchanged. Proposed by Claude.
