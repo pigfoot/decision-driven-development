@@ -129,13 +129,20 @@ front matter key `follows-from: [ADR-cache-00012]`; the origin is never edited t
 proposed, `dd-dev validate --base` warns at each spec the change adds or modifies that cites the origin (DDV-SPEC-009,
 [ADR-shared-00053](../adrs/shared-00053-follows-from-names-the-origin.md)).
 
+An ADR lists the ADRs its decision rests on in the optional key `depends-on: [ADR-cache-00012]`, as a spec lists its
+ADRs in `decisions`. Every ADR mentioned in its decision text, the Decision Outcome before its first sub-heading,
+must be listed (DDV-ADR-014); mention there only what the decision rests on, and give reasons and history elsewhere.
+When a listed ADR is superseded, the entry warns (DDV-REF-004) and a person decides whether the decision still holds:
+a revision replaces the entry, or the decision is revised or superseded. Other mentions in ADRs record history and
+never warn ([ADR-shared-00055](../adrs/shared-00055-depends-on-lists-what-a-decision-rests-on.md)).
+
 ## Changing a decision
 
 | Situation | What to do | Example |
 | --- | --- | --- |
 | Same problem, same chosen option, refined | **Revise** the ADR in place: `revision` + 1 and one line under `## Revisions` | An ADR chose "one cache time of 24 hours for all responses"; after release, login pages need a shorter time, added as an exception |
 | A question about an accepted ADR comes up in a later step and has options of its own | **Follow up**: a person decides; a new proposed ADR with `follows-from` naming the origin, or a `spec-level:` choice when it needs no ADR, by the test of [ADR-shared-00024](../adrs/shared-00024-when-a-choice-needs-an-adr.md) ([ADR-shared-00054](../adrs/shared-00054-route-late-questions-about-an-accepted-adr.md)) | While writing the spec, the team asks what happens to responses already cached under the old rule |
-| The chosen option or the problem changes | **Supersede**: write a new ADR with a new ID, set the old one to `superseded`, move it to `docs/adrs/superseded/`; the pull request lists the specs that cite the old ADR, and after merge one issue tracks moving them, while building follows their current behaviours ([ADR-shared-00006](../adrs/shared-00006-no-version-pins-impact-list-instead.md)) | The same team later moves to cache times set by response type, the option it first rejected |
+| The chosen option or the problem changes | **Supersede**: write a new ADR with a new ID, set the old one to `superseded`, move it to `docs/adrs/superseded/`; the pull request lists the specs that cite the old ADR and the ADRs that list it in `depends-on`, and after merge one issue tracks moving them, while building follows their current behaviours ([ADR-shared-00006](../adrs/shared-00006-no-version-pins-impact-list-instead.md)) | The same team later moves to cache times set by response type, the option it first rejected |
 
 Revisions come in three classes ([ADR-shared-00007](../adrs/shared-00007-three-revision-classes.md)):
 

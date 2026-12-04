@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00006]
 ---
 
 # ADR-shared-00008: Move superseded and rejected ADRs to archive folders, kept and marked
@@ -49,8 +50,9 @@ which must end at an accepted ADR and must not loop.
 ### Confirmation
 
 DDV-ADR-010 rejects a superseded ADR outside `docs/adrs/superseded/`, a rejected ADR outside
-`docs/adrs/rejected/`, and a `superseded-by` chain that does not end at an accepted ADR or that loops; DDV-REF-002
-warns on citations of a superseded ID.
+`docs/adrs/rejected/`, and a `superseded-by` chain that does not end at an accepted ADR or that loops; DDV-REF-003
+warns on mentions of a superseded ID outside ADRs, and DDV-REF-004 at an ADR's `depends-on` entry that names one
+(ADR-shared-00055).
 
 ## Pros and Cons of the Options
 
@@ -86,3 +88,6 @@ Agents still pick up archived ADRs as rules in force.
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, clarifying: names DDV-REF-003 and DDV-REF-004, which replace the retired DDV-REF-002, and
+  adds `depends-on` (ADR-shared-00055); the rule is unchanged. Entries from the decision text and premises decided by
+  @pigfoot on 2026-12-04.

@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/init/skills/**", "docs/specs/init/**", "test/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00002, ADR-shared-00004, ADR-shared-00006, ADR-shared-00007, ADR-shared-00010, ADR-shared-00024, ADR-shared-00044, ADR-shared-00046, ADR-shared-00053]
 ---
 
 # ADR-shared-00054: Route a question about an accepted ADR found in a later step: a choice to a supersede, a follow-up ADR, a spec choice or a revision, other questions to the spec or an issue
@@ -195,3 +196,5 @@ ADR-shared-00053, which this route depends on, was accepted by @pigfoot on 2026-
 ## Revisions
 
 * r1, 2026-12-04, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

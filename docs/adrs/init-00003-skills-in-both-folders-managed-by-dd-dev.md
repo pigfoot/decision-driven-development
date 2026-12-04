@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["src/init/**", "src/rules/skill.ts", "docs/specs/init/**", "docs/specs/validator/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-init-00002, ADR-shared-00016, ADR-shared-00017]
 ---
 
 # ADR-init-00003: Write each skill to both .agents/skills/ and .claude/skills/ as files dd-dev manages, which an upgrade replaces
@@ -117,3 +118,5 @@ choice in the first `init`, leaving a flag for later; @pigfoot agreed.
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

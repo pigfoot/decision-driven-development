@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "src/**", "test/**", "README.md"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00033, ADR-shared-00037, ADR-shared-00041, ADR-validator-00008]
 ---
 
 # ADR-shared-00040: Find the tests of Rust, Go, Java, Python, Kotlin, Swift and JavaScript/TypeScript with no configuration, for the citation checks
@@ -107,3 +108,5 @@ Edited at @pigfoot's request (2026-11-30), before the first release, after the G
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30, JavaScript/TypeScript included.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

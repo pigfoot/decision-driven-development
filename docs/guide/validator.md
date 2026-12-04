@@ -107,7 +107,7 @@ Settings live in one optional file, `.dd-dev/config.yaml`
 | Rule | Checks |
 | --- | --- |
 | DDV-ADR-001 | The ADR starts with front matter that parses as YAML, without duplicate keys |
-| DDV-ADR-002 | Front matter matches the schema (required fields, status values, `follows-from` entries, no unknown keys) |
+| DDV-ADR-002 | Front matter matches the schema (required fields, status values, `follows-from` and `depends-on` entries, no unknown keys) |
 | DDV-ADR-003 | ID format, scope, file name and title heading agree; no stray Markdown files in `docs/adrs/` or its subfolders |
 | DDV-ADR-004 | IDs are unique |
 | DDV-ADR-005 | Sections are present and in order |
@@ -119,8 +119,10 @@ Settings live in one optional file, `.dd-dev/config.yaml`
 | DDV-ADR-011 | (warning) Decision Outcome looks like several bundled decisions |
 | DDV-ADR-012 | (warning) The scope is `shared` or names a capability under `docs/specs/` |
 | DDV-ADR-013 | Every `applies-to` entry is a glob git's `:(glob)` pathspec accepts, without the forms that match nothing, everything, or slowly |
+| DDV-ADR-014 | Every ADR mentioned in an ADR's decision text (Decision Outcome before its first sub-heading) is listed in `depends-on`, except its predecessors |
 | DDV-REF-001 | Every ADR ID mentioned outside code exists |
-| DDV-REF-002 | (warning) A superseded ADR is mentioned; the finding names the ADR in force (archived ADRs are exempt) |
+| DDV-REF-003 | (warning) A superseded ADR is mentioned outside ADRs; the finding names the ADR in force |
+| DDV-REF-004 | (warning) In an ADR, a `depends-on` entry, or a proposed ADR's `follows-from` entry, names a superseded ADR; a person decides whether the decision still holds |
 | DDV-SPEC-001 | Spec front matter matches the schema |
 | DDV-SPEC-003 | A spec links its `design.md` when one exists |
 | DDV-SPEC-004 | Specs live at `docs/specs/<capability>/spec.md`, and nowhere else |

@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/guide/**", "README.md", "docs/i18n/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00026, ADR-shared-00028, ADR-shared-00049]
 ---
 
 # ADR-shared-00050: Ship the CI setups as templates in the user guide, linked from the README; init does not write them
@@ -95,3 +96,5 @@ drafting.
 ## Revisions
 
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

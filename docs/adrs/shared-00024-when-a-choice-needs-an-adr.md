@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**", "AGENTS.md"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00023]
 ---
 
 # ADR-shared-00024: Write an ADR for every choice with real alternatives that reaches beyond one document, is a public interface or is hard to reverse
@@ -87,3 +88,5 @@ Reviews keep disagreeing whether a choice meets the test.
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

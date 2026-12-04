@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["src/**", "test/**", "docs/specs/init/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-init-00002, ADR-init-00003, ADR-init-00004, ADR-init-00005, ADR-init-00006, ADR-init-00007, ADR-init-00012, ADR-shared-00047]
 ---
 
 # ADR-init-00008: In an upgrade, managed files follow the new version, recreated when deleted; team files are replaced only when unedited and never recreated
@@ -99,3 +100,5 @@ recreating a deleted team file were proposed by Claude when drafting.
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
 * r2, 2026-12-02, substantive: the pull request template follows ADR-init-00012 instead of the team-file rules.
   Proposed by Claude; accepted by @pigfoot on 2026-12-02.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

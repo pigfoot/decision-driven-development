@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**", "schema/**", "src/**", "test/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00004, ADR-shared-00006, ADR-shared-00007, ADR-shared-00008, ADR-shared-00021, ADR-shared-00053, ADR-shared-00054]
 ---
 
 # ADR-shared-00055: List the ADRs a decision rests on in a depends-on front matter key checked against its decision text, and in ADRs warn about a superseded ADR only at that key
@@ -310,3 +311,5 @@ dependent ADRs). The text naming DDV-REF-002 stays true until the build pull req
 ## Revisions
 
 * r1, 2026-12-04, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/cli.ts", "docs/specs/validator/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00019, ADR-validator-00003]
 ---
 
 # ADR-shared-00028: Expose the toolkit as one dd-dev binary with subcommands, and treat commands and flags as a public interface
@@ -119,3 +120,5 @@ conflict with another command's.
 
 * r1, 2026-11-29, initial (proposed by Claude). Accepted by @pigfoot on 2026-11-29, with the `--dry-run` convention
   added at their request.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

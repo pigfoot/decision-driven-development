@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/**", "schema/**", "package.json", "docs/specs/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-init-00005, ADR-shared-00031, ADR-shared-00043, ADR-shared-00047, ADR-shared-00048, ADR-shared-00049, ADR-validator-00003, ADR-validator-00004]
 ---
 
 # ADR-shared-00052: Check the head's config against the config schema the head's pinned version publishes, when the versions differ
@@ -200,3 +201,5 @@ time-out, the first-release rule and the hint were proposed by Claude when draft
 ## Revisions
 
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

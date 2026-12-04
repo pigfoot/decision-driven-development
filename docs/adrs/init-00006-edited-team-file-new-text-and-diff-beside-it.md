@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["src/**", "test/**", "docs/specs/init/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-init-00001, ADR-init-00002, ADR-init-00004, ADR-init-00005, ADR-init-00007, ADR-init-00008, ADR-init-00012, ADR-shared-00047]
 ---
 
 # ADR-init-00006: Keep an edited team file and write the new text and dd-dev's changes beside it, as .dd-dev-new and .dd-dev-diff
@@ -123,3 +124,5 @@ drafting, the last after a fresh-context review.
 * r1, 2026-12-01, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-01.
 * r2, 2026-12-02, substantive: the pull request template is an exception, decided in ADR-init-00012. Proposed by
   Claude; accepted by @pigfoot on 2026-12-02.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

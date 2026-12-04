@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: [".github/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00014, ADR-shared-00024]
 ---
 
 # ADR-shared-00012: Have an AI agent review code and spec PRs; a human approves from the agent's verdict
@@ -68,3 +69,4 @@ Defects that a full read would have caught keep passing the verdict.
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

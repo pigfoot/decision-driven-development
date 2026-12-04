@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/index.md", "src/index-gen.ts", "docs/specs/validator/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00023, ADR-shared-00028]
 ---
 
 # ADR-shared-00029: Keep a generated ADR index at docs/adrs/index.md, committed and checked to equal the generator's output
@@ -98,3 +99,5 @@ Adopters report frequent conflicts on the index, or a layout change in a release
 ## Revisions
 
 * r1, 2026-11-29, initial (proposed by Claude). Accepted by @pigfoot on 2026-11-29.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00033]
 ---
 
 # ADR-shared-00036: State a spec's general requirements as rules and place each behaviour, as a concrete example, under the rule it illustrates
@@ -141,3 +142,4 @@ the decision now.
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

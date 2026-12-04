@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["docs/specs/**", "src/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-init-00003, ADR-init-00005, ADR-shared-00042, ADR-shared-00047]
 ---
 
 # ADR-init-00002: Keep the ADR and spec templates in .dd-dev/templates/
@@ -120,3 +121,5 @@ unchanged; it now also makes that re-run exact.
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
 * r2, 2026-12-01, clarifying: the reason for the same output per version names ADR-init-00005's re-run of the pinned
   version instead of fingerprints. Decided by @pigfoot.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

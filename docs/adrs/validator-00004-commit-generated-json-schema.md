@@ -5,8 +5,9 @@ status: accepted
 scope: validator
 applies-to: ["schema/**", "src/schema/**", "package.json"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00020]
 ---
 
 # ADR-validator-00004: Commit the generated JSON Schema files and fail the build when they differ from the Zod schemas
@@ -65,3 +66,5 @@ The generated files cause frequent merge conflicts.
 ## Revisions
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

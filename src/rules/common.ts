@@ -70,3 +70,15 @@ export function adrsById(repo: Repository): Map<string, AdrInfo> {
 export function maskInlineCode(line: string): string {
   return line.replace(/``[^\n]*?``|`[^`\n]*`/g, (m) => " ".repeat(m.length));
 }
+
+/** Whether `start` is a predecessor of `target`: its chain of superseded-by links reaches `target`. */
+export function isPredecessor(byId: Map<string, AdrInfo>, start: AdrInfo, target: string): boolean {
+  const seen = new Set<AdrInfo>();
+  let current: AdrInfo | undefined = start;
+  while (current && !seen.has(current) && current.supersededBy) {
+    if (current.supersededBy === target) return true;
+    seen.add(current);
+    current = byId.get(current.supersededBy);
+  }
+  return false;
+}

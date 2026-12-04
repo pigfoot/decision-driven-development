@@ -2,9 +2,9 @@ import { type MarkdownFile, positionOf, keyPosition, type Repository, SPEC_DIR }
 import { bullets, findH2, introOf, paragraphs, sectionOf } from "../markdown.ts";
 import { globProblem } from "../glob.ts";
 import { AdrFrontMatter } from "../schema/adr.ts";
-import { ADR_FILE, ADR_ID } from "../schema/ids.ts";
+import { ADR_FILE, ADR_ID, ADR_ID_IN_TEXT } from "../schema/ids.ts";
 import type { Finding } from "../types.ts";
-import { adrInfo, adrsById, finding, LINE1, lineAt, type AdrInfo } from "./common.ts";
+import { adrInfo, adrsById, finding, isPredecessor, LINE1, lineAt, maskInlineCode, type AdrInfo } from "./common.ts";
 
 const H2_ORDER = [
   "Context and Problem Statement",
@@ -49,6 +49,7 @@ export function adrRules(repo: Repository): Finding[] {
     bundled(file, out);
     scope(info, repo, out);
     appliesTo(file, out);
+    dependsOn(info, byId, out);
   }
   return out;
 }
@@ -74,7 +75,7 @@ function schema(file: MarkdownFile, out: Finding[]): void {
     if (issue.code === "unrecognized_keys") {
       for (const key of issue.keys) {
         out.push(finding("DDV-ADR-002", "error", file.path, keyPosition(front, key), `Unknown front-matter key "${key}".`,
-          "Allowed keys: id, title, status, scope, applies-to, decision-makers, revision, superseded-by, consulted, informed, follows-from."));
+          "Allowed keys: id, title, status, scope, applies-to, decision-makers, revision, superseded-by, consulted, informed, follows-from, depends-on."));
       }
       continue;
     }
@@ -325,6 +326,35 @@ function bundled(file: MarkdownFile, out: Finding[]): void {
     if (/^(#{1,6}\s+)?(\*\*)?(Decision\s+\d+|D\d+:)/.test(line)) {
       out.push(finding("DDV-ADR-011", "warning", file.path, lineAt(n), "Decision Outcome names a numbered decision; this ADR may bundle several decisions.",
         "Keep one decision per ADR (dd-dev ADR-shared-00002)."));
+    }
+  }
+}
+
+/**
+ * DDV-ADR-014: every existing ADR mentioned outside code in the decision text (Decision Outcome before its first
+ * sub-heading) is listed in depends-on, except the ADR's own ID and its predecessors (ADR-shared-00055). Archived ADRs
+ * are not checked; a malformed depends-on is DDV-ADR-002's, and the check waits for it.
+ */
+function dependsOn(info: AdrInfo, byId: Map<string, AdrInfo>, out: Finding[]): void {
+  if (info.inSuperseded || info.inRejected) return;
+  const file = info.file;
+  const listed = (file.front!.data as Record<string, unknown> | null)?.["depends-on"];
+  if (listed !== undefined && !AdrFrontMatter.shape["depends-on"].safeParse(listed).success) return;
+  const deps = new Set(Array.isArray(listed) ? (listed as string[]) : []);
+  const h = findH2(file.body, "Decision Outcome");
+  if (!h) return;
+  const text = introOf(file.body, sectionOf(file.body, h));
+  for (let n = text.from; n <= text.to; n++) {
+    if (file.body.fenced[n - 1]) continue;
+    const reported = new Set<string>();
+    for (const m of maskInlineCode(file.lines[n - 1] ?? "").matchAll(ADR_ID_IN_TEXT)) {
+      const id = m[0];
+      const target = byId.get(id);
+      if (id === info.id || deps.has(id) || reported.has(id) || !target || (info.id && isPredecessor(byId, target, info.id))) continue;
+      reported.add(id);
+      out.push(finding("DDV-ADR-014", "error", file.path, { line: n, column: (m.index ?? 0) + 1 },
+        `${id} is mentioned in the decision text but not listed in depends-on.`,
+        "List it in depends-on, or move the mention out of the decision text if this decision does not rest on it (dd-dev ADR-shared-00055)."));
     }
   }
 }

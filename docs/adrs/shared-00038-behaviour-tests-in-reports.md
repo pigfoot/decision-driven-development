@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "src/**", "test/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00033, ADR-shared-00034, ADR-shared-00037, ADR-validator-00008]
 ---
 
 # ADR-shared-00038: Find a behaviour's tests in a report by the ID in the test's name, or else by the test file that cites it
@@ -123,3 +124,5 @@ tests cite behaviours (ADR-shared-00041) but cannot serve this check yet.
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

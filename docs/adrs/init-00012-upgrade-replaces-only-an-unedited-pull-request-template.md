@@ -5,8 +5,9 @@ status: accepted
 scope: init
 applies-to: ["src/init/**", "test/**", "docs/specs/init/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-init-00005, ADR-init-00006, ADR-init-00008, ADR-init-00009]
 ---
 
 # ADR-init-00012: In an upgrade, replace the pull request template only when unedited, and otherwise leave it with a note
@@ -125,3 +126,4 @@ revisions of ADR-init-00006 and -00008; these were drafted by Claude.
 ## Revisions
 
 * r1, 2026-12-02, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-02.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

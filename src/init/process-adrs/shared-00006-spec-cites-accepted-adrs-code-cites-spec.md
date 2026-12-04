@@ -59,7 +59,7 @@ stacking keeps work going while the ADR is reviewed.
 
 `dd-dev validate` reports a spec that cites an ADR which is proposed or rejected in the files it checks (DDV-SPEC-007),
 and with `--base` a superseded ADR that a pull request adds to a spec (DDV-SPEC-008); a spec that still cites an ADR
-superseded after it cited it gets a warning that names the ADR in force (DDV-REF-002). It does not read the status from
+superseded after it cited it gets a warning that names the ADR in force (DDV-REF-003). It does not read the status from
 the base branch, so an ADR accepted in the same pull request passes. That a pull request changing behaviour names its
 spec is not checked. These checks run whether or not this ADR is accepted; rejecting the ADR does not turn them off.
 

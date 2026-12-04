@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["AGENTS.md", "docs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00001, ADR-shared-00004, ADR-shared-00014, ADR-shared-00021, ADR-shared-00024]
 ---
 
 # ADR-shared-00044: An agent's proposal stays a proposal until a person decides, and the document records who decided what
@@ -107,3 +108,5 @@ agent's own additions are marked, and when More Information is required were sta
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

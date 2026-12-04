@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00009, ADR-shared-00035, ADR-shared-00040, ADR-shared-00042, ADR-shared-00048, ADR-validator-00006]
 ---
 
 # ADR-shared-00043: Apply the base's config under --base and the working tree's otherwise, with defaults when there is none
@@ -80,3 +81,5 @@ several decisions, @pigfoot had it split into this ADR and ADR-shared-00048, bef
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

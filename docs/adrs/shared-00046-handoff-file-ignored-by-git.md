@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["src/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00016]
 ---
 
 # ADR-shared-00046: Write the handoff of each step to .dd-dev/HANDOFF.md, ignored through a .dd-dev/.gitignore that init writes
@@ -118,3 +119,5 @@ skills write in an adopter's repository; this repository's own session notes fol
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

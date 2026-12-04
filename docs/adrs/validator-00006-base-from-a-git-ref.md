@@ -5,8 +5,9 @@ status: accepted
 scope: validator
 applies-to: ["src/**", "test/**", "docs/specs/validator/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00009, ADR-validator-00003, ADR-validator-00005, ADR-validator-00007]
 ---
 
 # ADR-validator-00006: Give the base/head rules their base as a git ref with --base, read from git objects without a checkout
@@ -152,3 +153,4 @@ the decision now.
 
 * r1, 2026-11-29, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-29, before the files were
   committed.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.

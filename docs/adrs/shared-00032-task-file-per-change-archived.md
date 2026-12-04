@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/tasks/**", "src/**", "docs/specs/validator/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
+depends-on: [ADR-shared-00006, ADR-shared-00008, ADR-shared-00033, ADR-shared-00034]
 ---
 
 # ADR-shared-00032: Track a multi-PR change in its own task file under docs/tasks/, archived when its behaviours are done
@@ -164,3 +165,5 @@ the decision now.
   the files were committed.
 * r2, 2026-12-04, editorial: the Context says the issue of ADR-shared-00006 also covers supersedes, after its
   revision 2. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

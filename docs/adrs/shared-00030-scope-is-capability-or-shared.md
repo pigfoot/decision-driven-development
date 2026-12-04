@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00003, ADR-shared-00010, ADR-shared-00022, ADR-shared-00023]
 ---
 
 # ADR-shared-00030: Scope an ADR to the capability it applies to, or to shared when it applies across capabilities
@@ -91,3 +92,5 @@ Adopters need scopes that are not capabilities, for example teams or components 
 ## Revisions
 
 * r1, 2026-11-29, initial (proposed by Claude). Accepted by @pigfoot on 2026-11-29.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
+  the premises decided by @pigfoot on 2026-12-04.

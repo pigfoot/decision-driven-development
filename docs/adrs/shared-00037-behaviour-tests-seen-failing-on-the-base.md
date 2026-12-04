@@ -5,8 +5,9 @@ status: accepted
 scope: shared
 applies-to: ["docs/specs/**", "src/**", "test/**", ".github/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
+depends-on: [ADR-shared-00009, ADR-shared-00033, ADR-shared-00035, ADR-shared-00038, ADR-shared-00039, ADR-validator-00008]
 ---
 
 # ADR-shared-00037: Check that a newly active behaviour's tests did not pass without the change and pass with it, across runners, as warnings first
@@ -127,3 +128,4 @@ side does not count; the errors; and the trust statement.
 ## Revisions
 
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
+* r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions.
