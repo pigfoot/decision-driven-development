@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
 ---
 
@@ -34,12 +34,13 @@ When a decision is revised or superseded, specs, tests and code built on the old
 
 Chosen option: "No pins; impact list and guard tests in the revision PR, one tracked issue per revision after merge", because only the revision PR carries extra work and no other PR is blocked, which serves the goal of faster delivery.
 
-The impact list is generated from direct citations, specs that cite the ADR, `applies-to` globs and earlier commits that cite the ADR. After merge it is recomputed and one GitHub issue is opened, owned by the revision author. The chosen option keeps its r1 wording; since r2 the issue also covers supersedes, as below.
+The impact list is generated from direct citations, including the ADRs that list the ADR in `depends-on` (ADR-shared-00055), specs that cite the ADR, `applies-to` globs and earlier commits that cite the ADR. After merge it is recomputed and one GitHub issue is opened, owned by the revision author. The chosen option keeps its r1 wording; since r2 the issue also covers supersedes, as below.
 
 A supersede gets the impact list and the issue, not guard-test changes. The pull request that accepts the superseding
 ADR carries the impact list of the superseded one (every change to a decision produces an impact list,
-ADR-shared-00005); after merge, one issue tracks moving the specs that still cite it, owned by the person who authored
-that pull request (an agent drafts the issue, a person opens it).
+ADR-shared-00005); after merge, one issue tracks moving the specs that still cite it and revising the ADRs that still
+list it in `depends-on`, owned by the person who authored that pull request (an agent drafts the issue, a person opens
+it).
 
 When an ADR and a spec conflict, the ADR in force wins: it sets the direction of the migration, which a spec pull
 request makes. While a spec cites a superseded ADR, the build step follows the spec's active behaviours until that
@@ -51,7 +52,8 @@ it stops and asks a person whether to move the spec first.
 
 * Good, because ordinary PRs are not slowed.
 * Good, because old code that breaks a testable decision fails CI inside the revision PR.
-* Good, because the specs that cite a superseded ADR are tracked by one issue.
+* Good, because the specs that cite a superseded ADR, and the ADRs that list it in `depends-on`, are tracked by one
+  issue.
 * Good, because nothing is built from a decision that its spec has not caught up with.
 * Bad, because code that cites nothing and is not covered by a guard test can drift unnoticed.
 * Bad, because issues opened per revision or supersede can be left open.
@@ -90,6 +92,11 @@ migration. Added by Claude, not asked for: the impact list on a supersede pull r
 driver, the new Consequences, the Confirmation text and the new Revisit-when trigger. What else a supersede pull
 request may change is still open (the brief's next steps).
 
+Revision 3 (substantive, 2026-12-04): added by Claude, not asked for, with ADR-shared-00055, which gives ADRs a
+`depends-on` list. Direct citations include those entries, and the issue after a supersede also tracks the ADRs that
+still list the superseded ADR. Accepted by @pigfoot on 2026-12-04, together with ADR-shared-00055. What else a
+supersede pull request may change is still open.
+
 ## Revisit when
 
 Drift found after release traces back to revisions or supersedes whose issues stayed open, or the build step often
@@ -102,3 +109,6 @@ stops on specs that lag.
   supersedes; "the ADR in force wins" sets the direction of the migration; while a spec cites a superseded ADR, the
   build step follows the spec's active behaviours and asks; title, Context, a driver, consequences, Confirmation and
   Revisit when updated. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r3, 2026-12-04, substantive: direct citations in the impact list include the ADRs that list the ADR in `depends-on`
+  (ADR-shared-00055), and the issue after a supersede also tracks those ADRs; a consequence updated. Proposed by
+  Claude; accepted by @pigfoot on 2026-12-04.

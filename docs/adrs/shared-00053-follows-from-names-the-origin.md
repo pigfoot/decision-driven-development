@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**", "schema/**", "src/**", "test/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 1
+revision: 2
 superseded-by: null
 ---
 
@@ -65,10 +65,11 @@ the file whose state it describes, leaves accepted ADRs unchanged, and gives the
   proposed ADR names in `follows-from`. It names the follow-up. Statuses are read from the checked files, as
   DDV-SPEC-007 reads them. The warning ends when the follow-up is accepted or rejected. A team that wants it to block
   uses `--strict`.
-* **A superseded origin.** An entry of an accepted follow-up that names a superseded ADR gets the DDV-REF-002 warning,
-  like any other mention of it in an accepted ADR. How such mentions are handled is open in the
-  [mid-flow decisions brief](../designs/mid-flow-decisions/brief.md#next-steps) (item 5); `follows-from` entries are
-  among them.
+* **A superseded origin.** An entry of an accepted follow-up records which ADR raised the question, so it never warns,
+  whatever the status of the ADR it names. An entry of a proposed follow-up that names a superseded ADR warns, because
+  it may still be edited to name the successor ([ADR-shared-00055](shared-00055-depends-on-lists-what-a-decision-rests-on.md)).
+  If the follow-up's decision also rests on its origin, the follow-up lists the origin in `depends-on`, and that entry
+  warns when the origin is superseded.
 
 The rule ID and the wording of the warning belong to the validator spec.
 
@@ -90,8 +91,6 @@ The rule ID and the wording of the warning belong to the validator spec.
 * Bad, because the warning sees a follow-up only where its file is: on the base once merged as proposed, or in the
   branch that adds it. A follow-up kept on an unmerged branch warns no one else.
 * Bad, because a validator run without `--base`, such as a local one, does not report it.
-* Bad, because an accepted follow-up whose origin is later superseded carries a DDV-REF-002 warning until item 5 of
-  the brief is decided.
 * Bad, because accepted follow-ups are not listed anywhere; finding them means searching for the key.
 
 ### Confirmation
@@ -157,7 +156,7 @@ change, DDV-ADR-002 checking entry form, entries editable only while proposed):
 * That the index does not change. The brief had proposed index views of open follow-ups; Claude dropped them because
   the warning already reaches the spec author, and the index lists proposed ADRs.
 * That a superseded origin is left to the brief's item 5 rather than exempted from DDV-REF-002, which would need a
-  new rule ID (ADR-validator-00002).
+  new rule ID (ADR-validator-00002); revision 2 settles it (ADR-shared-00055).
 * The variant of the first rejected option that writes the link into both files, as adr-tools does, and the last Bad
   line of the `blocks` option.
 * The template does not carry the key; `ddd-decide` says when to add it.
@@ -194,13 +193,20 @@ TARGET REVERSE-LINK` writes the link as body text into both records
 This ADR needs a substantive revision of ADR-shared-00001, whose Decision Outcome lists the front matter keys, in the
 same pull request that accepts it.
 
+Revision 2 (substantive, 2026-12-04): ADR-shared-00055 decides item 5 of the brief for `follows-from` entries. An
+accepted follow-up's entries never warn; a proposed follow-up's entry that names a superseded ADR still warns, so that
+it is edited to name the successor (found in the review of ADR-shared-00055's first draft). Proposed by Claude;
+accepted by @pigfoot on 2026-12-04, together with ADR-shared-00055.
+
 ## Revisit when
 
 * A follow-up merged without the key is found after its origin's spec changed.
 * A team using `--strict` reports that open follow-ups block spec changes for more than a week at a time.
 * Readers ask for the follow-ups of an ADR to be listed, in the index or elsewhere.
-* Item 5 of the brief is decided, which settles mentions of a superseded origin.
 
 ## Revisions
 
 * r1, 2026-12-04, initial. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r2, 2026-12-04, substantive: an accepted follow-up's `follows-from` entries never warn, and a proposed follow-up's
+  entry that names a superseded ADR warns, as ADR-shared-00055 decides for item 5 of the brief; the Bad consequence and
+  the Revisit-when trigger about item 5 are removed. Proposed by Claude; accepted by @pigfoot on 2026-12-04.

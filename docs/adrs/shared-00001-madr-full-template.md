@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
 ---
 
@@ -34,7 +34,7 @@ Every decision needs a fixed format that agents write, review agents read and a 
 
 Chosen option: "MADR 4.0.0 full template; Decision Drivers and Pros and Cons of every rejected option required; consulted, informed and More Information optional", because review agents need the reason each option was rejected and the drivers behind the choice, the extra writing cost falls on an agent rather than a person, and agents are given generated digests rather than whole files, so length costs little in context.
 
-Section order: front matter; title; Context and Problem Statement; Decision Drivers; Considered Options; Decision Outcome (with `Chosen option:`, Consequences, Confirmation); Pros and Cons of the Options (every rejected option, at least one Bad; the chosen option's are in Consequences); More Information (optional); Revisit when; Revisions. Front matter: `id`, `title`, `status`, `scope`, `applies-to`, `decision-makers`, `revision`, `superseded-by`; optional `consulted`, `informed`, and `follows-from` for a follow-up ADR (ADR-shared-00053). MADR's `date` is not used; git history and the Revisions lines carry dates.
+Section order: front matter; title; Context and Problem Statement; Decision Drivers; Considered Options; Decision Outcome (with `Chosen option:`, Consequences, Confirmation); Pros and Cons of the Options (every rejected option, at least one Bad; the chosen option's are in Consequences); More Information (optional); Revisit when; Revisions. Front matter: `id`, `title`, `status`, `scope`, `applies-to`, `decision-makers`, `revision`, `superseded-by`; optional `consulted`, `informed`, `follows-from` for a follow-up ADR (ADR-shared-00053), and `depends-on` for the ADRs a decision rests on (ADR-shared-00055). MADR's `date` is not used; git history and the Revisions lines carry dates.
 
 ### Consequences
 
@@ -78,6 +78,11 @@ accepted by @pigfoot on 2026-12-04, together with ADR-shared-00053. Its impact l
 rule text and hint in the validator spec and `src/rules/adr.ts`, and the process ADR `init` ships
 (`src/init/process-adrs/shared-00002-madr-full-template.md`).
 
+Revision 3 (2026-12-04) adds the key `depends-on` that ADR-shared-00055 decides; it was proposed by Claude and accepted
+by @pigfoot on 2026-12-04, together with ADR-shared-00055. Its impact list:
+the ADR schema and `schema/`, the DDV-ADR-002 rule text in the validator spec and `src/rules/adr.ts`, the ADR template
+guidance in the `ddd-decide` skill, and the same process ADR.
+
 ## Revisit when
 
 ADRs regularly exceed what reviewers read, or rejected-option reasons go stale on revision.
@@ -86,4 +91,6 @@ ADRs regularly exceed what reviewers read, or rejected-option reasons go stale o
 
 * r1, 2026-11-28, initial. Accepted by @pigfoot on 2026-11-28 by direct commit to `main`, before a PR flow existed.
 * r2, 2026-12-04, substantive: the optional front matter key `follows-from` is added to the list, as ADR-shared-00053
+  decides. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
+* r3, 2026-12-04, substantive: the optional front matter key `depends-on` is added to the list, as ADR-shared-00055
   decides. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
