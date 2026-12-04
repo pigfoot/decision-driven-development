@@ -5,7 +5,7 @@ status: accepted
 scope: shared
 applies-to: ["docs/adrs/**", "docs/specs/**", "schema/**", "src/**", "test/**", "docs/guide/**"]
 decision-makers: ["@pigfoot"]
-revision: 3
+revision: 4
 superseded-by: null
 depends-on: [ADR-shared-00024, ADR-shared-00055, ADR-validator-00006]
 ---
@@ -96,10 +96,9 @@ The rule ID and the wording of the warning belong to the validator spec.
 
 ### Confirmation
 
-None yet. Intended: DDV-ADR-002 accepts the key and checks the form of its entries, DDV-REF-001 checks that each entry
-names an ADR, and a new rule gives the warning. The behaviours are written in the validator spec and built in their
-own pull requests (ADR-shared-00035). Whether a follow-up carries the key, and that an accepted one's entries do not
-change, is checked by review.
+DDV-ADR-002 checks the key and the form of its entries, DDV-REF-001 that each entry names an ADR, and DDV-SPEC-009
+gives the warning, each with behaviours in the validator spec. Whether a follow-up carries the key, and that an
+accepted one's entries do not change, is checked by review.
 
 ## Pros and Cons of the Options
 
@@ -213,3 +212,5 @@ accepted by @pigfoot on 2026-12-04, together with ADR-shared-00055.
   the Revisit-when trigger about item 5 are removed. Proposed by Claude; accepted by @pigfoot on 2026-12-04.
 * r3, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
   the premises decided by @pigfoot on 2026-12-04.
+* r4, 2026-12-04, clarifying: the Confirmation names the rules now built; the rule is unchanged. Proposed by
+  Claude; accepted by @pigfoot on 2026-12-04.

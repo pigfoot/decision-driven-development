@@ -216,6 +216,11 @@ reviewer with no access to the conversation checked this brief against the repos
 
 Each item needs @pigfoot's approval, one at a time. "Needs an ADR" follows ADR-shared-00024.
 
+Status on 2026-12-04: items 1 and 2 are ADR-shared-00053 and ADR-shared-00054, items 3 and 4 are revision 2 of
+ADR-shared-00010 and of ADR-shared-00006, all built. Of item 5, how mentions of a superseded ADR in other ADRs are
+handled is ADR-shared-00055, built; what a supersede pull request may change is ADR-shared-00056. Item 6
+stays deferred.
+
 1. **New ADR: `follows-from`** (needs an ADR: a schema field, a public interface). The field, what the validator and
    the index do with it.
 2. **New ADR: the route for a question found after the explore step** (needs an ADR: process rules adopters' agents
