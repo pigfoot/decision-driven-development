@@ -55,6 +55,15 @@ Shortened from the Claude Code run. Both full transcripts, the prompts and the m
 [the demo spike](docs/spikes/2026-11-30-demo-todo-page.md). A **behaviour** is one Given/When/Then example in a spec:
 `planned` once its text is agreed, `active` once a test that cites its ID passes.
 
+### A larger case: the first version of a rewrite
+
+We also pointed one agent session at a large, mature C/C++ codebase that a team plans to rewrite in Rust, in a new
+repository set up with `dd-dev init`, with no person present. In **49 minutes** (Claude Code with Claude Opus 5.5,
+about **US$38** at API prices) it wrote seven studies of the old code, a brief, and **24 proposed ADRs** in the full
+MADR form, with `depends-on` giving the order to decide them; `dd-dev validate` reported 0 errors. It wrote no spec
+and no code: these are proposed decisions for people to make, not a rewrite. The setup, the prompt and what to check
+in such a first version are in [the use case](docs/guide/use-case-rewrite-first-version.md).
+
 ### How this differs from spec-driven tools
 
 Spec-driven tools such as [OpenSpec](https://github.com/Fission-AI/OpenSpec) also explore first and keep a living
@@ -211,6 +220,7 @@ The full comparison is in [the prior-art spike](docs/spikes/2026-11-28-prior-art
 → **[The workflow](docs/guide/workflow.md)**: core ideas, steps, layout, writing ADRs and specs<br>
 → **[The validator](docs/guide/validator.md)**: commands, exit codes, supported languages, config, every rule<br>
 → **[CI](docs/guide/ci.md)**: two GitHub Actions setups, how to require the check, and what they do not stop<br>
+→ **[Use case](docs/guide/use-case-rewrite-first-version.md)**: one agent session drafts the decisions for a C/C++-to-Rust rewrite<br>
 → **[Decisions](docs/adrs/index.md)**: every decision behind this toolkit, with the options it rejected<br>
 → **Specs**: [validator](docs/specs/validator/spec.md) and [init](docs/specs/init/spec.md)<br>
 → **[Concept brief](docs/designs/dd-dev/concepts_brief.md)**: the design of record<br>
