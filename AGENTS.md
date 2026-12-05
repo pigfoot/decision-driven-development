@@ -13,7 +13,7 @@ the ADR wins.
 | [docs/specs/](docs/specs/) | One living spec per capability, `docs/specs/<capability>/spec.md`, with its behaviours |
 | `docs/tasks/` | Plans of changes that span several PRs; finished ones in `docs/tasks/archive/` ([ADR-shared-00032](docs/adrs/shared-00032-task-file-per-change-archived.md)) |
 | [docs/guide/](docs/guide/) | User guide: getting started, the workflow, the validator; the README links here |
-| [docs/i18n/](docs/i18n/) | README translations (Traditional Chinese, Japanese); the English README is the source |
+| [docs/i18n/](docs/i18n/) | Translations (Traditional Chinese, Japanese) of the README and the use-case guide; the English files are the source |
 | [docs/designs/](docs/designs/) | Explore-step briefs |
 | [docs/spikes/](docs/spikes/) | Research and investigations |
 | [src/](src/), [test/](test/) | The validator ([spec:validator](docs/specs/validator/spec.md)) and `init` ([spec:init](docs/specs/init/spec.md)) |
@@ -53,8 +53,9 @@ only in a spec PR, and it becomes `active` in a later PR with the tests that cit
    [ADR-shared-00005](docs/adrs/shared-00005-decision-changes-only-in-its-own-file.md)).
 4. Proposals you make stay proposals until the user approves them; record who decided what
    ([ADR-shared-00044](docs/adrs/shared-00044-agent-proposals-need-a-person-to-decide.md)).
-5. Never include content from private or company-internal projects; this repository is public.
+5. Never include content from private or company-internal projects; this repository is public. The one exception,
+   approved by @pigfoot, is the anonymised run in [the use case](docs/guide/use-case-rewrite-first-version.md).
 6. Ask before adding a dependency, and before any outward action (creating repositories, pushing, publishing).
-7. Commits: conventional commits, `--signoff --gpg-sign`. Documents are written in English; the README also has
-   Traditional Chinese and Japanese translations in `docs/i18n/`, which follow the English README.
+7. Commits: conventional commits, `--signoff --gpg-sign`. Documents are written in English; the README and the use-case guide
+   also have Traditional Chinese and Japanese translations in `docs/i18n/`, which follow the English files.
 8. Session notes go in `.agents/HANDOFF.md`, which is ignored by git and never committed.

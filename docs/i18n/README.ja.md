@@ -56,6 +56,15 @@ Claude Code での実行結果を短くしたもので、会話は英語の原�
 [デモの spike](../spikes/2026-11-30-demo-todo-page.md) にあります。**behaviour** は spec の中の Given/When/Then の例
 1 つのことで、文面が合意されると `planned`、その ID を参照するテストが通ると `active` になります。
 
+### より大きな例：リライトの第一版
+
+`dd-dev init` で用意した新しいリポジトリで、1 つのエージェントセッションに、チームが Rust で書き直そうとしている大規模で
+成熟した C/C++ のコードを読ませました。実行中、人はいませんでした。**49 分**（Claude Code と Claude Opus 5.5、API 価格で
+約 **US$38**）で、古いコードの調査 7 本、brief 1 本、そして MADR の完全な形式による **`proposed` の ADR 24 本**を書き、
+`depends-on` で決める順序を示しました。`dd-dev validate` はエラー 0 でした。spec もコードも書いていません。これは人が
+決めるための提案された決定であり、リライトそのものではありません。構成、プロンプト、このような第一版で確認すべきことは
+[ユースケース](use-case-rewrite-first-version.ja.md)にあります。
+
 ### spec 駆動のツールとの違い
 
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) のような spec 駆動のツールも、まず explore し、living spec を
@@ -212,6 +221,7 @@ spec は扱いません。dd-dev は決定を spec に、spec をそれを証明
 → **[The workflow](../guide/workflow.md)**：基本的な考え方、ステップ、構成、ADR と spec の書き方<br>
 → **[The validator](../guide/validator.md)**：コマンド、終了コード、対応言語、設定、すべてのルール<br>
 → **[CI](../guide/ci.md)**：2 つの GitHub Actions 設定、チェックを必須にする方法、そして防げないこと<br>
+→ **[ユースケース](use-case-rewrite-first-version.ja.md)**：1 つのエージェントセッションが C/C++ から Rust へのリライトの決定を起草<br>
 → **[Decisions](../adrs/index.md)**：このツールキットを支えるすべての決定と、却下した選択肢<br>
 → **Specs**：[validator](../specs/validator/spec.md) と [init](../specs/init/spec.md)<br>
 → **[Concept brief](../designs/dd-dev/concepts_brief.md)**：正となる設計文書<br>

@@ -52,6 +52,14 @@ AI:  Two months ago you said "I don't want to run a server." Does that still hol
 [示範 spike](../spikes/2026-11-30-demo-todo-page.md)。**behaviour** 是 spec 裡的一個 Given/When/Then 範例：文字定案後是
 `planned`，引用其 ID 的測試通過後變成 `active`。
 
+### 較大的案例：rewrite 的第一版
+
+我們也在一個用 `dd-dev init` 建立的新 repository 裡，讓一個 agent session 讀一套大型、成熟的 C/C++ 程式碼；團隊打算用
+Rust 重寫它，執行期間沒有人在場。它花了 **49 分鐘**（Claude Code 搭配 Claude Opus 5.5，以 API 價格計約 **US$38**），寫出
+7 份舊程式碼的研究、一份 brief，以及 **24 份 proposed ADR**。這些 ADR 都是完整的 MADR 格式，並用 `depends-on` 排出決定的
+順序；`dd-dev validate` 回報 0 errors。它沒有寫 spec，也沒有寫程式碼：這些是等人決定的 proposed 決策，不是重寫本身。
+環境、prompt，以及這類第一版要檢查什麼，請見[使用案例](use-case-rewrite-first-version.zh-TW.md)。
+
 ### 和 spec-driven 工具有什麼不同
 
 [OpenSpec](https://github.com/Fission-AI/OpenSpec) 這類 spec-driven 工具同樣會先 explore，也維護一份 living spec。
@@ -206,6 +214,7 @@ spec。dd-dev 把決策連到 spec，再把 spec 連到證明它的測試。
 → **[The workflow](../guide/workflow.md)**：核心概念、步驟、目錄結構、怎麼寫 ADR 和 spec<br>
 → **[The validator](../guide/validator.md)**：指令、exit code、支援的語言、config、所有規則<br>
 → **[CI](../guide/ci.md)**：兩種 GitHub Actions 設定、如何把 check 設為必要，以及它們擋不住什麼<br>
+→ **[使用案例](use-case-rewrite-first-version.zh-TW.md)**：一個 agent session 為 C/C++ 到 Rust 的 rewrite 起草決策<br>
 → **[Decisions](../adrs/index.md)**：這套工具背後的每個決策，以及被否決的選項<br>
 → **Specs**：[validator](../specs/validator/spec.md) 和 [init](../specs/init/spec.md)<br>
 → **[Concept brief](../designs/dd-dev/concepts_brief.md)**：設計的正式紀錄<br>
