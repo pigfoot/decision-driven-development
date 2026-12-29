@@ -49,8 +49,8 @@ and connects a decision to the spec that builds on it without a second list.
 
 ### Confirmation
 
-`dd-dev validate` warns when a scope is neither `shared` nor a folder under `docs/specs/` (DDV-ADR-012). This check
-runs whether or not this ADR is accepted; rejecting the ADR does not turn it off.
+`dd-dev validate` warns when a scope is neither `shared` nor a folder under `docs/specs/`. This check runs whether or
+not this ADR is accepted; rejecting the ADR does not turn it off.
 
 ## Pros and Cons of the Options
 

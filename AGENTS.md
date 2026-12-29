@@ -47,7 +47,9 @@ only in a spec PR, and it becomes `active` in a later PR with the tests that cit
    the user ([ADR-shared-00024](docs/adrs/shared-00024-when-a-choice-needs-an-adr.md)). Every spec has a
    `## Choices` section.
 2. ADRs use the MADR 4.0.0 full template, with Decision Drivers and the Pros and Cons of every rejected option
-   ([ADR-shared-00001](docs/adrs/shared-00001-madr-full-template.md)); one decision per ADR.
+   ([ADR-shared-00001](docs/adrs/shared-00001-madr-full-template.md)); one decision per ADR. An ADR holds the choice, its
+   reasons and its commitments; the complete definition goes in the spec
+   ([ADR-shared-00057](docs/adrs/shared-00057-adr-holds-commitments-spec-holds-definition.md)).
 3. Change a decision only in its own ADR: revise in place when the chosen option stays, supersede with a new ID
    when it changes ([ADR-shared-00004](docs/adrs/shared-00004-revise-in-place-supersede-on-new-option.md),
    [ADR-shared-00005](docs/adrs/shared-00005-decision-changes-only-in-its-own-file.md)).

@@ -55,10 +55,10 @@ problem changes", because the body then always states the decision in force, whi
 
 ### Confirmation
 
-`dd-dev validate` checks that `revision` equals the number of Revisions lines (DDV-ADR-009), and that a superseded
-ADR sits in `docs/adrs/superseded/` with a `superseded-by` chain that ends at an accepted ADR (DDV-ADR-010). That an
-edit to an accepted ADR raised `revision`, or that a changed `Chosen option:` line came with a new ADR, is not checked.
-These checks run whether or not this ADR is accepted; rejecting the ADR does not turn them off.
+`dd-dev validate` checks that `revision` equals the number of Revisions lines, and that a superseded ADR sits in
+`docs/adrs/superseded/` with a `superseded-by` chain that ends at an accepted ADR. That an edit to an accepted ADR
+raised `revision`, or that a changed `Chosen option:` line came with a new ADR, is not checked. These checks run whether
+or not this ADR is accepted; rejecting the ADR does not turn them off.
 
 ## Pros and Cons of the Options
 

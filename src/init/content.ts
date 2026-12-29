@@ -20,6 +20,7 @@ import p10 from "./process-adrs/shared-00010-behaviour-changes-in-two-steps.md" 
 import p11 from "./process-adrs/shared-00011-agent-proposals-need-a-person-to-decide.md" with { type: "text" };
 import p12 from "./process-adrs/shared-00012-agents-md-only-instruction-file.md" with { type: "text" };
 import p13 from "./process-adrs/shared-00013-documents-under-docs.md" with { type: "text" };
+import p14 from "./process-adrs/shared-00014-adr-holds-commitments-spec-holds-definition.md" with { type: "text" };
 
 import skillBuild from "./skills/ddd-build/SKILL.md" with { type: "text" };
 import skillDecide from "./skills/ddd-decide/SKILL.md" with { type: "text" };
@@ -53,4 +54,5 @@ export const PROCESS_ADRS: [string, string][] = [
   ["shared-00011-agent-proposals-need-a-person-to-decide.md", p11],
   ["shared-00012-agents-md-only-instruction-file.md", p12],
   ["shared-00013-documents-under-docs.md", p13],
+  ["shared-00014-adr-holds-commitments-spec-holds-definition.md", p14],
 ];

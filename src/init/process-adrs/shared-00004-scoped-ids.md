@@ -50,10 +50,9 @@ scope stays visible in the ID, each scope has its own numbers, and no bot has to
 
 ### Confirmation
 
-`dd-dev validate` checks the ID, file name and scope (DDV-ADR-003), unique IDs (DDV-ADR-004) and that every ADR ID
-mentioned in `AGENTS.md` and `docs/` exists (DDV-REF-001). An ID reused after its file was deleted is not caught, nor a
-collision with an ID on the base branch. These checks run whether or not this ADR is accepted; rejecting the ADR does
-not turn them off.
+`dd-dev validate` checks the ID, file name and scope, unique IDs and that every ADR ID mentioned in `AGENTS.md` and
+`docs/` exists. An ID reused after its file was deleted is not caught, nor a collision with an ID on the base branch.
+These checks run whether or not this ADR is accepted; rejecting the ADR does not turn them off.
 
 ## Pros and Cons of the Options
 

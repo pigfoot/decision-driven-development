@@ -54,9 +54,11 @@ plain comparisons of two commits.
 
 ### Confirmation
 
-`dd-dev validate --base <base branch>` checks the two steps when it compares a pull request with its base:
-DDV-BHV-008, -009, -010, -011 and -012. Without `--base` they do not run, so the pull request's CI job must pass
-`--base`. These checks run whether or not this ADR is accepted; rejecting the ADR does not turn them off.
+`dd-dev validate --base <base branch>` compares a pull request with its base: a new behaviour is `planned`, a changed
+text is `planned` or retired, a behaviour becomes `active` with its text unchanged and a changed test file that cites
+it, a behaviour leaves `active` only in a change to Markdown under `docs/`, no behaviour is deleted, and a retired one
+does not change. Without `--base` these checks do not run, so the pull request's CI job must pass `--base`. They run
+whether or not this ADR is accepted; rejecting the ADR does not turn them off.
 
 ## Pros and Cons of the Options
 

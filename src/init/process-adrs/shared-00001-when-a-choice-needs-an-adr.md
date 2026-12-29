@@ -55,9 +55,9 @@ a spec's internals to the spec.
 
 ### Confirmation
 
-`dd-dev validate` checks that every spec has a Choices section whose bullets cite an ADR or start with `spec-level:`
-(DDV-SPEC-005). Whether a choice needed an ADR, and whether the agent asked, is not checked. These checks run whether or
-not this ADR is accepted; rejecting the ADR does not turn them off.
+`dd-dev validate` checks that every spec has a Choices section whose bullets cite an ADR or start with `spec-level:`.
+Whether a choice needed an ADR, and whether the agent asked, is not checked. These checks run whether or not this ADR is
+accepted; rejecting the ADR does not turn them off.
 
 ## Pros and Cons of the Options
 

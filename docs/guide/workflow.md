@@ -124,6 +124,11 @@ matter, the section order, that the chosen option is one of the listed options, 
 at least one `* Bad, because` line. It reads the status from the files being checked; reading it from the base branch
 is planned, and until then the skills and the review check it.
 
+An ADR holds the chosen option, its reasons and its *commitments*: what tells the option apart from the others, and what
+the ADR promises about later changes. The complete definition goes in the spec. Here the ADR commits to setting cache
+times by response type; the types and their times belong in the spec, and changing one time does not revise the ADR
+([ADR-shared-00057](../adrs/shared-00057-adr-holds-commitments-spec-holds-definition.md)).
+
 An ADR that answers a question another ADR left open is a *follow-up*. It names that ADR, its origin, in the optional
 front matter key `follows-from: [ADR-cache-00012]`; the origin is never edited to record it. While the follow-up is
 proposed, `dd-dev validate --base` warns at each spec the change adds or modifies that cites the origin (DDV-SPEC-009,

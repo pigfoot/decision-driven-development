@@ -12,7 +12,7 @@ const STEPS = ["explore", "decide", "spec", "build", "review"];
 const SKILLS = [".agents/skills", ".claude/skills"].flatMap((d) => STEPS.map((s) => `${d}/ddd-${s}/SKILL.md`));
 const TEMPLATE = ".github/pull_request_template.md";
 const STARTER = ["AGENTS.md", "docs/adrs/index.md", ".dd-dev/templates/adr.md", ".dd-dev/templates/spec.md", ".dd-dev/version", ".dd-dev/.gitignore", TEMPLATE, ...SKILLS];
-const RULES = 13;
+const RULES = 14;
 const ADR_ID = /\bADR-[a-z][a-z0-9-]*-\d{5}\b/;
 
 let cleanups: (() => void)[] = [];
@@ -112,6 +112,7 @@ describe("dd-dev init: the rules in AGENTS.md", () => {
     const base = `https://github.com/pigfoot/decision-driven-development/blob/v${pkg.version}/src/init/process-adrs/`;
     const list = rules(agents);
     expect(list).toHaveLength(RULES);
+    expect(list.map((r) => r.match(/\(\[why\]\[r(\d+)\]\)$/)?.[1])).toEqual(list.map((_, i) => String(i + 1)));
     const targets = [...agents.matchAll(/^\[r\d+\]: (\S+)$/gm)].map((m) => m[1]!);
     expect(targets).toHaveLength(RULES);
     expect(new Set(targets).size).toBe(RULES);
@@ -325,6 +326,78 @@ describe("dd-dev init: the pull request template", () => {
   });
 });
 
+/** The texts of spec:init, "What an ADR holds", each on one line. */
+const HOLDS = {
+  rule: "An ADR holds the chosen option, its reasons and its commitments: what tells the option apart from the others, and what the ADR promises about later changes. The complete definition, such as every flag, field or pattern, goes in the spec. Rule 1 still says which choices need an ADR, a new flag included.",
+  hint: '<What checks the decision: the validator, a test or a review, without naming a validator rule ID; or "Not checked".>',
+  outcome:
+    "Decision Outcome: the chosen option, its reasons and its *commitments*: what tells it apart from the other options, and what the ADR promises about later changes. For each rule or value, ask: would changing it mean deciding this again, by picking another option or dropping a promise? If so, it is a commitment and stays. If the option and every promise still hold after the change, it belongs in the spec, even when the change would break users: leave it out when the spec already holds it, otherwise show it marked as an example, for the spec step to complete. For a list that grows, say how it may change, not what is in it. Keep a detail that no spec will hold. When it is unclear, ask the user.",
+  confirmation: "Confirmation: what the validator, a test or a review checks, without naming a validator rule ID.",
+  revise:
+    "When an ADR is revised, detail that is not a commitment may move out once the spec holds it in full; the Revisions line says what moved. Never revise an ADR only for this unless the user asks.",
+  spec: "Write the complete current definition of what the spec's ADRs decide for this capability: every command, flag, field and pattern, with its edge cases. Link to the spec that already holds a shared one. Include the ADRs' commitments, citing the ADR, and complete whatever they show as an example. Where the spec and a commitment differ, the ADR wins; a commitment changes first in its ADR, with `ddd-decide`.",
+  added:
+    "a detail added to an ADR's Decision Outcome that a spec holds or will hold, and that is neither a commitment (what tells the option apart from the others, or what the ADR promises about later changes) nor marked as an example; or a validator rule ID added to a Confirmation;",
+  specOnly: "a commitment that only a spec states, or that a spec changed without its ADR;",
+};
+const HOLDS_ADR = "shared-00014-adr-holds-commitments-spec-holds-definition.md";
+const RULE_ID = /DDV-[A-Z]+-\d{3}/;
+
+describe("dd-dev init: what an ADR holds", () => {
+  test("BHV-init-065: state what an ADR holds as a rule", () => {
+    for (const flags of [[], ["--process-adrs"]]) {
+      const dir = folder();
+      expect(run("init", ...flags, dir).code).toBe(0);
+      const agents = readFileSync(join(dir, "AGENTS.md"), "utf8");
+      const rule = rules(agents).find((r) => r.startsWith("14. "))!;
+      expect(rule).toStartWith(`14. ${HOLDS.rule} (`);
+      if (flags.length) {
+        expect(rule).toEndWith(`(docs/adrs/${HOLDS_ADR}))`);
+        expect(existsSync(join(dir, "docs/adrs", HOLDS_ADR))).toBe(true);
+      } else {
+        expect(rule).toEndWith("([why][r14])");
+        expect(agents).toMatch(new RegExp(`^\\[r14\\]: \\S+/src/init/process-adrs/${HOLDS_ADR.replace(".", "\\.")}$`, "m"));
+      }
+    }
+  });
+
+  test("BHV-init-066: name no validator rule in a process ADR", () => {
+    const dir = folder();
+    expect(run("init", "--process-adrs", dir).code).toBe(0);
+    const adrs = files(dir).filter((p) => p.startsWith("docs/adrs/"));
+    expect(adrs).toHaveLength(RULES + 1); // and the index
+    expect(adrs.filter((p) => RULE_ID.test(readFileSync(join(dir, p), "utf8")))).toEqual([]);
+  });
+
+  test("BHV-init-067: ask for no validator rule in the ADR template", () => {
+    const dir = folder();
+    expect(run("init", dir).code).toBe(0);
+    const template = readFileSync(join(dir, ".dd-dev/templates/adr.md"), "utf8");
+    expect(template.split("### Confirmation\n")[1]!.split("\n## ")[0]!.trim()).toBe(HOLDS.hint);
+  });
+
+  test("BHV-init-068: tell agents what an ADR and a spec hold", () => {
+    const dir = folder();
+    expect(run("init", dir).code).toBe(0);
+    for (const d of [".agents/skills", ".claude/skills"]) {
+      /** The text of one numbered step of a skill, on one line. */
+      const step = (skill: string, title: string) => {
+        const text = readFileSync(join(dir, d, skill, "SKILL.md"), "utf8");
+        expect(text.split(title)).toHaveLength(2);
+        return oneLine(text.slice(text.indexOf(title)).split(/\n\d+\. |\n## /)[0]!);
+      };
+      const draft = step("ddd-decide", "**Draft the ADR**");
+      expect(draft).toContain(` * ${HOLDS.outcome}`);
+      expect(draft).toContain(` * ${HOLDS.confirmation}`);
+      expect(step("ddd-decide", "**Changing an existing decision**")).toContain(` * ${HOLDS.revise}`);
+      expect(step("ddd-spec", "**Rules and behaviours.**")).toContain(HOLDS.spec);
+      const check = step("ddd-review", "**Check**");
+      expect(check).toContain(` * ${HOLDS.added}`);
+      expect(check).toContain(` * ${HOLDS.specOnly}`);
+    }
+  });
+});
+
 describe("dd-dev init: the handoff", () => {
   test("BHV-init-022: keep the handoff out of git", () => {
     const repo = gitRepo();
@@ -506,10 +579,9 @@ describe("dd-dev init: content (spec:init Acceptance 3, 4 and 6)", () => {
   const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
   const ruleText = (r: string) => r.replace(/\s*\(\[[^\]]*\](\[[^\]]*\]|\([^)]*\))\)\s*$/, "");
 
-  test("every validator rule a process ADR names is in the validator's Rules table", () => {
+  test("every validator rule a skill names is in the validator's Rules table (Acceptance 3)", () => {
     const table = new Set([...read("docs/specs/validator/spec.md").matchAll(/^\| (DDV-[A-Z]+-\d{3}) \|/gm)].map((m) => m[1]));
-    const dir = join(ROOT, "src", "init", "process-adrs");
-    const named = readdirSync(dir).flatMap((f) => [...readFileSync(join(dir, f), "utf8").matchAll(/DDV-[A-Z]+-\d{3}/g)].map((m) => m[0]));
+    const named = STEPS.flatMap((s) => [...read(`src/init/skills/ddd-${s}/SKILL.md`).matchAll(/DDV-[A-Z]+-\d{3}/g)].map((m) => m[0]));
     expect(named.length).toBeGreaterThan(0);
     expect(named.filter((id) => !table.has(id))).toEqual([]);
   });
@@ -532,7 +604,7 @@ describe("dd-dev init: content (spec:init Acceptance 3, 4 and 6)", () => {
     expect(v.code).toBe(0);
   });
 
-  test("both AGENTS.md texts state the same twelve rules, each with one process ADR", () => {
+  test("both AGENTS.md texts state the same rules, each with one process ADR", () => {
     const links = rules(read("src/init/templates/agents-links.md")).map(ruleText);
     const adrs = rules(read("src/init/templates/agents-adrs.md"));
     expect(links).toHaveLength(RULES);

@@ -45,9 +45,9 @@ replaced, and every review and change concerns one decision.
 
 ### Confirmation
 
-`dd-dev validate` reports an ADR with more than one `Chosen option:` line (DDV-ADR-006) and warns when Decision Outcome
-names numbered decisions such as `Decision 2` or `D2:` (DDV-ADR-011); a bundle written without those words is not
-caught. These checks run whether or not this ADR is accepted; rejecting the ADR does not turn them off.
+`dd-dev validate` reports an ADR with more than one `Chosen option:` line and warns when Decision Outcome names numbered
+decisions such as `Decision 2` or `D2:`; a bundle written without those words is not caught. These checks run whether or
+not this ADR is accepted; rejecting the ADR does not turn them off.
 
 ## Pros and Cons of the Options
 

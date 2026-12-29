@@ -31,13 +31,13 @@ after `init`, `npx @decision-driven/dd-dev validate --strict` reports nothing.
 
 The full behaviour is in the [init spec](../specs/init/spec.md).
 
-- `AGENTS.md` with the workflow's thirteen rules, each short enough to follow without opening a link. By default each
+- `AGENTS.md` with the workflow's fourteen rules, each short enough to follow without opening a link. By default each
   links to its reason, written for adopters, in the dd-dev repository
   ([src/init/process-adrs/](../../src/init/process-adrs/)) at the version that ran `init`
   ([ADR-init-00001](../adrs/init-00001-process-rules-links-or-proposed-adrs.md)).
 - `.dd-dev/version`, the dd-dev version the repository runs. `AGENTS.md` tells agents to run
-  `npx @decision-driven/dd-dev@<version>` with it, and the skills name the same version, so an upgrade changes this
-  file and the skills, never your `AGENTS.md`
+  `npx @decision-driven/dd-dev@<version>` with it, and the skills name the same version, so a new version number
+  changes this file and the skills, not the commands in your `AGENTS.md`
   ([ADR-shared-00047](../adrs/shared-00047-pin-the-dd-dev-version-in-a-file.md)); see [Upgrade](#upgrade).
 - `docs/adrs/index.md`, and the templates `.dd-dev/templates/adr.md` and `.dd-dev/templates/spec.md`
   ([ADR-init-00002](../adrs/init-00002-templates-in-dd-dev-folder.md)).
@@ -55,9 +55,9 @@ The full behaviour is in the [init spec](../specs/init/spec.md).
   The skills that open a pull request fill it in, and `ddd-review` names the sections left empty
   ([ADR-init-00011](../adrs/init-00011-agents-follow-the-pull-request-template.md)).
 
-With `--process-adrs`, the thirteen rules are also written as ADRs with `status: proposed` in `docs/adrs/`, and
-`AGENTS.md` links to them, so the team decides each rule as its own decision. Each says which validator rules enforce
-it, if any; those rules run whether or not the team accepts the ADR. This works only in a repository with no ADR files
+With `--process-adrs`, the fourteen rules are also written as ADRs with `status: proposed` in `docs/adrs/`, and
+`AGENTS.md` links to them, so the team decides each rule as its own decision. Each says what `dd-dev validate` checks of
+it, if anything; those checks run whether or not the team accepts the ADR. This works only in a repository with no ADR files
 and no `AGENTS.md`.
 
 `CODEOWNERS`, the config file and the lite profile are not written yet.
@@ -138,7 +138,10 @@ then ([ADR-init-00005](../adrs/init-00005-old-files-by-running-the-pinned-versio
   changed ([ADR-init-00012](../adrs/init-00012-upgrade-replaces-only-an-unedited-pull-request-template.md));
 - never writes under `docs/adrs/`. With process ADRs, it says when dd-dev's changed, and your `AGENTS.md` always gets
   the new text beside it rather than replaced
-  ([ADR-init-00007](../adrs/init-00007-upgrade-never-writes-adrs.md)).
+  ([ADR-init-00007](../adrs/init-00007-upgrade-never-writes-adrs.md)). To adopt a new rule, copy its process ADR from the
+  link the upgrade prints and link the rule to it in your `AGENTS.md`. The new text names dd-dev's ID for it, such as
+  `ADR-shared-00014`; when your team already uses that ID, give the copy the next free `shared` ID,
+  in its file name, `id` and title heading. Then run `npx @decision-driven/dd-dev@<version> index --write`.
 
 Each file gets one line saying what happened. Without network access to the old version, the upgrade still runs, but an
 edited `AGENTS.md` or template in `.dd-dev/templates/` gets the new text without a diff, and nothing is deleted. Commit

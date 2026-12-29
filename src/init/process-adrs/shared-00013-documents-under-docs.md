@@ -48,8 +48,7 @@ document then has one place, and the root stays readable.
 ### Confirmation
 
 `dd-dev validate` reads ADRs only from `docs/adrs/` and specs only from `docs/specs/<capability>/spec.md`, and checks
-the spec location (DDV-SPEC-004). Other Markdown at the root is not checked. These checks run whether or not this ADR
-is accepted.
+the spec location. Other Markdown at the root is not checked. These checks run whether or not this ADR is accepted.
 
 ## Pros and Cons of the Options
 
