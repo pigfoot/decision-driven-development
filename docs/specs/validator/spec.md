@@ -639,10 +639,11 @@ and trailing spaces on its `---` lines are allowed.
 - Applies to: ADR files
 - Source: ADR-shared-00001, ADR-shared-00020, ADR-shared-00053, ADR-shared-00055
 
-Front matter matches the schema: required `id`, `title`, `status` (proposed, accepted, rejected, superseded), `scope`,
-`applies-to` (list of strings), `decision-makers` (list), `revision` (integer ≥ 1), `superseded-by` (string or null;
-its target is checked by DDV-ADR-010); optional `consulted`, `informed`, `follows-from` and `depends-on`; no unknown
-keys. Empty front matter fails this rule.
+Front matter matches the schema. This is the complete list of keys (ADR-shared-00001): required `id` (string),
+`title` (non-empty string), `status` (proposed, accepted, rejected, superseded), `scope` (non-empty string),
+`applies-to` (list of strings), `decision-makers` (list of strings), `revision` (integer ≥ 1), `superseded-by` (string or
+null; its target is checked by DDV-ADR-010); optional `consulted` and `informed` (lists of strings), `follows-from` and
+`depends-on`; no unknown keys. Empty front matter fails this rule.
 
 `follows-from` (ADR-shared-00053) is a non-empty list of distinct strings, each of the form `ADR-<scope>-<NNNNN>` that
 DDV-ADR-003 checks for `id`. An entry that has that form but names no ADR is reported by DDV-REF-001.
