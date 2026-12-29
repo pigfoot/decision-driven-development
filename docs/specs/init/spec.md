@@ -4,7 +4,7 @@ owner: "@pigfoot"
 decisions: [ADR-init-00001, ADR-init-00002, ADR-init-00003, ADR-init-00004, ADR-init-00005, ADR-init-00006,
   ADR-init-00007, ADR-init-00008, ADR-init-00009, ADR-init-00010, ADR-init-00011, ADR-init-00012, ADR-shared-00015,
   ADR-shared-00016, ADR-shared-00017, ADR-shared-00025, ADR-shared-00028, ADR-shared-00044, ADR-shared-00045,
-  ADR-shared-00046, ADR-shared-00047, ADR-validator-00003]
+  ADR-shared-00046, ADR-shared-00047, ADR-shared-00057, ADR-validator-00003]
 ---
 
 # init
@@ -73,8 +73,8 @@ Files, in this order:
    dd-dev repository named in the package metadata, at the tag `v<version>` of the running dd-dev (ADR-init-00001);
    with `--process-adrs`, the same rules linking to the proposed ADRs written next. The rule texts are in
    `src/init/templates/agents-links.md` and `agents-adrs.md`.
-2. With `--process-adrs` only: the thirteen process ADRs `docs/adrs/shared-00001-<slug>.md` to
-   `docs/adrs/shared-00013-<slug>.md`, each `status: proposed` with empty `decision-makers`.
+2. With `--process-adrs` only: the fourteen process ADRs `docs/adrs/shared-00001-<slug>.md` to
+   `docs/adrs/shared-00014-<slug>.md`, each `status: proposed` with empty `decision-makers`.
 3. `docs/adrs/index.md`: the index `dd-dev index` would generate for the ADR files in the folder once `init` has
    written its own, read from the disk without git. It is generated, not
    written by people, so with `--process-adrs` an existing index is replaced and reported as `created`; without the
@@ -142,17 +142,17 @@ DDV-SKILL-001 warns and `--strict` exits 1; that warning is the point of the rul
 ### The rules in AGENTS.md
 
 `AGENTS.md` tells agents to run `npx @decision-driven/dd-dev@<version>` with the version from `.dd-dev/version`, and
-its commands name no version (ADR-shared-00047); the package name is ADR-shared-00017's. It states thirteen numbered rules. By default each ends with a link to its process ADR in
-dd-dev's `src/init/process-adrs/`, at the tag of the running version, and `AGENTS.md` mentions no ADR ID outside code
-(ADR-init-00001). With `--process-adrs`, each rule links to one of the thirteen proposed ADRs, and every proposed ADR
+its commands name no version (ADR-shared-00047); the package name is ADR-shared-00017's. It states fourteen numbered
+rules. By default each ends with a link to its process ADR in dd-dev's `src/init/process-adrs/`, at the tag of the
+running version, and `AGENTS.md` mentions no ADR ID outside code (ADR-init-00001). With `--process-adrs`, each rule links to one of the fourteen proposed ADRs, and every proposed ADR
 is linked by one rule.
 
 #### BHV-init-004: Link each rule to its reason at the running version
 
-- Status: active
+- Status: planned
 - Given: an empty folder
 - When: `dd-dev init` runs on it with dd-dev at version `<version>`
-- Then: `AGENTS.md` has thirteen numbered rules, each linking to a different file under
+- Then: `AGENTS.md` has fourteen numbered rules, each linking to a different file under
   `https://github.com/pigfoot/decision-driven-development/blob/v<version>/src/init/process-adrs/`, and no ADR ID
   outside code
 
@@ -167,10 +167,10 @@ is linked by one rule.
 
 #### BHV-init-005: Link each rule to one proposed ADR
 
-- Status: active
+- Status: planned
 - Given: an empty folder
 - When: `dd-dev init --process-adrs` runs on it
-- Then: it creates thirteen ADRs in `docs/adrs/`, each with `status: proposed`, and `AGENTS.md` has thirteen numbered
+- Then: it creates fourteen ADRs in `docs/adrs/`, each with `status: proposed`, and `AGENTS.md` has fourteen numbered
   rules, each linking to a different one of them
 
 ### The skills
@@ -196,6 +196,82 @@ session that did not write the change (ADR-shared-00045).
 - Given: a git repository on which `dd-dev init` has run
 - When: `.dd-dev/HANDOFF.md` is created and `git status` runs
 - Then: git ignores `.dd-dev/HANDOFF.md`, and lists `.dd-dev/.gitignore` and the other files `init` wrote as untracked
+
+### What an ADR holds
+
+An adopter's ADRs hold the choice, its reasons and its commitments, and the spec holds the complete definition
+(ADR-shared-00057). The files `init` writes say so as follows.
+
+**The rule.** Rule 14 of both `AGENTS.md` texts is, before its link: "An ADR holds the chosen option, its reasons and its
+commitments: what tells the option apart from the others, and what the ADR promises about later changes. The complete
+definition, such as every flag, field or pattern, goes in the spec. Rule 1 still says which choices need an ADR, a new
+flag included." Its process ADR is `shared-00014-adr-holds-commitments-spec-holds-definition.md`. The upgrade treats it
+as any new rule and new process ADR ([ADRs are the team's](#adrs-are-the-teams)). A team that adopts it after an upgrade
+may already use the ID ADR-shared-00014, so the guide's upgrade section says to copy the process ADR under the next free
+`shared` ID and to link rule 14 to that.
+
+**The process ADRs.** Each process ADR that the validator checks in whole or in part says in its Confirmation what
+`dd-dev validate` checks and that the checks run whether or not the ADR is accepted; none names a validator rule ID
+(ADR-init-00001).
+
+**The ADR template.** The hint under Confirmation in `.dd-dev/templates/adr.md` is: `<What checks the decision: the
+validator, a test or a review, without naming a validator rule ID; or "Not checked".>`, on one line.
+
+**`ddd-decide`** has, in its step that drafts the ADR, these two items:
+
+- "Decision Outcome: the chosen option, its reasons and its *commitments*: what tells it apart from the other options,
+  and what the ADR promises about later changes. For each rule or value, ask: would changing it mean deciding this
+  again, by picking another option or dropping a promise? If so, it is a commitment and stays. If the option and every
+  promise still hold after the change, it belongs in the spec, even when the change would break users: leave it out when
+  the spec already holds it, otherwise show it marked as an example, for the spec step to complete. For a list that
+  grows, say how it may change, not what is in it. Keep a detail that no spec will hold. When it is unclear, ask the
+  user."
+- "Confirmation: what the validator, a test or a review checks, without naming a validator rule ID."
+
+and, in its step that changes an existing decision, this one: "When an ADR is revised, detail that is not a commitment
+may move out once the spec holds it in full; the Revisions line says what moved. Never revise an ADR only for this
+unless the user asks."
+
+**`ddd-spec`** has, in its step on rules and behaviours: "Write the complete current definition of what the spec's ADRs
+decide for this capability: every command, flag, field and pattern, with its edge cases. Link to the spec that already
+holds a shared one. Include the ADRs' commitments, citing the ADR, and complete whatever they show as an example. Where
+the spec and a commitment differ, the ADR wins; a commitment changes first in its ADR, with `ddd-decide`."
+
+**`ddd-review`** has, in its list of findings, these two items:
+
+- "a detail added to an ADR's Decision Outcome that a spec holds or will hold, and that is neither a commitment (what
+  tells the option apart from the others, or what the ADR promises about later changes) nor marked as an example; or a
+  validator rule ID added to a Confirmation;"
+- "a commitment that only a spec states, or that a spec changed without its ADR;"
+
+#### BHV-init-065: State what an ADR holds as a rule
+
+- Status: planned
+- Given: two empty folders
+- When: `dd-dev init` runs on one and `dd-dev init --process-adrs` on the other
+- Then: in both, rule 14 of `AGENTS.md` is the text above, and its link leads to
+  `shared-00014-adr-holds-commitments-spec-holds-definition.md`, in the second folder's `docs/adrs/`
+
+#### BHV-init-066: Name no validator rule in a process ADR
+
+- Status: planned
+- Given: an empty folder
+- When: `dd-dev init --process-adrs` runs on it
+- Then: no file in `docs/adrs/` holds a validator rule ID, `DDV-` followed by capital letters, a dash and three digits
+
+#### BHV-init-067: Ask for no validator rule in the ADR template
+
+- Status: planned
+- Given: an empty folder
+- When: `dd-dev init` runs on it
+- Then: the text under `### Confirmation` in `.dd-dev/templates/adr.md` is the hint above
+
+#### BHV-init-068: Tell agents what an ADR and a spec hold
+
+- Status: planned
+- Given: an empty folder
+- When: `dd-dev init` runs on it
+- Then: both copies of `ddd-decide`, `ddd-spec` and `ddd-review` hold the texts above, each in the step named for it
 
 ### The pull request template
 
@@ -392,10 +468,10 @@ folder.
 
 #### BHV-init-015: Switch to process ADRs after a plain init
 
-- Status: active
+- Status: planned
 - Given: an empty folder on which `dd-dev init` has run, and whose `AGENTS.md` was then deleted
 - When: `dd-dev init --process-adrs` runs on it
-- Then: it creates `AGENTS.md` and the thirteen ADRs, replaces `docs/adrs/index.md` with one that lists them, reports
+- Then: it creates `AGENTS.md` and the fourteen ADRs, replaces `docs/adrs/index.md` with one that lists them, reports
   the templates as skipped, exits 0, and `dd-dev validate --strict` then reports no findings
 
 ### Dry run
@@ -935,6 +1011,13 @@ With `--dry-run`, `upgrade` runs the pinned version as usual, prints what it wou
   ADR-shared-00046.
 - The version is pinned in `.dd-dev/version`; `AGENTS.md` refers to it and the skills name it: ADR-shared-00047.
 - Rule 11 of `AGENTS.md` states ADR-shared-00044.
+- An ADR holds the choice, its reasons and its commitments, and the spec the complete definition: ADR-shared-00057. The
+  process ADRs name no validator rule ID: ADR-init-00001.
+- spec-level: adopters get that rule as a process ADR of its own (decided by @pigfoot on 2026-12-29), since it has
+  options of its own and a team can reject it alone. It is the last rule, 14, so the IDs of the other thirteen do not
+  change between versions.
+- spec-level: the texts are quoted here, as for the pull request template, so that a review of the spec is a review of
+  what agents are told.
 - Exit codes 0 and 2: ADR-validator-00003.
 - `upgrade` upgrades to the running version, named with `@latest` in the guide; same version, downgrade and a missing
   version file are handled as in [Versions](#versions): ADR-init-00004.
@@ -969,8 +1052,8 @@ With `--dry-run`, `upgrade` runs the pinned version as usual, prints what it wou
   them from.
 - spec-level: the Markdown files in `src/init/` are package content that `init` writes into other repositories, not
   documents of this repository, so they stay outside `docs/` (ADR-shared-00015), where the validator would read them.
-- spec-level: the thirteen rule texts and the thirteen process ADRs live in `src/init/`; the ADRs are adapted from
-  dd-dev's own ADRs for an adopter, name the validator rules that enforce them and mention no dd-dev ADR ID.
+- spec-level: the fourteen rule texts and the fourteen process ADRs live in `src/init/`; the ADRs are adapted from
+  dd-dev's own ADRs for an adopter and mention no dd-dev ADR ID.
 - spec-level: `upgrade` reports every file it considered, unchanged ones included, as `init` reports skipped ones, so
   the output shows what was checked; the verbs are listed in [Upgrade command](#upgrade-command).
 - spec-level: the unified diff is written by dd-dev's own code, a longest-common-subsequence line diff in GNU
@@ -994,8 +1077,8 @@ With `--dry-run`, `upgrade` runs the pinned version as usual, prints what it wou
 1. In an empty folder, `dd-dev init` and `dd-dev init --process-adrs`, each followed by `dd-dev validate --strict`,
    exit 0, under Node and Bun, on Linux, macOS and Windows.
 2. Every behaviour above has a test that cites it.
-3. Every validator rule ID that a process ADR names exists in the validator spec's Rules table.
-4. Each of the thirteen rules in both `AGENTS.md` texts has exactly one process ADR, and the rule texts of the two are
+3. Every validator rule ID that a skill names is in the validator spec's Rules table; no process ADR names one.
+4. Each of the fourteen rules in both `AGENTS.md` texts has exactly one process ADR, and the rule texts of the two are
    the same.
 5. Every link target of the default `AGENTS.md` exists in this repository's `src/init/process-adrs/`, and the release
    tag holds them.
