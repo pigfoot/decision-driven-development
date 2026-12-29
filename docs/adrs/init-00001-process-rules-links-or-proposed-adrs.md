@@ -5,9 +5,9 @@ status: accepted
 scope: init
 applies-to: ["docs/specs/**", "src/**"]
 decision-makers: ["@pigfoot"]
-revision: 2
+revision: 3
 superseded-by: null
-depends-on: [ADR-shared-00014, ADR-shared-00015]
+depends-on: [ADR-shared-00014, ADR-shared-00015, ADR-shared-00057]
 ---
 
 # ADR-init-00001: init states the process rules in AGENTS.md with links to dd-dev's reasons by default, or as proposed ADRs
@@ -61,8 +61,9 @@ them as decisions it accepts itself.
   dd-dev's own ADRs, and `AGENTS.md` links to them instead. The team accepts, changes or rejects each one through its
   own workflow.
 * **One rule, one proposed ADR, one decision.** Each rule sentence has one proposed ADR, and each proposed ADR holds
-  one decision, so a team can accept one rule without another. Each names, in its Confirmation, the validator rules
-  that enforce it, and says that they run whether or not the team accepts it.
+  one decision, so a team can accept one rule without another. Each says, in its Confirmation, what `dd-dev validate`
+  checks of it, and that the checks run whether or not the team accepts it. It names no validator rule ID
+  (ADR-shared-00057).
 * **Both from the first `init`.** The two forms ship together. When the opt-in refuses a repository, and how it numbers
   the ADRs, is the `init` spec's to state.
 
@@ -81,6 +82,9 @@ them as decisions it accepts itself.
 * Bad, because a team that rejects a proposed ADR still has its rule enforced by the validator, until a way to turn
   off validator rules exists.
 * Bad, because a repository that already holds ADRs or an `AGENTS.md` cannot use the opt-in.
+* Bad, because a team that starts from a finding's rule ID cannot search its process ADRs for it; it looks the ID up in
+  dd-dev's validator guide.
+* Bad, because what a process ADR says about a check can go stale in the team's copy, which dd-dev never updates.
 
 ### Confirmation
 
@@ -145,6 +149,13 @@ enforce it (@pigfoot's choice), and the refusals the `init` spec now states (@pi
 review, @pigfoot chose to point the default links at `src/init/process-adrs/`, written for adopters, instead of
 dd-dev's own ADRs.
 
+Revision 3 (2026-12-29) follows ADR-shared-00057, by which a Confirmation names no rule ID. The IDs were there so that a
+team knows which checks stay on when it rejects a rule; saying what is checked does that. An ID also dates in the
+team's copy, which an upgrade does not change (ADR-init-00007): the process ADR that 0.0.1 wrote about specs citing ADRs
+names DDV-SPEC-002, which 0.0.2 retired. The description there dates too, but can still be read without looking it up.
+Found and proposed by Claude while drafting the spec for ADR-shared-00057; @pigfoot asked for Claude's own judgement
+rather than the earlier choice, and then approved this revision.
+
 ## Revisit when
 
 * Adopters often ask for the reasons offline.
@@ -155,3 +166,5 @@ dd-dev's own ADRs.
 * r1, 2026-11-30, initial. Proposed by Claude; accepted by @pigfoot on 2026-11-30.
 * r2, 2026-12-04, editorial: adds `depends-on` (ADR-shared-00055), from the ADRs the decision text mentions and
   the premises decided by @pigfoot on 2026-12-04.
+* r3, 2026-12-29, substantive: the process ADRs say what the validator checks and name no rule ID. Proposed by Claude;
+  decided by @pigfoot on 2026-12-29.
