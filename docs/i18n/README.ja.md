@@ -10,14 +10,14 @@
 
 [English](../../README.md) · [繁體中文](README.zh-TW.md) · 日本語
 
-> この文書は英語版 [README](../../README.md)（0.0.2）の翻訳です。内容が異なる場合は英語版が優先されます。
+> この文書は英語版 [README](../../README.md)（0.0.3）の翻訳です。内容が異なる場合は英語版が優先されます。
 
 `dd-dev` は **Decision-Driven Development**（DDD。Domain-Driven Design ではありません）のためのツールキットで、
 AI エージェントがコードを書くチームを対象としています。すべての決定は ADR（Architecture Decision Record）として
 記録され、却下した選択肢とその理由も残ります。spec は承認済みの ADR だけに基づいて書き、コードは spec に基づいて書きます。
 プロンプト任せにせず、validator がこれらのつながりを検査します。
 
-> **ステータス：0.0.2、初期段階。** validator、ADR index の生成、`dd-dev init` は動作し、テストは Linux、macOS、
+> **ステータス：0.0.3、初期段階。** validator、ADR index の生成、`dd-dev init` は動作し、テストは Linux、macOS、
 > Windows で実行しています。5 つのワークフロー skill は、macOS 上の Claude Code と Codex で最初から最後まで通しで実行しました。
 > CI で validator を実行する 2 つの GitHub Actions 設定は [CI ガイド](../guide/ci.md)にあります。`dd-dev upgrade` は
 > 以前のリリースで設定したリポジトリを新しいリリースに更新します。CI 上の AI レビュージョブはまだありません。

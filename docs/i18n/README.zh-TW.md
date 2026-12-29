@@ -10,13 +10,13 @@
 
 [English](../../README.md) · 繁體中文 · [日本語](README.ja.md)
 
-> 本文翻譯自英文 [README](../../README.md)（0.0.2 版）。內容有出入時，以英文版為準。
+> 本文翻譯自英文 [README](../../README.md)（0.0.3 版）。內容有出入時，以英文版為準。
 
 `dd-dev` 是一套 **Decision-Driven Development**（DDD，不是 Domain-Driven Design）的工具，給程式碼由 AI agent
 撰寫的團隊使用。每個決策都是一份 ADR（Architecture Decision Record），保留被否決的選項和否決的理由。Spec 只能建立在
 已接受的 ADR 上，程式碼建立在 spec 上，由 validator 檢查這些關聯，而不是寄望 prompt 讓 agent 自己守住。
 
-> **狀態：0.0.2，早期版本。** validator、ADR index 產生器和 `dd-dev init` 都能用，測試在 Linux、macOS 和 Windows
+> **狀態：0.0.3，早期版本。** validator、ADR index 產生器和 `dd-dev init` 都能用，測試在 Linux、macOS 和 Windows
 > 上執行。五個工作流程 skill 已在 macOS 上的 Claude Code 和 Codex 端對端跑過。在 CI 裡執行 validator 的兩種
 > GitHub Actions 設定放在 [CI 指南](../guide/ci.md)。`dd-dev upgrade` 可以把用較早版本設定的 repository 升級到新版；CI 裡的 AI review job 還沒有做。請見[路線圖](#路線圖)。
 
