@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { afterEach, beforeAll, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,6 +7,9 @@ import { generateIndex } from "../src/index-gen.ts";
 import { loadRepository } from "../src/load.ts";
 import { gitRepo } from "./git-helpers.ts";
 import { ADR1, makeRepo, type Repo, SPEC } from "./helpers.ts";
+
+// These tests start other processes; slow CI runners need more than bun's 5 seconds.
+setDefaultTimeout(30_000);
 
 const ROOT = join(import.meta.dir, "..");
 const BUNDLE = join(ROOT, "dist", "cli.js");

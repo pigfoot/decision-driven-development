@@ -79,3 +79,7 @@ pull request template, filled in and passed with `gh pr create --body-file -`.
     Markdown documents go under `docs/`. This rule does not govern where code and tests live, nor the Markdown that
     tools keep in their own folders, such as `.dd-dev/` and the skill folders.
     ([ADR-shared-00013](docs/adrs/shared-00013-documents-under-docs.md))
+14. An ADR holds the chosen option, its reasons and its commitments: what tells the option apart from the others, and what
+    the ADR promises about later changes. The complete definition, such as every flag, field or pattern, goes in the
+    spec. Rule 1 still says which choices need an ADR, a new flag included.
+    ([ADR-shared-00014](docs/adrs/shared-00014-adr-holds-commitments-spec-holds-definition.md))

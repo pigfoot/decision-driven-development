@@ -59,8 +59,9 @@ choice, and the extra writing falls mostly on the agents that draft the ADRs.
 
 ### Confirmation
 
-`dd-dev validate` checks the front matter and the sections: DDV-ADR-002, DDV-ADR-005, DDV-ADR-006, DDV-ADR-007 and
-DDV-ADR-008. These checks run whether or not this ADR is accepted; rejecting the ADR does not turn them off.
+`dd-dev validate` checks the front matter, that the sections are present and in order, that Decision Drivers is not
+empty, that one `Chosen option:` line names a listed option, and that every rejected option has a "Bad, because" line.
+These checks run whether or not this ADR is accepted; rejecting the ADR does not turn them off.
 
 ## Pros and Cons of the Options
 

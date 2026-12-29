@@ -1,10 +1,13 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { OutputSchema } from "../src/schema/output.ts";
 import { ADR1, makeRepo, type Repo } from "./helpers.ts";
+
+// These tests start other processes; slow CI runners need more than bun's 5 seconds.
+setDefaultTimeout(30_000);
 
 const CLI = join(import.meta.dir, "..", "src", "cli.ts");
 let repo: Repo;

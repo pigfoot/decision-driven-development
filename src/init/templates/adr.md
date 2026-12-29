@@ -35,7 +35,7 @@ Chosen option: "<option A>", because <the reason, tied to the drivers>.
 
 ### Confirmation
 
-<How the decision is checked: a validator rule, a test, a review, or "Not checked".>
+<What checks the decision: the validator, a test or a review, without naming a validator rule ID; or "Not checked".>
 
 ## Pros and Cons of the Options
 

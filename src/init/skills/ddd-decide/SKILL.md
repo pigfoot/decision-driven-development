@@ -38,6 +38,14 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
    * `applies-to`: path globs of the files the decision governs; `["**"]` for the whole repository.
    * Decision Drivers; every real option in Considered Options; for every rejected option, its pros and at least
      one "Bad, because" line.
+   * Decision Outcome: the chosen option, its reasons and its *commitments*: what tells it apart from the other options,
+     and what the ADR promises about later changes. For each rule or value, ask: would changing it mean deciding this
+     again, by picking another option or dropping a promise? If so, it is a commitment and stays. If the option and every
+     promise still hold after the change, it belongs in the spec, even when the change would break users: leave it out
+     when the spec already holds it, otherwise show it marked as an example, for the spec step to complete. For a list
+     that grows, say how it may change, not what is in it. Keep a detail that no spec will hold. When it is unclear, ask
+     the user.
+   * Confirmation: what the validator, a test or a review checks, without naming a validator rule ID.
    * More Information: who proposed the decision and each part, and what you added without being asked.
    * `follows-from: [<ADR>]` in the front matter only when this ADR answers a question that an accepted ADR, its
      origin, left open; leave the key out otherwise. Never edit the origin to record it. The entries may change while
@@ -56,6 +64,8 @@ specs build on accepted ADRs, and code builds on specs. The steps are `ddd-explo
 7. **Changing an existing decision** happens only in its own ADR:
    * The chosen option and the problem stay: edit the ADR, raise `revision` by one and add one Revisions line,
      `* rN, <YYYY-MM-DD>, <what changed>. Decided by <who>.`
+   * When an ADR is revised, detail that is not a commitment may move out once the spec holds it in full; the Revisions
+     line says what moved. Never revise an ADR only for this unless the user asks.
    * The chosen option or the problem changes: write a new ADR, `proposed`, that names the old one in its Context.
      In the change where the user accepts the new one, set the old one's `status: superseded` and `superseded-by`,
      and move it to `docs/adrs/superseded/`; marking it earlier fails the validator.

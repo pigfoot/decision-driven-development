@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,6 +11,9 @@ import { loadRepository } from "../src/load.ts";
 import { validate } from "../src/validate.ts";
 import { type GitRepo, gitRepo, sh } from "./git-helpers.ts";
 import { brief, SPEC } from "./helpers.ts";
+
+// These tests start other processes; slow CI runners need more than bun's 5 seconds.
+setDefaultTimeout(30_000);
 
 const VALID = join(import.meta.dir, "fixtures", "valid");
 const CLI = join(import.meta.dir, "..", "src", "cli.ts");

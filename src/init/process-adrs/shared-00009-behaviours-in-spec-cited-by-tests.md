@@ -59,11 +59,10 @@ find its tests by searching text in any language.
 
 ### Confirmation
 
-`dd-dev validate` checks the block syntax and IDs (DDV-BHV-001, -002, -003, -004), that every `active` behaviour is
-cited by a test file (DDV-BHV-005), that every ID cited in a test file or in Markdown exists (DDV-BHV-006, -007), and
-warns about a citation of a retired behaviour (DDV-BHV-013). Whether a citing test checks its behaviour is not checked.
-A spec with no behaviour blocks is valid. These checks run whether or not this ADR is accepted; rejecting the ADR does
-not turn them off.
+`dd-dev validate` checks the block syntax and IDs, that every `active` behaviour is cited by a test file, that every ID
+cited in a test file, in `AGENTS.md` or under `docs/` exists, and warns when a test file cites a retired behaviour.
+Whether a citing test checks its behaviour is not checked. A spec with no behaviour blocks is valid. These checks run
+whether or not this ADR is accepted; rejecting the ADR does not turn them off.
 
 ## Pros and Cons of the Options
 

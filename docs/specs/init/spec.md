@@ -149,7 +149,7 @@ is linked by one rule.
 
 #### BHV-init-004: Link each rule to its reason at the running version
 
-- Status: planned
+- Status: active
 - Given: an empty folder
 - When: `dd-dev init` runs on it with dd-dev at version `<version>`
 - Then: `AGENTS.md` has fourteen numbered rules, each linking to a different file under
@@ -167,7 +167,7 @@ is linked by one rule.
 
 #### BHV-init-005: Link each rule to one proposed ADR
 
-- Status: planned
+- Status: active
 - Given: an empty folder
 - When: `dd-dev init --process-adrs` runs on it
 - Then: it creates fourteen ADRs in `docs/adrs/`, each with `status: proposed`, and `AGENTS.md` has fourteen numbered
@@ -246,7 +246,7 @@ the spec and a commitment differ, the ADR wins; a commitment changes first in it
 
 #### BHV-init-065: State what an ADR holds as a rule
 
-- Status: planned
+- Status: active
 - Given: two empty folders
 - When: `dd-dev init` runs on one and `dd-dev init --process-adrs` on the other
 - Then: in both, rule 14 of `AGENTS.md` is the text above, and its link leads to
@@ -254,21 +254,21 @@ the spec and a commitment differ, the ADR wins; a commitment changes first in it
 
 #### BHV-init-066: Name no validator rule in a process ADR
 
-- Status: planned
+- Status: active
 - Given: an empty folder
 - When: `dd-dev init --process-adrs` runs on it
 - Then: no file in `docs/adrs/` holds a validator rule ID, `DDV-` followed by capital letters, a dash and three digits
 
 #### BHV-init-067: Ask for no validator rule in the ADR template
 
-- Status: planned
+- Status: active
 - Given: an empty folder
 - When: `dd-dev init` runs on it
 - Then: the text under `### Confirmation` in `.dd-dev/templates/adr.md` is the hint above
 
 #### BHV-init-068: Tell agents what an ADR and a spec hold
 
-- Status: planned
+- Status: active
 - Given: an empty folder
 - When: `dd-dev init` runs on it
 - Then: both copies of `ddd-decide`, `ddd-spec` and `ddd-review` hold the texts above, each in the step named for it
@@ -468,7 +468,7 @@ folder.
 
 #### BHV-init-015: Switch to process ADRs after a plain init
 
-- Status: planned
+- Status: active
 - Given: an empty folder on which `dd-dev init` has run, and whose `AGENTS.md` was then deleted
 - When: `dd-dev init --process-adrs` runs on it
 - Then: it creates `AGENTS.md` and the fourteen ADRs, replaces `docs/adrs/index.md` with one that lists them, reports

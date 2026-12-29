@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -10,6 +10,9 @@ import type { Finding } from "../src/types.ts";
 import { validate } from "../src/validate.ts";
 import { type GitRepo, gitRepo } from "./git-helpers.ts";
 import { makeRepo, type Repo } from "./helpers.ts";
+
+// These tests start other processes; slow CI runners need more than bun's 5 seconds.
+setDefaultTimeout(30_000);
 
 /*
  * The config file and its first key, `test-files` (validator spec, Configuration and DDV-CFG). Sample behaviour IDs

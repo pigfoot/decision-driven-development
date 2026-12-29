@@ -55,6 +55,10 @@ one), `ddd-build` and `ddd-review`.
    `## Behaviour`, and give it examples: behaviours with an ID `BHV-<capability>-NNN`, a status, and Given, When and
    Then. Write Given, When and Then in terms of what can be set up, done and observed at the capability's interface,
    not its internals.
+   Write the complete current definition of what the spec's ADRs decide for this capability: every command, flag, field
+   and pattern, with its edge cases. Link to the spec that already holds a shared one. Include the ADRs' commitments,
+   citing the ADR, and complete whatever they show as an example. Where the spec and a commitment differ, the ADR wins; a
+   commitment changes first in its ADR, with `ddd-decide`.
 7. **New and changed behaviours are `planned`.** A changed Given, When or Then sets the behaviour back to `planned`;
    it becomes `active` later, in the build step. A behaviour that is no longer true becomes
    `retired: <reason>`; never delete a behaviour block or reuse its ID.
