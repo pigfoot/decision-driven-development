@@ -15,7 +15,7 @@ written by AI agents. Every decision is an ADR (Architecture Decision Record) th
 why. Specs build only on accepted ADRs, code builds on specs, and a validator checks those links instead of trusting
 a prompt to.
 
-> **Status: 0.0.2, early.** The validator, the ADR index generator and `dd-dev init` work, and their tests run on
+> **Status: 0.0.3, early.** The validator, the ADR index generator and `dd-dev init` work, and their tests run on
 > Linux, macOS and Windows. The five workflow skills were run end to end in Claude Code and Codex on macOS. Two
 > GitHub Actions setups for running the validator in CI are in [the CI guide](docs/guide/ci.md). `dd-dev upgrade`
 > brings a repository set up by an earlier release to the new one; an AI review job in CI is not built yet. See the
