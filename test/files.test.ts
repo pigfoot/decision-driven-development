@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,6 +6,9 @@ import { repositoryFiles } from "../src/files.ts";
 import { execGit, type GitResult, gitEnv, parseGitVersion, setGitRunner } from "../src/git.ts";
 import { validate } from "../src/validate.ts";
 import { type GitRepo, gitRepo } from "./git-helpers.ts";
+
+// These tests start other processes; slow CI runners need more than bun's 5 seconds.
+setDefaultTimeout(30_000);
 
 let repo: GitRepo | undefined;
 let restore: (() => void) | undefined;

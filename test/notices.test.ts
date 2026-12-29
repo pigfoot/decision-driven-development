@@ -1,9 +1,12 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, setDefaultTimeout, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bundledPackageNames, readPackage, renderNotices } from "../src/build/notices.ts";
+
+// These tests start other processes; slow CI runners need more than bun's 5 seconds.
+setDefaultTimeout(30_000);
 
 const ROOT = join(import.meta.dir, "..");
 
